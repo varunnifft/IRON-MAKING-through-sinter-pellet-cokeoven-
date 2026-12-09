@@ -90,7 +90,8 @@
     if (x === null) return null;
     return x === undefined ? ROWS[k].def : x;
   }
-  function inputs() { var o = {}; ORDER.forEach(function (k) { var x = val(k); o[k] = x == null ? null : x; }); return o; }
+  function typed(k) { return ST.v[k] !== undefined && ST.v[k] !== null; }
+  function inputs() { var o = {}; ORDER.forEach(function (k) { var x = val(k); o[k] = x == null ? null : x; }); return M.derive ? M.derive(o, typed) : o; }
 
   /* ---------- the input page */
   function chipOf(k) {
@@ -101,36 +102,57 @@
     var src = { calc: 'the Burden calculator', chem: 'Batch chemistry', pci: 'the PCI raceway model' }[r.link];
     return '<button type="button" class="chip ' + c + '" data-chip="' + k + '" title="' + (on ? 'Taken from ' + src + '. Type a value to override.' : 'Your own value. Tap to take ' + f(APP.v[k], 1) + ' from ' + src) + '">' + t + '</button>';
   }
+  var AUTO = {};
   function field(k) {
     var r = ROWS[k], x = val(k);
+    if (x == null && AUTO[k] != null) return '<div class="f opt"><label class="lb" for="in_' + k + '"><span>' + esc(r.label) + '</span><i>' + esc(r.unit) + '</i></label><div class="row"><input id="in_' + k + '" data-k="' + k + '" type="number" inputmode="decimal" step="' + r.step + '" placeholder="auto ' + (+(+AUTO[k]).toFixed(2)) + '"></div></div>';
     return '<div class="f' + (r.pr !== 'E' ? ' opt' : '') + '"><label class="lb" for="in_' + k + '"><span>' + esc(r.label) + '</span><i>' + esc(r.unit) + '</i></label><div class="row">' +
       '<input id="in_' + k + '" data-k="' + k + '" type="number" inputmode="decimal" step="' + r.step + '" min="' + r.min + '" max="' + r.max + '" value="' + (x == null ? '' : +(+x).toFixed(4)) + '"' + (r.pr !== 'E' && x == null ? ' placeholder="optional"' : '') + '>' + chipOf(k) + '</div></div>';
   }
   function buildInputs() {
-    var h = [], open = read('bf-inside-open') || { geo: 1, blast: 1 };
+    var h = [], open = read('bf-inside-open') || { geo: 1, blast: 1 }; AUTO = inputs(); var EXP = [];
     M.SECTIONS.forEach(function (s) {
-      var keys = ORDER.filter(function (k) { return ROWS[k].sec === s; }), nl = keys.filter(linked).length, nShow = keys.filter(function (k) { return !ROWS[k].dyn; }).length;
+      var keys = ORDER.filter(function (k) { return ROWS[k].sec === s && ROWS[k].pr !== 'X'; }), nl = keys.filter(linked).length, nShow = keys.filter(function (k) { return !ROWS[k].dyn; }).length;
       h.push('<details class="sec" data-sec="' + s.id + '"' + (open[s.id] ? ' open' : '') + '><summary><span class="k">' + s.n + '</span><h2>' + esc(s.title) + '</h2><span class="cnt">' + nShow + (nl ? ' · ' + nl + ' linked' : '') + '</span></summary><div class="body"><p class="hint">' + esc(s.note) + '</p>');
       if (s.grid) {
         h.push('<div class="tw"><table class="grid3"><thead><tr><th>Property</th>' + s.grid.map(function (g) { return '<th>' + g + '</th>'; }).join('') + '<th>Unit</th></tr></thead><tbody>');
         s.rows.forEach(function (r) {
-          h.push('<tr><td>' + esc(r[1]) + '</td>' + M.MATS.map(function (m, i) { var k = m + r[0], x = val(k); return '<td><input id="in_' + k + '" data-k="' + k + '" type="number" inputmode="decimal" step="' + r[6] + '" value="' + (x == null ? '' : x) + '" aria-label="' + esc(s.grid[i] + ' ' + r[1]) + '"></td>'; }).join('') + '<td class="hint">' + esc(r[2]) + '</td></tr>');
+          if (r[7] === 'X') { EXP.push({ s: s, r: r }); return; }
+          h.push('<tr><td>' + esc(r[1]) + '</td>' + M.MATS.map(function (m, i) { var k = m + r[0], x = val(k); return '<td><input id="in_' + k + '" data-k="' + k + '" type="number" inputmode="decimal" step="' + r[6] + '" value="' + (x == null ? '' : x) + '"' + (x == null && AUTO[k] != null ? ' placeholder="≈' + (+(+AUTO[k]).toFixed(1)) + '"' : '') + ' aria-label="' + esc(s.grid[i] + ' ' + r[1]) + '"></td>'; }).join('') + '<td class="hint">' + esc(r[2]) + '</td></tr>');
         });
         h.push('</tbody></table></div>');
       } else if (s.dyn) {
         h.push('<div class="fields">' + keys.filter(function (k) { return !ROWS[k].dyn; }).map(field).join('') + '</div>');
         var I0 = inputs(), n = Math.round(cl(+val('prN') || 5, 1, M.PRMAX)), m = Math.round(cl(+val('peN') || 8, 1, M.PEMAX));
         var cell = function (k, ph) { var x = val(k); return '<td><input id="in_' + k + '" data-k="' + k + '" type="number" inputmode="decimal" step="' + ROWS[k].step + '" value="' + (x == null ? '' : x) + '"' + (ph != null ? ' placeholder="' + ph + '"' : '') + ' aria-label="' + esc(ROWS[k].label) + '"></td>'; };
-        h.push('<h3 class="sub2">Burden probe, ' + n + ' points per arm · left arm ' + f(+val('prAng') || 0) + '°, right arm ' + f(((+val('prAng') || 0) + 180) % 360) + '°</h3>');
-        h.push('<div class="tw"><table class="dyn"><thead><tr><th>Point</th><th>From centre m</th><th>TL left °C</th><th>TR right °C</th></tr></thead><tbody>');
-        for (var i = 1; i <= n; i++) h.push('<tr><td>' + i + (i === 1 ? ' centre' : i === n ? ' wall' : '') + '</td>' + cell('prd' + i, f(M.probeDist(Object.assign({}, I0, { ['prd' + i]: null }), i), 2)) + cell('tl' + i) + cell('tr' + i) + '</tr>');
-        h.push('</tbody></table></div><p class="hint">Distances are filled with equal steps from the centre; type your own if your probe is different.</p>');
-        h.push('<h3 class="sub2">Periphery, ' + m + ' points</h3><div class="tw"><table class="dyn"><thead><tr><th>Point</th><th>Angle °</th><th>Temperature °C</th></tr></thead><tbody>');
-        for (var j = 1; j <= m; j++) h.push('<tr><td>T' + j + '</td>' + cell('ta' + j, f(M.periAngle(Object.assign({}, I0, { ['ta' + j]: null }), j))) + cell('t' + j) + '</tr>');
-        h.push('</tbody></table></div><p class="hint">Angles are spaced evenly from the angle of T1; type your own for an uneven layout.</p>');
+        var nP = Math.round(cl(+val('prN'), 0, M.PRMAX)), nT = Math.round(cl(+val('peN'), 0, M.PEMAX));
+        if (nP > 0) {
+          h.push('<h3 class="sub2">Over-burden probe: temperatures from the wall to the centre</h3>');
+          h.push('<div class="tw"><table class="dyn"><thead><tr><th>Point</th><th>Arm 1 °C</th><th>Arm 2 °C <small>(optional)</small></th></tr></thead><tbody>');
+          for (var i = n; i >= 1; i--) h.push('<tr><td>' + (n - i + 1) + (i === n ? ' · wall' : i === 1 ? ' · centre' : '') + '</td>' + cell('tl' + i) + cell('tr' + i) + '</tr>');
+          h.push('</tbody></table></div><p class="hint">Points are taken as equally spaced from the wall to the centre. Different spacing? Set it under Expert settings.</p>');
+        }
+        if (nT > 0) {
+          h.push('<h3 class="sub2">Throat wall thermocouples: ' + m + ' readings around the furnace</h3><div class="tw"><table class="dyn"><thead><tr><th>Thermocouple</th><th>Temperature °C</th></tr></thead><tbody>');
+          for (var j = 1; j <= m; j++) h.push('<tr><td>T' + j + (j === 1 ? ' (reference)' : '') + '</td>' + cell('t' + j) + '</tr>');
+          h.push('</tbody></table></div><p class="hint">Taken as equally spaced around the furnace, T1 at the first uptake, clockwise.</p>');
+        }
       } else h.push('<div class="fields">' + keys.map(field).join('') + '</div>');
       h.push('</div></details>');
     });
+    // 6.3.9: expert settings, all filled by the app unless typed
+    var xk = ORDER.filter(function (k) { return ROWS[k].pr === 'X' && !ROWS[k].mat; });
+    var ex = '<details class="sec" data-sec="expert"' + (open.expert ? ' open' : '') + '><summary><span class="k">⚙</span><h2>Expert settings (the app fills these)</h2><span class="cnt">' + (xk.length + EXP.length * 3) + '</span></summary><div class="body">' +
+      '<p class="hint" style="margin:0 0 10px">Leave these empty: the app works them out from the inputs above (shown as "auto" or "≈"). Type a value only if you have your own measurement or lab test.</p>';
+    if (EXP.length) {
+      ex += '<h3 class="sub2">Lab tests of sinter, pellet and lump ore (optional)</h3><div class="tw"><table class="grid3"><thead><tr><th>Property</th><th>Sinter</th><th>Pellet</th><th>Lump ore</th><th>Unit</th></tr></thead><tbody>';
+      EXP.forEach(function (o) { var r = o.r; ex += '<tr><td>' + esc(r[1]) + '</td>' + M.MATS.map(function (m, i) { var k = m + r[0], x = val(k); return '<td><input id="in_' + k + '" data-k="' + k + '" type="number" inputmode="decimal" step="' + r[6] + '" value="' + (x == null ? '' : x) + '"' + (x == null && AUTO[k] != null ? ' placeholder="≈' + (+(+AUTO[k]).toFixed(1)) + '"' : '') + ' aria-label="' + esc(o.s.grid[i] + ' ' + r[1]) + '"></td>'; }).join('') + '<td class="hint">' + esc(r[2]) + '</td></tr>'; });
+      ex += '</tbody></table></div>';
+    }
+    var lastSec = null;
+    xk.forEach(function (k) { var sc = ROWS[k].sec; if (sc !== lastSec) { if (lastSec) ex += '</div>'; ex += '<h3 class="sub2">' + esc(sc.title.replace(/ \(.*\)$/, '')) + '</h3><div class="fields">'; lastSec = sc; } ex += field(k); });
+    if (lastSec) ex += '</div>';
+    h.push(ex + '</div></details>');
     var host = $('ins'), lg = host.querySelector('.legend').outerHTML;
     host.innerHTML = lg + h.join('');
     host.querySelectorAll('details.sec').forEach(function (d) { d.addEventListener('toggle', function () { var o = read('bf-inside-open') || {}; o[d.getAttribute('data-sec')] = d.open ? 1 : 0; write('bf-inside-open', o); }); });
@@ -142,7 +164,7 @@
     e.target.classList.toggle('bad', x != null && (x < r.min || x > r.max));
     ST.v[k] = x; if (r.link) ST.man[k] = true; save();
     var c = document.querySelector('[data-chip="' + k + '"]'); if (c) c.outerHTML = chipOf(k);
-    if (['prN', 'peN', 'prAng', 'peAng', 'prGap', 'throatD'].indexOf(k) >= 0) buildInputs();
+    if (['prN', 'peN', 'prAng', 'peAng', 'prGap', 'throatD', 'pciMesh', 'lanceType', 'cwQ', 'cwDT', 'dustC', 'dustR', 'pci', 'prod', 'nTuy'].indexOf(k) >= 0 || ROWS[k].mat) { var ae = document.activeElement && document.activeElement.id; buildInputs(); if (ae && $(ae)) $(ae).focus(); }
     schedule();
   });
   $('ins').addEventListener('click', function (e) {

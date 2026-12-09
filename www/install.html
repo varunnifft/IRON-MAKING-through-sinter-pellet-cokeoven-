@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#071426">
-<title>Install Iron Making · Windows & Mac</title>
+<title>Install Iron Making · Windows, Mac, iPhone & iPad</title>
 <link rel="stylesheet" href="fonts.css">
 <style>
   * { box-sizing: border-box }
@@ -28,15 +28,16 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px }
   .mini { padding: 18px; border-radius: 16px; background: rgba(4,12,23,.55); border: 1px solid #1d3553 } .mini b { display: block; font-size: 17px } .mini p { font-size: 14px }
   .ok { color: #72c784 } small { color: #93a6ba }
+  [hidden] { display: none !important }
   #done { display: none } body.installed #done { display: block } body.installed #inst { display: none }
 </style>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><script src="pwa.js" defer></script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Iron Making"><script src="pwa.js" defer></script>
 </head>
 <body>
 <main>
   <div class="top">
     <img src="icons/icon-512.png" alt="">
-    <div><h1>Iron <em>Making</em></h1><div class="tag">For Windows · Mac · Office PC</div></div>
+    <div><h1>Iron <em>Making</em></h1><div class="tag">For Windows · Mac · iPhone · iPad · Office PC</div></div>
   </div>
 
   <section class="card" id="inst">
@@ -68,12 +69,22 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); }, ua = navigator.userAgent, plat = navigator.platform || '';
   var isMac = /Mac/.test(plat) || /Mac OS X/.test(ua), isWin = /Win/.test(plat), mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Mac/.test(plat) && navigator.maxTouchPoints > 1), ipad = /iPad/.test(ua) || (/Mac/.test(plat) && navigator.maxTouchPoints > 1);
+  if (ios) { mobile = true; isMac = false; }
   var edge = /Edg\//.test(ua), chrome = /Chrome\//.test(ua) && !edge && !/OPR\//.test(ua), safari = /Safari\//.test(ua) && !/Chrome|Chromium|Edg/.test(ua), firefox = /Firefox\//.test(ua);
-  var standalone = window.matchMedia && matchMedia('(display-mode: standalone)').matches;
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   if (standalone) { location.replace('index.html'); return; }
-  $('osTag').textContent = mobile ? 'PHONE' : isMac ? 'MAC' : isWin ? 'WINDOWS' : 'COMPUTER';
+  $('osTag').textContent = ios ? (ipad ? 'IPAD' : 'IPHONE') : mobile ? 'PHONE' : isMac ? 'MAC' : isWin ? 'WINDOWS' : 'COMPUTER';
   var how = '';
-  if (mobile) {
+  if (ios) {
+    $('ttl').textContent = 'Install Iron Making on this ' + (ipad ? 'iPad' : 'iPhone');
+    document.querySelector('#inst p').textContent = 'Adds an Iron Making icon to your Home Screen. It opens full screen like an app, works offline and updates itself. Free.';
+    how = (safari ? '' : '<p><b>Open this page in Safari first</b> (other browsers on ' + (ipad ? 'iPad' : 'iPhone') + ' cannot add apps on older iOS).</p>') +
+      '<ol><li>Tap the <b class="k">Share</b> button (square with an arrow ↑) ' + (ipad ? 'at the top right of Safari' : 'at the bottom of Safari') + '.</li>' +
+      '<li>Scroll down and tap <b class="k">Add to Home Screen</b>.</li><li>Keep the name <b>Iron Making</b> and tap <b>Add</b>.</li>' +
+      '<li>Open <b>Iron Making</b> from the Home Screen: it opens full screen like an app and works offline after the first start.</li></ol>' +
+      '<p><small>Sign in with Google, your email or your login ID. Your data stays on this device and is backed up online.</small></p>';
+  } else if (mobile) {
     $('ttl').textContent = 'Open this page on your computer';
     how = '<p>To install on Windows or Mac, open this same link on the computer (tap <b>Share link</b> below). On your phone, use the Android app from Google Play.</p>';
   } else if (chrome || edge) {

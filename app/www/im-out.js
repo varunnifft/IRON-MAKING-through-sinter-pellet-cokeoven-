@@ -132,6 +132,15 @@
     if (name == null || !/^(blob:|data:)/.test(href) || a.__imDone) return origClick.apply(a, arguments);
     name = clean(name || 'Iron Making file').replace(/_?$/, '');
     var mime = (href.match(/^data:([^;,]+)/) || [])[1] || '';
+    if (window.Android && window.AndroidBridge && window.AndroidBridge.saveFile) {
+      // 6.3.9: the main phone screen saves straight to Downloads
+      blobBytes(href).then(function (u8) {
+        var bin = '', ch = 0x8000; for (var i = 0; i < u8.length; i += ch) bin += String.fromCharCode.apply(null, u8.subarray(i, i + ch));
+        var r = String(window.AndroidBridge.saveFile(name, btoa(bin), mime || 'application/octet-stream') || '');
+        if (/^ERROR/.test(r)) toast(r.replace(/^ERROR\s*/, 'Not saved: '), null, null, 7000); else toast('Saved to Downloads: ' + name);
+      }, function (e) { toast('Could not save "' + name + '": ' + e.message); });
+      return;
+    }
     if (inAndroidBF) {
       // this phone screen cannot save files itself: keep it in Google Drive and open it from there
       blobBytes(href).then(function (u8) { return save(name, mime, u8, 'Download', true); })
@@ -163,7 +172,7 @@
   var isHome = inWww && (file === 'index.html' || file === '');
   var noBack = inWww && /^(auth|licence)\.html$/.test(file);
   function homeUrl() {
-    if (/^file:\/\/\/android_asset\//.test(location.href) || /appassets\.androidplatform\.net/.test(location.host)) return 'ironmaking://home';
+    if (/^file:\/\/\/android_asset\//.test(location.href) || /appassets\.androidplatform\.net/.test(location.host)) return 'ironmakingapk://home';
     return wbase + 'index.html';
   }
   // the screen a page opens on (some pages set their own starting #tab) counts as the page itself
@@ -193,6 +202,18 @@
     var map = { 'bf-home.html': 'section.html#bf', 'charging-live.html': 'materials.html' };
     location.href = base + (window.IM_PARENT || map[file] || (top[file] ? 'index.html' : 'bf-home.html'));
   }
+  // 6.4.2: a finished page-entrance animation can leave body/main with transform:matrix(1,0,0,1,0,0); that pins every
+  // position:fixed button (Back, Report, update pill) to the end of the page instead of the screen. Clear it.
+  function unpin() {
+    [document.documentElement, document.body].forEach(function (el) {
+      if (!el) return; var t = getComputedStyle(el).transform;
+      if (t && t !== 'none' && /^matrix\(1, 0, 0, 1, 0, 0\)$/.test(t)) el.style.setProperty('transform', 'none', 'important');
+      try { var an = el.getAnimations ? el.getAnimations() : []; if (an.length && an.every(function (x) { return x.playState === 'finished'; })) { el.style.setProperty('animation', 'none', 'important'); el.style.setProperty('transform', 'none', 'important'); } } catch (e) { }
+    });
+  }
+  [0, 300, 1200, 2500, 5000].forEach(function (ms) { setTimeout(unpin, ms); });
+  window.addEventListener('load', function () { unpin(); setTimeout(unpin, 1500); });
+  document.addEventListener('animationend', function (e) { if (e.target === document.body || e.target === document.documentElement) unpin(); }, true);
   function addBack() {
     if (isHome || noBack || document.getElementById('im-back')) return;
     css();
@@ -217,3 +238,19 @@
 
   window.IMOut = { toast: toast, save: save, share: function (t, x) { if (window.Android && window.Android.share) window.Android.share(t, x); else sheet(t, x, shareText(t, x)); }, open: openLink, back: goBack };
 })();
+/* 6.3.9: Download report button on every page */
+(function () { try { var me = document.currentScript && document.currentScript.src, base = me ? me.replace(/[^/]*$/, '') : ''; var s = document.createElement('script'); s.src = base + 'im-report.js'; s.defer = true; document.head.appendChild(s); } catch (e) { } })();
+/* 6.3.9: on a PC / Mac / website there is no Android app link: open the Sinter and Coke apps directly */
+(function () {
+  if (window.Android || window.AndroidBridge) return;
+  var web = /^https?:$/.test(location.protocol), inW = /\/www\/[^/]*$/.test(location.pathname), inX = /\/xco\/[^/]*$/.test(location.pathname);
+  var up = inW || inX ? '../' : '';
+  var base = web && inW && !/\/app\/www\/[^/]*$/.test(location.pathname) ? '../app/' : up;  /* website: the Sinter and Coke apps live in app/ */
+  var MAP = { sinter: base + 'index.html', coke: base + 'xco/index.html', home: up + 'www/index.html' };
+  function fix(a) { var h = a.getAttribute('href') || '', m = h.match(/^ironmakingapk:\/\/(\w+)/); if (m && MAP[m[1]]) a.setAttribute('href', MAP[m[1]]); }
+  function all() { Array.prototype.forEach.call(document.querySelectorAll('a[href^="ironmakingapk://"]'), fix); }
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="ironmakingapk://"]'); if (a) fix(a); }, true);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); else all();
+  setTimeout(all, 1500);
+})();
+

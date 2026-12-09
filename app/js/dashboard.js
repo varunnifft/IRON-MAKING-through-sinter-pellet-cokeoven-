@@ -103,7 +103,7 @@
       '<button class="btn glass lg" data-go="input">' + I('upload') + ' Enter plant data</button>' +
       '<button class="btn glass lg" data-go="params">' + I('book-open') + ' Learn about input / output parameters</button></div></div></section>';
     h += '<div class="srcbar">' + srcLine(x.live) + '</div>';
-    h += sinterMods();
+    // 6.4.3: module cards removed here; they are already on the Sinter plant section page (no repeat)
     if (!r) { m.innerHTML = h + '<div class="card"><p>Enter a raw-material blend on the Inputs page to see the dashboard.</p></div>'; return; }
     var dv = devs(r), nb = dv.filter(function (d) { return d.s[0] === 'bad'; }).length, nw = dv.filter(function (d) { return d.s[0] === 'warn'; }).length;
     var en = energy(r), inp = st.inp;

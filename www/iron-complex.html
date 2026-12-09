@@ -132,8 +132,11 @@
   .seqcap{position:absolute;left:8px;right:56px;top:8px;background:rgba(22,38,61,.86);color:#fff;font-size:12px;padding:6px 10px;border-radius:10px;pointer-events:none}
   .gbar{position:absolute;top:0;bottom:0;border-radius:6px}
   .sig{text-align:center;font-size:10.5px;color:#8a97a8;margin:10px 0 0;padding:6px 0 calc(12px + env(safe-area-inset-bottom));letter-spacing:.3px}
+  .mcard.bestc{background:linear-gradient(135deg,#0d47a1,#00897b)!important;color:#fff!important;border:0!important}
+  .mcard.bestc .mt b,.mcard.bestc .mt span,.mcard.bestc .chev{color:#fff!important}
+  .mcard.bestc .mi{background:rgba(255,255,255,.22)!important}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script></head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Iron Making"><script src="pwa.js" defer></script></head>
 <body>
 <div id="topbar">
   <button id="backBtn" aria-label="Back to Iron Making">‹</button>
@@ -157,6 +160,9 @@
 
 <!-- ============ LAND FIT & LAYOUT ============ -->
 <div id="screen-land" class="screen"><main id="landMain"></main></div>
+
+<!-- ============ BEST PRACTICES (6.4.2) ============ -->
+<div id="screen-best" class="screen"><main id="bpMain"></main></div>
 
 <!-- ============ QUERY & SUGGESTION ============ -->
 <div id="screen-query" class="screen"><main id="qMain"></main></div>
@@ -3094,6 +3100,8 @@ if (typeof module!=='undefined') module.exports = SUBSECTIONS;
     $('homeMenu').innerHTML = `
       <button class="mcard" data-go="overview"><div class="mi">📊</div>
         <div class="mt"><b>General overview estimate</b><span>Inputs, units on/off, results, land, layout, plan</span></div><div class="chev">›</div></button>
+      <button class="mcard bestc" data-go="best"><div class="mi">🏆</div>
+        <div class="mt"><b>Best practices · real examples</b><span>How Tata Steel, SAIL, JSW, RINL, Nippon Steel and others ran projects &amp; repairs faster and safer, with sources</span></div><div class="chev">›</div></button>
       <button class="mcard" data-go="unit:BF"><div class="mi hot">🔥</div>
         <div class="mt"><b>Blast furnace</b><span>Design &amp; estimate (all BF sub-sections) · Repair, rebuild &amp; revamp</span></div><div class="chev">›</div></button>
       <button class="mcard" data-go="unit:SP"><div class="mi">🟫</div>
@@ -3123,6 +3131,7 @@ if (typeof module!=='undefined') module.exports = SUBSECTIONS;
       else if (t === 'plan') { pendingTab = 'plan'; go('screen-overview'); }
       else if (t === 'bf') go('screen-bf');
       else if (t === 'query') go('screen-query');
+      else if (t === 'best') { window.IronBest && window.IronBest.filter('all'); go('screen-best'); }
       else if (t === 'land') go('screen-land');
       else if (t.startsWith('unit:') && window.IronUnits) window.IronUnits.hub(t.slice(5));
       else if (t === 'flow') { const sp = window.IronPlantFlow && window.IronPlantFlow(); if (sp && window.IronScene3D) window.IronScene3D.openSpec(sp); }
@@ -5415,7 +5424,7 @@ if (typeof module!=='undefined') module.exports = SUBSECTIONS;
     const C = ctx(), host = $('repairMain'), E = C.S.e, Cn = C.S.c, recs = recommend(C);
     const planN = C.S.plan.length;
     let h = `<div class="bfhead"><h2>🛠️ BF repair, rebuild &amp; revamp</h2>
-      <p class="note">${C.d.n} × ${fmt(C.d.WV)} m³ furnace${C.d.n > 1 ? 's' : ''} · ${fmt(C.d.tpdF)} t/d each. Enter the furnace condition — the app recommends repairs; browse every option by area, compare budgets, add them to a repair plan.</p></div>`;
+      <p class="note">${C.d.n} × ${fmt(C.d.WV)} m³ furnace${C.d.n > 1 ? 's' : ''} · ${fmt(C.d.tpdF)} t/d each. Enter the furnace condition — the app recommends repairs; browse every option by area, compare budgets, add them to a repair plan.</p></div><button class="mcard bestc" onclick="window.IronBest&&window.IronBest.filter('BF');window.IronNav&&window.IronNav.go('screen-best')" style="width:100%;margin:8px 0"><div class="mi">🏆</div><div class="mt"><b>See best practices from real repairs</b><span>Tata Steel, SAIL, JSW, RINL, Nippon Steel and more, with sources</span></div><div class="chev">›</div></button>`;
     h += `<div class="grp"><h3 style="margin-top:2px;border:0">🩺 Furnace condition</h3>
       ${field('c', 'age', 'Campaign age', 8, 'years', 0, 40, 0.5, Cn.age)}
       ${field('c', 'target', 'Target campaign length', 15, 'years', 5, 30, 1, Cn.target)}
@@ -5991,7 +6000,7 @@ if (typeof module!=='undefined') module.exports = SUBSECTIONS;
     const issue = U.issues.find(i => i[0] === Rr.issue) || U.issues[0], age = num(Rr.age, 10, 0, 60);
     const evs = U.repair.map(o => evalRep(u, o, X));
     const plan = C.S[u].plan.map(id => evs.find(e => e.o.id === id)).filter(Boolean);
-    let h = `<div class="bfhead"><h2>🛠️ ${esc(U.n)} — repair, rebuild &amp; revamp</h2><p class="note">${U.repair.length} options · budgets with estimate accuracy, stop days, benefits and payback.</p></div>`;
+    let h = `<div class="bfhead"><h2>🛠️ ${esc(U.n)} — repair, rebuild &amp; revamp</h2><p class="note">${U.repair.length} options · budgets with estimate accuracy, stop days, benefits and payback.</p></div><button class="mcard bestc" onclick="window.IronBest&&window.IronBest.filter('${u}');window.IronNav&&window.IronNav.go('screen-best')" style="width:100%;margin:8px 0"><div class="mi">🏆</div><div class="mt"><b>See best practices from real repairs</b><span>Tata Steel, SAIL, JSW, RINL, Nippon Steel and more, with sources</span></div><div class="chev">›</div></button>`;
     h += `<div class="grp"><h3 style="margin-top:2px;border:0">🩺 Condition</h3>
       ${fieldHtml('r', ['n', 'age', 'Plant age', 10, 'years', 0, 60, 1], Rr.age)}
       ${fieldHtml('r', ['t', 'issue', 'Main issue', 'ok', U.issues.map(i => [i[0], i[1]])], Rr.issue)}</div>`;
@@ -11566,5 +11575,6 @@ void main() {
  */
 
 </script>
+<script src="ic-best.js"></script>
 </body>
 </html>

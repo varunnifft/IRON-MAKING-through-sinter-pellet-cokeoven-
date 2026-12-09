@@ -70,22 +70,26 @@
       ['h2', 'Hydrogen injection', 'Nm³/tHM', 0, 0, 300, 1, 'O', '', ['hydrogen injection']],
       ['cokeFC', 'Coke fixed carbon', '%', 86.5, 70, 92, 0.1, 'E', '', ['fixed carbon']],
       ['cokeM', 'Coke moisture', '%', 5, 0, 15, 0.1, 'E', 'calc', ['moisture']]] },
-    { id: 'pci', n: 'D', title: 'PCI lance, grind and combustion', note: 'Used by the PCI raceway model (one tuyere, all lances equal). Its burnout goes into the furnace calculation unless you type your own. Calibration rows are starting values from the literature.', rows: [
-      ['pciD', 'PCI mean particle size', 'µm', 55, 15, 200, 1, 'E', '', ['pci mean particle size']],
-      ['pciR75', 'PCI residue on 75 µm (200 mesh)', '%', 20, 0, 95, 0.5, 'E', '', ['residue on 200 mesh', 'residue on 75 µm sieve']],
-      ['lanceDepth', 'Lance tip, back from the tuyere nose', 'mm', 300, 50, 2000, 10, 'E', '', ['injection lance position geometry']],
-      ['lanceAng', 'Lance angle to the blowpipe axis', '°', 8, 0, 25, 0.5, 'E'],
-      ['tuyAng', 'Tuyere angle, downward', '°', 5, 0, 15, 0.5, 'O'],
-      ['carType', 'Carrier gas (1 N₂, 2 air)', '–', 1, 1, 2, 1, 'O'],
-      ['carQ', 'Carrier gas per lance', 'Nm³/h', 30, 0, 300, 1, 'E'],
-      ['carT', 'Carrier gas temperature', '°C', 60, 0, 300, 1, 'O', '', ['carrier gas temperature']],
-      ['burn', 'PCI burnout in the raceway (to the furnace model)', '%', 70, 20, 100, 0.5, 'E', 'pci'],
-      ['burnM', 'Burnout measured (dust carbon or probe)', '%', null, 0, 100, 0.5, 'O'],
-      ['pciQ', 'Volatile yield factor Q (× proximate VM)', '×', 1.4, 1, 2, 0.05, 'A'],
-      ['pciKv', 'Devolatilisation rate factor', '×', 1, 0.1, 10, 0.1, 'A'],
-      ['pciKc', 'Char reaction rate factor', '×', 1, 0.1, 10, 0.1, 'A'],
-      ['pciMix', 'Volatile–oxygen mixing factor', '×', 1, 0.2, 5, 0.1, 'A'],
-      ['pciCoke', 'Coke combustion in the raceway factor', '×', 1, 0.3, 3, 0.1, 'A']] },
+    { id: 'pci', n: 'D', title: 'PCI grind, lance and combustion', note: 'Fill the PCI fineness your lab reports, the lance type and the carrier gas. The app works out the lance position, carrier gas flow and PCI burnout in the raceway itself (shown under Expert settings).', rows: [
+      ['pciMesh', 'PCI fineness: −200 mesh (−75 µm) passing', '%', 80, 30, 100, 0.5, 'E', '', ['-200 mesh', 'minus 200 mesh', 'passing 200 mesh', 'passing 75', 'pci fineness']],
+      ['lanceType', 'Lance type (1 single straight, 2 double, 3 coaxial)', '–', 1, 1, 3, 1, 'E', '', ['lance type']],
+      ['carType', 'Carrier gas (1 nitrogen, 2 compressed air)', '–', 1, 1, 2, 1, 'E', '', ['carrier gas']],
+      ['burn', 'PCI burnout in the raceway (calculated by the app)', '%', 70, 20, 100, 0.5, 'O', 'pci'],
+      ['dustC', 'Carbon in BF flue dust, lab (optional, to check burnout)', '%', null, 0, 80, 0.1, 'O', '', ['carbon in flue dust', 'flue dust carbon', 'c in flue dust']],
+      ['dustR', 'BF flue dust generation (optional)', 'kg/tHM', null, 0, 60, 0.5, 'O', '', ['flue dust rate', 'flue dust generation']],
+      ['pciD', 'PCI mean particle size', 'µm', null, 15, 200, 1, 'X', '', ['pci mean particle size']],
+      ['pciR75', 'PCI residue on 75 µm (200 mesh)', '%', null, 0, 95, 0.5, 'X', '', ['residue on 200 mesh', 'residue on 75 µm sieve']],
+      ['lanceDepth', 'Lance tip, back from the tuyere nose', 'mm', null, 50, 2000, 10, 'X', '', ['injection lance position geometry']],
+      ['lanceAng', 'Lance angle to the blowpipe axis', '°', null, 0, 25, 0.5, 'X'],
+      ['tuyAng', 'Tuyere angle, downward', '°', 5, 0, 15, 0.5, 'X'],
+      ['carQ', 'Carrier gas per lance', 'Nm³/h', null, 0, 300, 1, 'X'],
+      ['carT', 'Carrier gas temperature', '°C', 60, 0, 200, 1, 'X'],
+      ['burnM', 'PCI burnout measured', '%', null, 0, 100, 0.5, 'X'],
+      ['pciQ', 'Volatile yield factor Q (× proximate VM)', '×', 1.4, 0.8, 2, 0.05, 'X'],
+      ['pciKv', 'Devolatilisation rate factor', '×', 1, 0.2, 5, 0.1, 'X'],
+      ['pciKc', 'Char reaction rate factor', '×', 1, 0.2, 5, 0.1, 'X'],
+      ['pciMix', 'Volatile–oxygen mixing factor', '×', 1, 0.2, 5, 0.1, 'X'],
+      ['pciCoke', 'Coke combustion in the raceway factor', '×', 1, 0.3, 3, 0.1, 'X']] },
     { id: 'prod', n: 'D', title: 'Production, hot metal and slag', note: 'Production, slag rate, burden Fe, HM Si and C come from Batch chemistry.', rows: [
       ['prod', 'Hot metal production', 't/day', 2300, 100, 15000, 10, 'E', 'chem', ['hot metal production']],
       ['fe', 'Burden Fe (ferrous, dry)', '%', 57.5, 40, 68, 0.1, 'E', 'chem', ['total fe']],
@@ -119,15 +123,24 @@
       ['m40', 'M40', '%', 85, 60, 95, 0.5, 'E', '', ['m40 or di', 'm40']],
       ['m10', 'M10', '%', 7, 3, 15, 0.1, 'E', '', ['m10']],
       ['cokeAsh', 'Coke ash', '%', 12.5, 6, 20, 0.1, 'E', '', ['ash']]] },
-    { id: 'fer', n: 'G', title: 'Sinter, pellet and lump ore quality', note: 'Softening and melting temperatures set where the cohesive zone forms; RDI and fines set upper-shaft permeability; RI sets indirect reduction.', grid: ['Sinter', 'Pellet', 'Lump ore'], rows: [
-      ['RDI', 'RDI (−3.15 mm)', '%', [28, 12, 15], 0, 60, 0.5, 'E', '', ['rdi', 'reduction degradation index']],
-      ['RI', 'Reduction index RI', '%', [68, 65, 55], 30, 90, 0.5, 'E', '', ['reduction index']],
+    { id: 'fer', n: 'G', title: 'Sinter, pellet and lump ore quality (lab analysis)', note: 'Routine lab analysis as per Indian Standards: chemistry, tumbler index, CCS for pellets and sinter RDI. Leave the pellet and lump RDI empty: the app estimates them. Reducibility, softening–melting temperatures and ΔP are estimated from this analysis (see Expert settings to type lab test values).', grid: ['Sinter', 'Pellet', 'Lump ore'], rows: [
+      ['FeT', 'Fe(T)', '%', [56.5, 64, 63], 40, 70, 0.1, 'E', '', ['fe(t)', 'total fe', 'fe total']],
+      ['SiO2', 'SiO₂', '%', [5.2, 3, 3.5], 0.5, 12, 0.1, 'E', '', ['sio2']],
+      ['Al2O3', 'Al₂O₃', '%', [2.6, 1.6, 2.2], 0.3, 8, 0.05, 'E', '', ['al2o3', 'alumina']],
+      ['Bas', 'Basicity CaO/SiO₂', '–', [1.9, 0.1, 0], 0, 4, 0.01, 'E', '', ['basicity', 'cao/sio2']],
       ['FeO', 'FeO', '%', [9, 0.8, 1], 0, 20, 0.1, 'E', 'chem', ['feo']],
-      ['Tss', 'Softening start', '°C', [1180, 1120, 1080], 900, 1400, 5, 'E', '', ['softening start temperature']],
-      ['Tse', 'Softening end', '°C', [1290, 1260, 1230], 950, 1450, 5, 'E', '', ['softening end temperature']],
-      ['Tms', 'Melting start', '°C', [1380, 1350, 1320], 1100, 1550, 5, 'E', '', ['melting start temperature']],
-      ['Tme', 'Melting end (dripping)', '°C', [1480, 1460, 1440], 1200, 1600, 5, 'E', '', ['melting end temperature']],
-      ['DP', 'Max ΔP softening–melting', 'kPa', [12, 18, 20], 0, 60, 0.5, 'E', '', ['pressure drop during softening melting']]] },
+      ['MgO', 'MgO', '%', [1.8, 0.5, 0.1], 0, 5, 0.05, 'E', '', ['mgo']],
+      ['TI', 'Tumbler index (+6.3 mm)', '%', [74, 93, 88], 40, 99, 0.5, 'E', '', ['tumbler index', 'ti']],
+      ['CCS', 'CCS, pellet (kg/pellet; daN × 1.02)', 'kg/p', [null, 220, null], 50, 500, 1, 'E', '', ['ccs', 'cold crushing strength']],
+      ['LOI', 'LOI (loss on ignition)', '%', [null, 0.5, 3], 0, 15, 0.1, 'E', '', ['loi', 'loss on ignition']],
+      ['RDI', 'RDI (−3.15 mm) · pellet, lump: ≈ estimate', '%', [28, null, null], 0, 60, 0.5, 'E', '', ['rdi', 'reduction degradation index']],
+      ['Por', 'Porosity (pellet, optional)', '%', [null, null, null], 5, 45, 0.5, 'O', '', ['porosity']],
+      ['RI', 'Reduction index RI (lab, optional)', '%', [null, null, null], 30, 90, 0.5, 'X', '', ['reduction index']],
+      ['Tss', 'Softening start (lab, optional)', '°C', [null, null, null], 900, 1400, 5, 'X', '', ['softening start temperature']],
+      ['Tse', 'Softening end (lab, optional)', '°C', [null, null, null], 950, 1450, 5, 'X', '', ['softening end temperature']],
+      ['Tms', 'Melting start (lab, optional)', '°C', [null, null, null], 1100, 1550, 5, 'X', '', ['melting start temperature']],
+      ['Tme', 'Melting end, dripping (lab, optional)', '°C', [null, null, null], 1200, 1600, 5, 'X', '', ['melting end temperature']],
+      ['DP', 'Max ΔP softening–melting (lab, optional)', 'kPa', [null, null, null], 0, 60, 0.5, 'X', '', ['pressure drop during softening melting']]] },
     { id: 'top', n: 'H', title: 'Top gas, measured', note: 'Top temp 1–4 are the four uptake temperatures; Top temp 1 is the 0° reference for every angle on this page, clockwise seen from the top. Leave empty what you do not measure.', rows: [
       ['TP', 'Top gas pressure', 'kg/cm² g', 1.2, 0, 3, 0.01, 'E', 'calc', ['top gas pressure', 'top pressure']],
       ['tt1', 'Top temp 1 (0°)', '°C', null, 20, 600, 1, 'E', '', ['top temp 1', 'top temperature 1']],
@@ -142,26 +155,28 @@
       ['tgCO2', 'Top gas CO₂', 'vol %', 21, 10, 30, 0.1, 'E', '', ['co2']],
       ['tgH2', 'Top gas H₂', 'vol %', 3.5, 0, 15, 0.1, 'E', '', ['h2']],
       ['dust', 'Top gas dust', 'g/Nm³', null, 0, 60, 0.1, 'O', '', ['top gas dust content']]] },
-    { id: 'probe', n: 'I', title: 'Burden probe and periphery temperatures', note: 'Set the probe and the number of points first; the tables below then show one row per point. TL = left arm, TR = right arm, point 1 nearest the centre. Periphery T1 … Tm are around the wall at one level. Angles from Top temp 1 = 0°, clockwise.', dyn: true, rows: [
-      ['prType', 'Probe type (1 over-burden, 2 in-burden)', '–', 1, 1, 2, 1, 'E', '', ['burden probe type']],
-      ['prH', 'Probe distance from the stockline (above + / below −)', 'm', 0.5, -3, 3, 0.05, 'E', '', ['probe level from the stockline']],
-      ['prAng', 'Probe left arm angle', '°', 30, 0, 360, 1, 'E', '', ['probe left arm angle']],
-      ['prN', 'Points per arm', 'Nos.', 5, 1, 10, 1, 'E', '', ['points per arm']],
-      ['prGap', 'Gap from the last point to the wall', 'm', 0.3, 0, 1.5, 0.05, 'O'],
-      ['peN', 'Periphery points', 'Nos.', 8, 1, 24, 1, 'E', '', ['periphery points']],
-      ['peAng', 'Angle of T1', '°', 0, 0, 360, 1, 'O'],
-      ['peD', 'Periphery level below the throat top', 'm', 1.5, 0, 25, 0.1, 'E', '', ['periphery level below throat top']]] },
+    { id: 'probe', n: 'I', title: 'Over-burden probe and throat wall temperatures', note: 'Over-burden probe: type the temperatures from the wall to the centre (second arm optional). Throat wall thermocouples: type the readings around the furnace. Probe height and angles use standard values (Expert settings).', dyn: true, rows: [
+      ['prN', 'Over-burden probe points per arm (0 = no probe)', 'Nos.', 5, 0, 10, 1, 'E', '', ['points per arm']],
+      ['peN', 'Throat wall thermocouples', 'Nos.', 8, 0, 24, 1, 'E', '', ['periphery points']],
+      ['prType', 'Probe type (1 over-burden, 2 in-burden)', '–', 1, 1, 2, 1, 'X', '', ['burden probe type']],
+      ['prH', 'Probe distance from the stockline (above + / below −)', 'm', 0.5, -3, 3, 0.05, 'X', '', ['probe level from the stockline']],
+      ['prAng', 'Probe left arm angle', '°', 30, 0, 360, 1, 'X', '', ['probe left arm angle']],
+      ['prGap', 'Gap from the last point to the wall', 'm', 0.3, 0, 1.5, 0.05, 'X'],
+      ['peAng', 'Angle of thermocouple T1', '°', 0, 0, 360, 1, 'X'],
+      ['peD', 'Thermocouple level below the throat top', 'm', 1.5, 0, 25, 0.1, 'X', '', ['periphery level below throat top']]] },
     { id: 'meas', n: 'J', title: 'Inside the furnace, measured (optional)', note: 'Near-wall gas temperature from shaft probes or refractory thermocouples, pressure taps and the cooling heat loss.', rows: [
       ['mUS', 'Upper shaft, near wall', '°C', null, 20, 1500, 1, 'O', '', ['upper shaft temperature']],
       ['mMS', 'Middle shaft, near wall', '°C', null, 20, 1500, 1, 'O', '', ['middle shaft temperature']],
       ['mLS', 'Lower shaft, near wall', '°C', null, 20, 1600, 1, 'O', '', ['lower shaft temperature']],
       ['mPS', 'Shaft pressure (mid-shaft tap)', 'kg/cm² g', null, 0, 6, 0.01, 'O', '', ['shaft pressure']],
       ['mPB', 'Bosh / belly pressure tap', 'kg/cm² g', null, 0, 6, 0.01, 'O', '', ['bosh pressure']],
-      ['wallQ', 'Total cooling heat loss (staves + hearth + tuyeres)', 'GJ/h', 40, 0, 300, 0.5, 'E', '', ['heat loss']]] },
+      ['cwQ', 'Cooling water flow (staves + hearth + tuyeres)', 'm³/h', 2000, 0, 30000, 10, 'E', '', ['cooling water flow']],
+      ['cwDT', 'Cooling water temperature rise (outlet − inlet)', '°C', 4.8, 0, 30, 0.1, 'E', '', ['cooling water delta t', 'water temperature rise']],
+      ['wallQ', 'Total cooling heat loss', 'GJ/h', null, 0, 300, 0.5, 'X', '', ['heat loss']]] },
     { id: 'cal', n: 'K', title: 'Model calibration', note: 'Press "Fit to my measurements" to set these from the probe, top gas temperature and pressure; or set them by hand.', rows: [
-      ['fH', 'Heat transfer factor', '×', 1.3, 0.3, 3, 0.05, 'A'],
-      ['fB', 'Radial bias (+ = more centre gas)', '–', 0.0, -0.8, 0.8, 0.05, 'A'],
-      ['fK', 'Permeability factor (resistance ×)', '×', 1.0, 0.3, 3, 0.05, 'A'],
+      ['fH', 'Heat transfer factor', '×', 1.3, 0.3, 3, 0.05, 'X'],
+      ['fB', 'Radial bias (+ = more centre gas)', '–', 0.0, -0.8, 0.8, 0.05, 'X'],
+      ['fK', 'Permeability factor (resistance ×)', '×', 1.0, 0.3, 3, 0.05, 'X'],
       ['Tch', 'Burden charging temperature', '°C', 25, 0, 200, 1, 'O', '', ['charging temperature']]] }
   ];
   SECTIONS.forEach(function (sx, i) { sx.n = 'ABCDEFGHIJKLMNOP'.charAt(i); });
@@ -175,12 +190,54 @@
   function periAngle(I, j) { var v = num(I['ta' + j], null); if (v != null) return v; var m = cl(Math.round(num(I.peN, 8)), 1, PEMAX); return ((num(I.peAng, 0) + (j - 1) * 360 / m) % 360 + 360) % 360; }
   function topTemps(I) { var a = [0, num(I.tta2, 90), num(I.tta3, 180), num(I.tta4, 270)]; return [1, 2, 3, 4].map(function (k, i) { return { tag: 'Top temp ' + k, ang: a[i], v: num(I['tt' + k], null) }; }); }
   function measTop(I) { var v = topTemps(I).map(function (t) { return t.v; }).filter(function (x) { return x != null; }); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : num(I.Ttop, null); }
+  /* 6.3.9: values worked out from the simple inputs, used unless the user typed their own (Expert settings) */
+  function derive(I, typed) {
+    var u = typed || function () { return false; }, set = function (k, v) { if (!u(k) && (I[k] == null || !isFinite(I[k]))) I[k] = v; }, n = function (k, d) { return num(I[k], d); };
+    var P = cl(n('pciMesh', 80) / 100, 0.3, 0.995);
+    set('pciR75', +(100 - P * 100).toFixed(1));
+    set('pciD', Math.round(75 * Math.pow(0.693 / -Math.log(1 - P), 1 / 1.2)));
+    var LT = { 1: [300, 8], 2: [250, 10], 3: [200, 6] }[Math.round(n('lanceType', 1))] || [300, 8];
+    set('lanceDepth', LT[0]); set('lanceAng', LT[1]);
+    var lances = Math.round(n('lanceType', 1)) === 2 ? 2 : 1, coalKgH = n('pci', 150) * n('prod', 2300) / 24 / Math.max(1, n('nTuy', 20)) / lances;
+    set('carQ', Math.round(cl(coalKgH / 22 / 1.25, 5, 250)));
+    if (num(I.dustC, null) != null && num(I.dustR, null) != null && n('pci', 0) > 0) {
+      var unb = I.dustR * I.dustC / 100 * 0.6, cIn = n('pci', 150) * (n('coalFC', 56) + n('coalVM', 24) * 0.5) / 100;
+      set('burnM', +cl(100 * (1 - unb / Math.max(cIn, 1)), 30, 99.5).toFixed(1));
+    }
+    if (n('cwQ', 0) > 0) set('wallQ', +(n('cwQ', 0) * 1000 * 4.186 * n('cwDT', 0) / 1e6).toFixed(1));
+    MATS.forEach(function (m) {
+      var g = function (k, d) { return num(I[m + k], d); }, al = g('Al2O3', 2), feo = g('FeO', 2), b = g('Bas', 0), mg = g('MgO', 1), loi = g('LOI', 0), sio = g('SiO2', 4);
+      var rdi, ri, tss, tse, tms, tme, dp;
+      if (m === 's') {
+        rdi = 28 + 6 * (al - 2.5) - 1.5 * (feo - 8) - 2 * (mg - 1.8);
+        ri = 70 - 2 * (feo - 8) - 2 * (al - 2.5);
+        tss = 1180 - 10 * (feo - 8) + 25 * (b - 1.9); tse = tss + 110; tms = tss + 200 + 10 * (al - 2.5); tme = tms + 100;
+        dp = 12 + 3 * (al - 2.5) + 0.5 * (feo - 8);
+      } else if (m === 'p') {
+        var fx = cl(b / 1.0, 0, 1), por = g('Por', null), ccs = g('CCS', 220);
+        rdi = 12 + 3 * (al - 1.6) - 3 * fx;
+        ri = por != null ? 65 + 0.8 * (por - 22) + 6 * fx : 65 + 6 * fx - 0.02 * (ccs - 220);
+        tss = 1080 + 70 * fx; tse = tss + 150; tms = tss + 260 + 10 * (al - 1.6); tme = tms + 100;
+        dp = 20 - 6 * fx + 1.5 * (sio - 3);
+      } else {
+        rdi = 15 + 3 * (al - 2.2);
+        ri = 55 + 3 * (loi - 3);
+        tss = 1050 + 10 * (al - 2.2); tse = tss + 130; tms = tss + 250; tme = tms + 110;
+        dp = 20 + 2 * (al - 2.2);
+      }
+      set(m + 'RDI', +cl(rdi, 3, 50).toFixed(1)); set(m + 'RI', +cl(ri, 35, 88).toFixed(1));
+      set(m + 'Tss', Math.round(cl(tss, 950, 1300))); set(m + 'Tse', Math.round(cl(Math.max(tse, I[m + 'Tss'] + 40), 1000, 1400)));
+      set(m + 'Tms', Math.round(cl(Math.max(tms, I[m + 'Tse'] + 30), 1150, 1500))); set(m + 'Tme', Math.round(cl(Math.max(tme, I[m + 'Tms'] + 40), 1250, 1580)));
+      set(m + 'DP', +cl(dp, 4, 45).toFixed(1));
+    });
+    return I;
+  }
   function defaults() {
     var o = {};
     SECTIONS.forEach(function (s) { s.rows.forEach(function (r) {
       if (s.grid) MATS.forEach(function (m, i) { o[m + r[0]] = r[3][i]; }); else o[r[0]] = r[3];
     }); });
-    return o;
+    return derive(o);
   }
 
   /* ---------------------------------------------------------------- geometry (depth from throat top, as the calculator) */
@@ -324,7 +381,8 @@
   function ergunAB(eps, d) { return { A: 150 * Math.pow(1 - eps, 2) / Math.pow(eps, 3) / (d * d), B: 1.75 * (1 - eps) / Math.pow(eps, 3) / d }; }
   function bedProps(I) {
     var sh = shares(I);
-    var finO = sh.s * (I.finS + 0.22 * I.sRDI) + sh.p * (I.finP + 0.22 * I.pRDI) + sh.l * (I.finL + 0.22 * I.lRDI);   // % fines in the upper shaft incl. RDI
+    var tiF = function (m, ref) { var t = num(I[m + 'TI'], null); return t == null ? 0 : 0.15 * Math.max(0, ref - t); };
+    var finO = sh.s * (I.finS + 0.22 * I.sRDI + tiF('s', 76)) + sh.p * (I.finP + 0.22 * I.pRDI + tiF('p', 94)) + sh.l * (I.finL + 0.22 * I.lRDI + tiF('l', 90));   // % fines in the upper shaft incl. RDI
     var dO = 1 / (sh.s / I.dS + sh.p / I.dP + sh.l / I.dL) / 1000 * 0.8;         // harmonic, shape factor 0.8
     dO = dO * (1 - cl(finO, 0, 60) / 100 * 0.9);
     var epsO = cl(0.43 - 0.0045 * finO, 0.26, 0.45);
@@ -847,6 +905,6 @@
     return c;
   }
 
-  var API = { norm: norm, matchParam: matchKey, SECTIONS: SECTIONS, MATS: MATS, DYN: DYN, PRMAX: PRMAX, PEMAX: PEMAX, probeDist: probeDist, periAngle: periAngle, diagnose: diagnose, defaults: defaults, run: run, misfit: misfit, fitGrid: fitGrid, hasProbe: hasProbe, geometry: geometry, raceway: raceway, version: '1.1' };
+  var API = { derive: derive, norm: norm, matchParam: matchKey, SECTIONS: SECTIONS, MATS: MATS, DYN: DYN, PRMAX: PRMAX, PEMAX: PEMAX, probeDist: probeDist, periAngle: periAngle, diagnose: diagnose, defaults: defaults, run: run, misfit: misfit, fitGrid: fitGrid, hasProbe: hasProbe, geometry: geometry, raceway: raceway, version: '1.1' };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.BFInside = API;
 })(typeof window !== 'undefined' ? window : this);

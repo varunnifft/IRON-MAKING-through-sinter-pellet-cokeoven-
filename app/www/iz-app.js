@@ -6,7 +6,10 @@
   var IZ = window.IZ, X = window.XLCalc, book = new X.Book(IZ.model);
   var REF_FILE = 'BF_Inner_Zone_Model_v3.xlsx', BLANK_FILE = 'BF_Inner_Zone_Input_Template_Blank.xlsx', KEY = 'iz.state.v1';
   var DEFS = IZ.defs, OVR = IZ.ovr, DASH = IZ.dash, FMT = IZ.fmt;
-  var CORE = DEFS.filter(function (d) { return d.kind === 'core'; }), MATRIX = DEFS.filter(function (d) { return d.kind === 'matrix'; }), OPT = DEFS.filter(function (d) { return d.kind === 'opt'; });
+  /* 6.3.9: values a plant does not measure are fixed at standard values (not asked; changeable in the Excel) */
+  var FIXED = /^(Mean specific heat of coke carbon|Coke apparent density|Taphole discharge coefficient|Liquid head above taphole during cast|Friction coefficient on chute|Velocity entering chute|Coke spread\/roll width)/;
+  var FIXEDDEFS = DEFS.filter(function (d) { return d.kind === 'core' && FIXED.test(d.l); });
+  var CORE = DEFS.filter(function (d) { return d.kind === 'core' && !FIXED.test(d.l); }), MATRIX = DEFS.filter(function (d) { return d.kind === 'matrix'; }), OPT = DEFS.filter(function (d) { return d.kind === 'opt'; });
   function k(d) { return d.sh + '!' + d.c; }
   function $(s, el) { return (el || document).querySelector(s); }
   function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -56,6 +59,7 @@
   // ---------------- missing-input detection ----------------
   function detect(r) {
     var items = [];
+    FIXEDDEFS.forEach(function (d) { if (blank(r[k(d)])) r[k(d)] = d.ref; });
     CORE.forEach(function (d) {
       if (linked(k(d)) || !blank(r[k(d)])) return;
       items.push({ key: k(d), l: d.l, u: d.u, ref: d.ref, g: d.g.replace(/^[A-G]\.\s*/, '').replace(/\s+\(.*\)$/, ''), zero: d.zero, choice: 'take' });

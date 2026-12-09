@@ -18,7 +18,7 @@
 </style>
 </head>
 <body>
-<div class="c"><div class="ic" id="ic">⤓</div><h1 id="h">Saving…</h1><p id="m">Preparing the file.</p><p style="margin-top:14px;color:#93a6ba;font-size:13px">Press the phone's Back button to return to the page you came from.</p></div>
+<div class="c"><div class="ic" id="ic">⤓</div><h1 id="h">Saving…</h1><p id="m">Preparing the file.</p><button id="goback" type="button" style="margin-top:16px;min-height:44px;padding:10px 22px;border:0;border-radius:999px;font:700 15px 'IBM Plex Sans',system-ui,sans-serif;color:#2a1200;background:linear-gradient(90deg,#ff3d00,#ff7a1a 45%,#ffc23d);cursor:pointer">‹ Back to the page</button><p style="margin-top:10px;color:#93a6ba;font-size:13px">Or press the phone's Back button.</p></div>
 <script>
 /* Helper for the BF Model screen, which cannot write files: the page puts the file in localStorage ('im.save') and opens
    this screen, which has the save-to-Downloads bridge. */
@@ -29,6 +29,7 @@
   function b64(u8) { var s = '', ch = 0x8000; for (var i = 0; i < u8.length; i += ch) s += String.fromCharCode.apply(null, u8.subarray(i, i + ch)); return btoa(s); }
   var job = null; try { job = JSON.parse(localStorage.getItem('im.save') || 'null'); localStorage.removeItem('im.save'); } catch (e) { }
   window.appBack = function () { return false; };
+  document.getElementById('goback').onclick = function () { if (history.length > 1) history.back(); else location.href = 'bf-home.html'; };
   if (!job || Date.now() - job.t > 5 * 60 * 1000) { done(false, 'Nothing to save. Go back and tap the download again.'); return; }
   function write(data) {
     if (!(window.AndroidBridge && AndroidBridge.saveFile)) { done(false, 'Saving is not available here.'); return; }

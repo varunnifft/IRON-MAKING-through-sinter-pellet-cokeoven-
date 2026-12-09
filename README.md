@@ -9,8 +9,11 @@ Iron Making is the update of the *BF Model* app. It works offline. Logins, files
 
 | Device | How |
 |---|---|
-| **Android phone (free)** | [Download the APK](../../releases/latest) (`IronMaking-…-PHONE-INSTALL.apk`) and install it. It updates BF Model / Iron Making 5.2 and later. |
-| **Windows 10 / 11, Mac, Office PC (no install)** | Free for every logged-in user: open the Android app → **App for win/mac/pc/laptop user** and use the download link set by the admin. |
+| **Android phone** | [Google Play](https://play.google.com/store/apps/details?id=com.bfburdenmodel.ironmaking), or [download the APK](../../releases/latest) (`IronMaking-6.4.4-v191-PHONE-INSTALL.apk`). From 6.4.4 the APK has a new signing key: if you installed an earlier APK from this page, back up your inputs, uninstall it, then install 6.4.4. |
+| **iPhone / iPad** | Open [the web app](https://varunnifft.github.io/IRON-MAKING-through-sinter-pellet-cokeoven-/www/install.html) in **Safari** → Share → **Add to Home Screen**. Opens full screen and works offline. |
+| **Windows 10 / 11** | [Releases](../../releases/latest) → `IronMaking-6.4.4-Windows-x64.zip`, unzip, open `Iron Making.exe`. Or install from the web app in Edge / Chrome. |
+| **Mac** | [Releases](../../releases/latest) → `IronMaking-6.4.4-Mac-AppleSilicon.zip` (M1–M4) or `-Mac-Intel.zip`, unzip, drag to Applications, right-click → Open the first time. Or Safari → File → Add to Dock. |
+| **Office PC (no install)** | [Releases](../../releases/latest) → `IronMaking-6.4.4-Browser-NoInstall.zip`, unzip, open `Start Iron Making.html` in Edge or Chrome. |
 
 An account is needed: create one in the app or log in with your BF Model account.
 
@@ -36,9 +39,11 @@ An account is needed: create one in the app or log in with your BF Model account
 ## Repository layout
 
 ```
-downloads/        Android APK
+app/              the app pages (same as inside the Android app), used by the Windows / Mac builds and the no-install zip
+www/              hosted web app for iPhone, iPad and computers (GitHub Pages, installable, offline cache in sw.js)
+downloads/        Android APK and the no-install zips
 desktop/, tools/  Windows / Mac shell (Electron) and packaging script
-.github/workflows release.yml publishes the Android APK as a GitHub release
+.github/workflows release.yml builds the Windows and Mac apps and publishes everything as a GitHub release (push a tag v6.4.4)
 ```
 
 ## Website

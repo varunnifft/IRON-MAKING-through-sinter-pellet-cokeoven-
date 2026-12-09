@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PCI limits · Iron Making</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* Layout idea: inputs left in collapsible groups, sticky results right; results lead with the max PCI number, then the constraint ladder. */
+:root{
+  --bg:#eef0f2; --surface:#ffffff; --ink:#14202b; --muted:#5a6b7a; --line:#d5dbe1;
+  --accent:#0b6b8a; --accent-soft:#dcecf2; --good:#1d7a4a; --warn:#b7791f; --bad:#b42318;
+  --good-soft:#dff3e8; --warn-soft:#fbefd5; --bad-soft:#fbe3e0;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif; --body:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f171e; --surface:#17222b; --ink:#e6edf2; --muted:#93a4b3; --line:#2a3946;
+  --accent:#4fb3d6; --accent-soft:#1a3441; --good:#4cc38a; --warn:#e0a63b; --bad:#f07167;
+  --good-soft:#163425; --warn-soft:#3a2f14; --bad-soft:#3d1c1a; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0f171e; --surface:#17222b; --ink:#e6edf2; --muted:#93a4b3; --line:#2a3946;
+  --accent:#4fb3d6; --accent-soft:#1a3441; --good:#4cc38a; --warn:#e0a63b; --bad:#f07167;
+  --good-soft:#163425; --warn-soft:#3a2f14; --bad-soft:#3d1c1a; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:.01em;margin:0;text-wrap:balance}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 60px}
+header.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+header.top h1{font-size:34px;line-height:1.05}
+header.top p{margin:4px 0 0;color:var(--muted);max-width:68ch}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)} aside.res{order:-1;position:static!important}}
+aside.res{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.card h2{font-size:22px;margin-bottom:8px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center;border-left:6px solid var(--accent)}
+.hero .big{font-family:var(--display);font-weight:700;font-size:84px;line-height:.9;font-variant-numeric:tabular-nums}
+.hero .big small{font-size:22px;font-weight:500;color:var(--muted);margin-left:6px}
+.hero .lbl{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.kv div{border-top:1px solid var(--line);padding-top:6px}
+.kv b{display:block;font:500 20px var(--mono);font-variant-numeric:tabular-nums}
+.kv span{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.good{background:var(--good-soft);color:var(--good)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.target{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.target input[type=range]{flex:1 1 220px;accent-color:var(--accent);min-width:0}
+.target .tv{font:600 28px var(--display)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.bar{position:relative;height:10px;background:var(--line);border-radius:5px;min-width:120px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
+.bar i.bind{background:var(--bad)}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);text-decoration:none}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.dot.good{background:var(--good)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.na{background:var(--line)}
+.note{font-size:12.5px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:700px){.charts{grid-template-columns:minmax(0,1fr)}}
+svg.ch{width:100%;height:auto;display:block}
+svg.ch text{fill:var(--muted);font:11px var(--mono)}
+svg.ch .ax{stroke:var(--line);stroke-width:1}
+svg.ch .l1{stroke:var(--accent);fill:none;stroke-width:2.2}
+svg.ch .l2{stroke:var(--warn);fill:none;stroke-width:2.2}
+svg.ch .l3{stroke:var(--muted);fill:none;stroke-width:1.6;stroke-dasharray:5 4}
+svg.ch .feas{fill:var(--accent-soft)}
+svg.ch .tg{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 3}
+svg.ch .mx{stroke:var(--bad);stroke-width:1.6}
+/* inputs */
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+details.sec>summary{cursor:pointer;padding:12px 16px;font:600 19px var(--display);list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"+";font:500 18px var(--mono);color:var(--muted)}
+details.sec[open]>summary::after{content:"–"}
+details.sec .body{padding:0 16px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px}
+.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted);min-width:0}
+.f .row{display:flex;align-items:center;gap:6px}
+.f input[type=number],.f select{width:100%;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:14px var(--mono)}
+.f em{font-style:normal;font-size:11.5px;white-space:nowrap}
+.f.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:13.5px}
+.f.wide{grid-column:1/-1}
+.f .hint{font-size:11.5px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.presets button,.btn{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font:500 13px var(--body);cursor:pointer}
+.presets button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tagS,.tagE{font:600 10px var(--mono);padding:0 4px;border-radius:3px;margin-left:2px}
+.tagS{background:var(--good-soft);color:var(--good)}.tagE{background:var(--warn-soft);color:var(--warn)}
+ul.clean{margin:6px 0 0;padding-left:18px}ul.clean li{margin:3px 0}
+a{color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .25s}}
+
+.sub{font-size:12px;color:var(--muted);grid-column:1/-1;margin:2px 0 -2px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.btn.sm{padding:3px 8px;font-size:12px}
+.lad{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.lad button{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 9px;font:500 12.5px var(--mono);cursor:pointer}
+.lad button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ttl{font:600 12px var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:4px 0 6px}
+svg.bars rect.b{fill:var(--accent)}svg.bars rect.cur{fill:var(--warn)}
+svg.bars text{fill:var(--muted);font:10.5px var(--mono)}
+svg.bars text.v{fill:var(--ink)}
+
+/* ---- Iron Making 6.4: app look, confirm step, visual summary ---- */
+:root[data-theme="dark"]{--bg:#06101c;--surface:#0e1a29;--line:#22344a;--accent:#2af5c4;--accent-soft:#0d3a3a}
+.imnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.imnav a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;border-radius:12px;text-decoration:none;font:600 14px var(--body);color:#ffd9a8;border:1px solid rgba(255,181,71,.35);background:rgba(255,255,255,.05)}
+.imnav a.h{color:#cfe3ee;border-color:rgba(255,255,255,.18)}
+.refb{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;font:700 11px/1.5 var(--mono);letter-spacing:.08em;background:linear-gradient(90deg,#2af5c4,#3aa8ff);color:#032a2a;vertical-align:middle}
+body:not(.ok) aside.res{display:none}body:not(.ok) .grid{grid-template-columns:minmax(0,1fr)!important;max-width:820px;margin:0 auto}
+.cbar{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:20;margin-top:12px;padding:12px;border-radius:16px;background:rgba(6,16,28,.94);border:1px solid rgba(42,245,196,.45);box-shadow:0 -8px 24px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cbar button{flex:1;min-height:50px;border:0;border-radius:12px;font:700 16px var(--body);color:#032a2a;background:linear-gradient(90deg,#2af5c4,#19b3b1 45%,#3aa8ff);cursor:pointer}
+.cbar span{font-size:12.5px;color:var(--muted);flex-basis:100%}.cbar.dirty{border-color:#ffb547}.cbar.dirty button{background:linear-gradient(90deg,#ff7a1a,#ffc23d);color:#2a1200}
+.gl h2{display:flex;justify-content:space-between;align-items:center;gap:8px}.gl h2 button{font:600 13px var(--body);min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.gl .gauge{display:block;width:100%;max-width:440px;margin:6px auto 0}.gl .leg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12.5px;color:var(--muted)}.gl .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.gl h3{margin:16px 0 6px;font:700 15px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#ffb547}
+.gl .lim{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}.gl .lr{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,10fr) auto;gap:8px;align-items:center;font-size:13px}
+.gl .lr .t{height:12px;border-radius:6px;background:rgba(255,255,255,.07);position:relative;overflow:hidden}.gl .lr .t i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.gl .lr b{font-family:var(--mono);font-size:12.5px}
+.gl .why{margin:10px 0 0;padding:10px 12px;border-radius:12px;border-left:4px solid #ff7a1a;background:rgba(255,122,26,.08);font-size:13.5px}
+.gl .sg{display:grid;gap:8px}@media(min-width:620px){.gl .sg{grid-template-columns:1fr 1fr}}
+.gl .sc{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(4,12,23,.45)}.gl .sc b{display:block;font-size:14px}.gl .sc .t{height:9px;margin:7px 0 4px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}.gl .sc .t i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#2af5c4,#3aa8ff)}
+.gl .sc span{font-size:12.5px;color:var(--muted)}.gl .sc em{font-style:normal;color:#7fe0b8;font-weight:700}
+.gl .fb{display:grid;grid-template-columns:70px minmax(0,1fr);gap:6px 10px;align-items:center;font-size:12.5px}.gl .fb .st{display:flex;height:22px;border-radius:6px;overflow:hidden}.gl .fb .st i{display:flex;align-items:center;justify-content:center;font:600 11px var(--mono);color:#06101c;min-width:0;overflow:hidden;white-space:nowrap}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Iron Making"><script src="pwa.js" defer></script></head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <nav class="imnav"><a href="bf-home.html">‹ BF Model</a><a class="h" href="index.html">Iron Making home</a></nav>
+      <h1>PCI limits <span class="refb">WITH REFERENCE FURNACES</span></h1>
+    <p>Pulverised coal injection for blast furnaces from 300 to 6,000 m³ working volume. Enter the furnace, coal, coke, nut coke and the sinter, pellet and lump burden, and see how many kg of coal per tonne of hot metal the set-up can take, what limits it, and the coke saved.</p>
+  </div>
+  <div class="note" id="stamp"></div>
+</header>
+
+<div class="grid">
+<main id="inputs">
+  <div class="card" style="margin-bottom:10px">
+    <h2>Start from a furnace</h2>
+    <div class="ttl">Size ladder, typical practice for each volume</div>
+    <div class="lad" id="ladder_btn"></div>
+    <div class="ttl">Indian reference furnaces</div>
+    <div class="presets" id="presets"></div>
+    <div class="note" id="presetNote"></div>
+    <div class="note" style="margin-top:6px"><span class="tagS">S</span> published by the supplier, owner or a paper. <span class="tagE">E</span> my estimate or a size-class typical value, replace with your plant value.</div>
+  </div>
+  <div id="forms"></div>
+      <div class="cbar" id="cbar"><button type="button" id="goBtn">Confirm and show results ▶</button><span id="cnote">Choose a furnace above or fill your inputs, then tap Confirm.</span></div>
+</main>
+
+<aside class="res">
+  <section class="card gl" id="glance"></section>
+      <section class="card" id="plan"></section>
+  <section class="card hero" id="hero"></section>
+
+  <section class="card">
+    <h2>Check a target injection rate</h2>
+    <div class="target"><span class="tv" id="tv"></span><input id="target" type="range" min="0" max="350" step="1" aria-label="Target PCI rate in kg per tonne hot metal"><span id="verdict"></span></div>
+    <div class="kv" id="tkv"></div>
+  </section>
+
+  <section class="card">
+    <h2>Constraint ladder</h2>
+    <p class="note" style="margin:0 0 8px">Each row is the highest PCI that one limit allows, with all other inputs fixed. The shortest bar sets the ceiling. The black tick is your target.</p>
+    <div class="scroll"><table id="ladder"></table></div>
+    <p class="note" id="advice" style="margin-top:10px"></p>
+  </section>
+
+  <section class="card">
+    <h2>How each limit is worked out</h2>
+    <p class="note" style="margin:0 0 8px">Numbers are at your target rate. Each limit comes from the plain inputs under Process limits.</p>
+    <div class="scroll"><table id="limitsCalc"></table></div>
+    <p class="note" id="calNote" style="margin-top:8px"></p>
+  </section>
+
+  <section class="card">
+    <h2>Benchmark check</h2>
+    <p id="benchTxt" style="margin:0 0 8px"></p>
+    <div class="scroll"><table id="benchTbl"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Burden, slag and coke at the target</h2>
+    <div class="scroll"><table id="burdenTbl"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Fuel curves</h2>
+    <div class="charts" id="charts"></div>
+  </section>
+
+  <section class="card">
+    <h2>Same coal, coke and burden from 300 to 6,000 m³</h2>
+    <p class="note" style="margin:0 0 8px">Only hearth size, tap holes, tuyeres, tap-hole rate and productivity change with volume. Blast, coal, coke and burden stay as you entered them. The amber bar is your furnace.</p>
+    <div id="sizeChart"></div>
+    <div class="scroll"><table id="sizeTbl"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>What lifts the ceiling</h2>
+    <p class="note" style="margin:0 0 8px">Each row changes one thing from your current inputs and re-solves.</p>
+    <div class="scroll"><table id="whatif"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Coal, coke and burden readiness</h2>
+    <div class="scroll"><table id="spec"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Method and sources</h2>
+    <div class="note" id="method"></div>
+  </section>
+</aside>
+</div>
+</div>
+
+<script>
+// PCI maximum-injection model. Pure functions, no DOM.
+const MC = 12.011, MV = 22.414, NB = 1000 / MV; // mol per Nm3
+function fitH(h1, h2) { // H(T)-H298 = a*d + b*d^2 from JANAF values at 1000 K and 2000 K (kJ/mol)
+  const d1 = 1000 - 298.15, d2 = 2000 - 298.15;
+  const b = (h2 / d2 - h1 / d1) / (d2 - d1), a = h1 / d1 - b * d1; return [a, b];
+}
+const CP = { N2: fitH(21.463, 56.141), CO: fitH(21.690, 56.744), H2: fitH(20.680, 52.951), O2: fitH(22.703, 59.175), H2O: fitH(25.978, 72.790) };
+const Hs = (sp, T) => { const d = T - 298.15; return CP[sp][0] * d + CP[sp][1] * d * d; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function interp(tbl, x) { if (x <= tbl[0][0]) return tbl[0][1]; for (let i = 1; i < tbl.length; i++) if (x <= tbl[i][0]) { const [x0, y0] = tbl[i - 1], [x1, y1] = tbl[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return tbl[tbl.length - 1][1]; }
+
+// Blend of coal A and coal B (share of B in %)
+function blendCoal(p) {
+  const w = (p.blendB || 0) / 100, g = k => p.coalA[k] * (1 - w) + (p.coalB ? p.coalB[k] : p.coalA[k]) * w;
+  return { vm: g('vm'), ash: g('ash'), s: g('s'), moist: g('moist'), hgi: g('hgi'), alk: g('alk'), p: g('p'), fine: g('fine'), idt: Math.min(p.coalA.idt, p.coalB ? (w > 0 ? p.coalB.idt : 9999) : 9999) };
+}
+// Ultimate analysis and heating value estimated from proximate analysis (dry basis inputs)
+function coalChem(c) {
+  const ash = c.ash / 100, vmd = c.vm / (1 - ash);          // VM on daf basis, %
+  const Cd = vmd <= 25 ? 93.5 - 0.28 * vmd : 86.5 - 0.45 * (vmd - 25);
+  const Hd = vmd <= 25 ? 3.0 + 0.1 * vmd : 5.5 + 0.03 * (vmd - 25);
+  const Nd = 1.5, Sd = c.s / (1 - ash);
+  const Od = Math.max(2, 100 - Cd - Hd - Nd - Sd);
+  const k = 1 - ash;                                         // daf -> dry
+  const C = Cd / 100 * k, H = Hd / 100 * k, O = Od / 100 * k, N = Nd / 100 * k;
+  const HHVdaf = 0.3383 * Cd + 1.443 * (Hd - Od / 8);        // MJ/kg daf (Dulong form)
+  const HHVd = HHVdaf * 0.97 * k;                                    // MJ/kg dry
+  const LHVd = HHVd * 1000 - 2442 * 9 * H;                   // kJ/kg dry
+  return { vmd, Cd, Hd, Od, C, H, O, N, HHVd, LHVd, gcvKcal: HHVd * 239.0 };
+}
+function cokeC(k) { return 100 - k.ash - (k.vm == null ? 1.2 : k.vm) - 0.5 * k.s; }
+
+function rrBase(vmd) { return interp([[8, 0.99], [12, 0.91], [20, 0.88], [25, 0.855], [35, 0.73], [42, 0.65], [50, 0.50]], vmd); }
+const LANCE = { single: 0, coaxial: 0.02, double: 0.04, hotO2: 0.06 };
+
+
+// ---- burden -------------------------------------------------------------
+function burdenCalc(p) {
+  const B = p.burden, ks = ['sinter', 'pellet', 'lump'];
+  const tot = ks.reduce((a, k) => a + Math.max(0, B[k].share), 0) || 1;
+  const w = {}; ks.forEach(k => w[k] = Math.max(0, B[k].share) / tot);
+  const mix = f => ks.reduce((a, k) => a + w[k] * (B[k][f] || 0), 0);
+  const fe = mix('fe'), hmFe = 1000 * (1 - (4.7 + B.hmSi + 0.3 + 0.1 + 0.03) / 100);
+  const mass = hmFe / (fe / 100 * (1 - 0.012));
+  const per = f => mass * mix(f) / 100;
+  const s = B.sinter, pe = B.pellet, l = B.lump;
+  const aS = -0.10 * (s.rdi - 35) + 0.08 * (s.ri - 68) + 0.05 * (s.ti - 70);
+  const aP = 0.8 + 0.01 * (pe.ccs - 250) - 0.1 * Math.max(0, pe.swell - 15);
+  const aL = -0.12 * (l.di - 15) - 0.1 * Math.max(0, (l.al2o3 - 2.5));
+  const adj = 2 * (w.sinter * aS + w.pellet * aP + w.lump * aL);
+  return { w, fe, mass, sio2K: per('sio2'), alK: per('al2o3'), caoK: per('cao'), mgoK: per('mgo'), otherK: mass * 0.004,
+    alkK: per('alk'), sK: per('s'), adj, alSi: mix('al2o3') / mix('sio2'), sio2: mix('sio2'), al2o3: mix('al2o3'),
+    avgRdi: w.sinter * s.rdi + w.lump * l.di + w.pellet * pe.rdi, hmFe };
+}
+function slagChem(p, bc, pci, coke) {
+  const coal = blendCoal(p), B = p.burden;
+  const ashK = coke * p.coke.ash / 100 + pci * (1 - coal.moist / 100) * coal.ash / 100;
+  const sio2 = bc.sio2K + 0.50 * ashK - 21.39 * B.hmSi;
+  const al = bc.alK + 0.30 * ashK, caoIn = bc.caoK + 0.04 * ashK, mgoIn = bc.mgoK + 0.015 * ashK, other = bc.otherK + 0.145 * ashK;
+  const fCaO = Math.max(0, B.basicity * sio2 - caoIn), cao = caoIn + fCaO;
+  const base = sio2 + al + cao + mgoIn + other, mT = B.mgoTarget / 100;
+  const fMgO = Math.max(0, (mT * base - mgoIn) / (1 - mT));
+  const slag = base + fMgO;
+  return { slag, sio2, al, cao, mgo: mgoIn + fMgO, alPct: al / slag * 100, mgoPct: (mgoIn + fMgO) / slag * 100, basicity: cao / sio2, fCaO, fMgO, ashK };
+}
+function nutBonus(n) { return Math.min(3.2, 0.08 * n) - 0.05 * Math.max(0, n - 50); }
+function csBase(p, bc) {
+  const k = p.coke;
+  return k.csr + nutBonus(p.cur.nut || 0) + (p.en.centreCoke ? 1.5 : 0) + (p.en.flowCtl ? 0.5 : 0) + bc.adj
+    - 0.5 * (p.fce.hearthD - 12) - 0.25 * Math.max(0, k.cri - 28) - 0.8 * Math.max(0, k.m10 - 7) - 0.15 * Math.max(0, 48 - k.size);
+}
+
+// ---- size ladder: typical geometry and practice for a working volume ----
+function pick(V, edges, vals) { for (let i = 0; i < edges.length; i++) if (V < edges[i]) return vals[i]; return vals[vals.length - 1]; }
+function geometry(V) {
+  const D = Math.round(0.387 * Math.pow(V, 0.43) * 10) / 10;
+  const taps = pick(V, [600, 1800, 3000, 5000], [1, 2, 3, 4, 5]);
+  const tuy = Math.max(8, Math.round(2.6 * D / 2) * 2);
+  return { wv: V, hearthD: D, taps, tuy, tapRate: Math.round((3 + 0.0013 * V) * 10) / 10,
+    prod: pick(V, [500, 1000, 2000, 3000, 4000], [2.0, 2.2, 2.3, 2.4, 2.45, 2.5]) };
+}
+function classDefaults(V) {
+  const g = geometry(V), o = {};
+  Object.keys(g).forEach(k => o['fce.' + k] = g[k]);
+  const i = pick(V, [500, 1000, 2000, 3000, 4000], [0, 1, 2, 3, 4, 5]);
+  const A = (arr) => arr[i];
+  o['blast.hbt'] = A([1000, 1050, 1100, 1150, 1200, 1250]);
+  o['blast.o2'] = A([22, 22.5, 23.5, 24.5, 26, 27]);
+  o['blast.ptop'] = A([0.5, 1.0, 1.5, 2.0, 2.4, 2.5]);
+  o['blast.moist'] = V < 1000 ? 25 : 20;
+  o['cur.coke'] = A([520, 470, 420, 380, 345, 330]);
+  o['cur.pci'] = A([30, 70, 110, 140, 160, 175]);
+  o['cur.nut'] = A([0, 10, 20, 20, 25, 30]);
+  o['coke.csr'] = A([55, 58, 61, 63, 64, 66]);
+  o['coke.cri'] = A([32, 30, 28, 26, 25, 24]);
+  o['coke.m10'] = A([9, 8.5, 8, 7.5, 7, 6.5]);
+  o['coke.ash'] = A([17, 16, 15, 14.5, 14, 13]);
+  o['burden.sinter.share'] = A([30, 40, 55, 60, 60, 60]);
+  o['burden.pellet.share'] = A([20, 20, 20, 25, 25, 30]);
+  o['burden.lump.share'] = A([50, 40, 25, 15, 15, 10]);
+  o['limits.lanceMax'] = Math.round(Math.min(3.5, Math.max(1.6, 1.5 + 0.0005 * V)) * 10) / 10;
+  return o;
+}
+
+function rrAt(p, ch, coal, pci, O2) {
+  const eta = etaAt(p, coal, pci, O2);
+  const char = (1 - eta);
+  return clamp(rrBase(ch.vmd) - 0.015 * (coal.ash - 10) - 0.004 * Math.max(0, coal.moist - 2) - 0.0008 * Math.max(0, pci - 150) - 0.5 * Math.max(0, char - 0.15), 0.35, 1.05);
+}
+function etaAt(p, coal, pci, O2) {
+  const ch = coalChem(coal);
+  return clamp(0.78 + 0.003 * (ch.vmd - 20) + 0.0004 * (p.blast.hbt - 1150) + 0.010 * (O2 - 24) + LANCE[p.blast.lance] + 0.002 * (coal.fine - 75) - 0.0012 * (pci - 150), 0.55, 0.97);
+}
+
+function raft(p, coal, ch, pci, coke, O2) {
+  const bt = p.blast.hbt + 273.15, x = O2 / 100, m = p.blast.moist;
+  const dry = pci * (1 - coal.moist / 100), mo = pci * coal.moist / 100;
+  const nC = dry * ch.C * 1000 / MC, nH2c = dry * ch.H * 1000 / 2.016, nO = dry * ch.O * 1000 / 16, nN2c = dry * ch.N * 1000 / 28.013, nH2Oc = mo * 1000 / 18.015;
+  const Ccoke = cokeC(p.coke) / 100;
+  const CkMol = Math.max(0, (coke * Ccoke - p.fce.cNonTuy) * 1000 / MC);
+  const perNm3 = 2 * x * NB + m / 18.015;
+  const Vb = Math.max(300, (CkMol + nC - nO - nH2Oc) / perNm3);
+  const nO2 = Vb * x * NB, nN2 = Vb * (1 - x) * NB, nH2Ob = Vb * m / 18.015;
+  const nCk = CkMol, nCO = nC + nCk, nH2 = nH2c + nH2Ob + nH2Oc, nN2t = nN2 + nN2c;
+  const HfCoal = dry * (ch.LHVd - 393.51 * ch.C * 1000 / MC - 241.83 * ch.H * 1000 / 2.016);
+  const HfR = -241.83 * nH2Ob - 285.83 * nH2Oc + HfCoal, HfP = -110.53 * nCO;
+  const sens = nO2 * Hs('O2', bt) + nN2 * Hs('N2', bt) + nH2Ob * Hs('H2O', bt) + nCk * 25;
+  const ashKg = dry * coal.ash / 100 + (nCk * MC / 1000 / Ccoke) * p.coke.ash / 100;
+  const rhs = sens + HfR - HfP;
+  const A = nCO * CP.CO[0] + nH2 * CP.H2[0] + nN2t * CP.N2[0] + ashKg * 1.2, B = nCO * CP.CO[1] + nH2 * CP.H2[1] + nN2t * CP.N2[1];
+  const dT = (-A + Math.sqrt(A * A + 4 * B * rhs)) / (2 * B);
+  const gasNm3 = (nCO + nH2 + nN2t) / NB;
+  return { raft: dT + 298.15 - 273.15, Vb, gasNm3, nCk, rhs };
+}
+
+const TAP_U = { 1: 0.85, 2: 1.05, 3: 1.2, 4: 1.25, 5: 1.3, 6: 1.35 };
+function setup(p) {
+  const coal = blendCoal(p), ch = coalChem(coal), bc = burdenCalc(p);
+  const o2b = p.blast.o2;
+  let cNon = p.fce.cNonTuy, cCal = false;
+  if (p.limits.blastFlow > 0) {
+    const hm0 = p.fce.prod * p.fce.wv, Vb = p.limits.blastFlow * 1440 / hm0, x = o2b / 100;
+    const dry = p.cur.pci * (1 - coal.moist / 100);
+    const nC = dry * ch.C * 1000 / MC, nO = dry * ch.O * 1000 / 16, nW = p.cur.pci * coal.moist / 100 * 1000 / 18.015;
+    const per = 2 * x * NB + p.blast.moist / 18.015;
+    const CkMol = Vb * per - nC + nO + nW;
+    cNon = clamp(p.cur.coke * cokeC(p.coke) / 100 - CkMol * MC / 1000, 60, 220); cCal = true;
+    p.fce.cNonTuy = cNon;
+  }
+  const coke0 = p.cur.coke + rrAt(p, ch, coal, p.cur.pci, o2b) * p.cur.pci;
+  const slagAtCur = slagChem(p, bc, p.cur.pci, p.cur.coke).slag;
+  const ref = p.ref || { fe: bc.fe, slag: slagAtCur };
+  return { coal, ch, bc, coke0, o2b, cNon, cCal, csb: csBase(p, bc), ref, dSlag: slagAtCur - ref.slag,
+    hm0: p.fce.prod * p.fce.wv };
+}
+function o2For(p, S, pci, cokeFn) {
+  const o2b = S.o2b, tgt = p.limits.raftMin + 25;
+  const f = O => raft(p, S.coal, S.ch, pci, cokeFn(O), O).raft;
+  if (!p.blast.autoO2 || f(o2b) >= tgt) return o2b;
+  const hi = Math.max(o2b, p.blast.o2max);
+  if (f(hi) < tgt) return hi;
+  let lo = o2b, h = hi; for (let i = 0; i < 30; i++) { const mid = (lo + h) / 2; if (f(mid) >= tgt) h = mid; else lo = mid; } return h;
+}
+function evaluate(p, S, pci) {
+  const feAdj = 1 - 0.01 * (S.bc.fe - S.ref.fe);
+  const rrFn = O => rrAt(p, S.ch, S.coal, pci, O);
+  const cokeFn = O => Math.max(150, (S.coke0 - rrFn(O) * pci) * feAdj + 0.35 * S.dSlag);
+  const O2 = o2For(p, S, pci, cokeFn);
+  const RR = rrFn(O2), coke = cokeFn(O2), nut = Math.min(p.cur.nut || 0, coke);
+  const rf = raft(p, S.coal, S.ch, pci, coke, O2);
+  const eta = etaAt(p, S.coal, pci, O2), char = (1 - eta) * pci;
+  const sc = slagChem(p, S.bc, pci, coke), slag = sc.slag;
+  const cs = S.csb - 0.5 * Math.max(0, sc.alPct - 18);
+  const bench = p.limits.basis !== 'cons';
+  const csrCap = bench ? Math.max(140, 200 + 7 * (cs - 60)) : Math.max(60, 175 + 7 * (cs - 62));
+  const charLim = bench ? Math.max(25, 60 + 2 * (cs - 60)) : Math.max(15, 45 + 2 * (cs - 60));
+  const hm = S.hm0 * (1 + (p.limits.prodGain || 0) / 100 * (O2 - S.o2b));
+  const hmh = hm / 24;
+  const Sload = coke * p.coke.s / 100 + pci * S.coal.s / 100 + S.bc.sK;
+  const Smax = slag * p.limits.slagS / 100 + p.limits.hmS * 10;
+  const Aload = coke * p.coke.alk / 100 + pci * S.coal.alk / 100 + S.bc.alkK;
+  const alkLim = slag * p.limits.slagAlk / 100;
+  const cokeEq = coke - 0.5 * nut;
+  const cokeMin = bench ? (p.limits.cokeFloor || 270) : 262 + 0.25 * (slag - 250) + 1.0 * (65 - cs);
+  const lanceCap = p.limits.lanceMax * p.fce.tuy * 1000 / hmh;
+  const hgiF = Math.pow(S.coal.hgi / p.limits.hgiRef, 0.8);
+  const plantCap = p.limits.plantTph > 0 ? p.limits.plantTph * hgiF * 1000 / hmh : Infinity;
+  const tapCapT = p.fce.tapRate * 1440 * TAP_U[Math.min(6, Math.max(1, p.fce.taps))];
+  const tapUtil = hm * (1 + 0.35 * slag / 1000) / tapCapT;
+  const flow = rf.Vb * hm / 1440;
+  const area = Math.PI / 4 * p.fce.hearthD * p.fce.hearthD;
+  const gasLoad = rf.gasNm3 * hm / 1440 / area;
+  const cost = (coke - nut) * p.eco.coke + nut * p.eco.nut + pci * p.eco.coal;
+  return { pci, O2, RR, coke, nut, large: coke - nut, raft: rf.raft, Vb: rf.Vb, eta, char, charLim, slag, sc, cs, csrCap, hm, Sload, Smax, Aload, alkLim, cokeEq, cokeMin,
+    lanceCap, plantCap, tapUtil, tapCapT, flow, gasLoad, fuel: coke + pci, cost: cost / 1000, coalPerPtpd: pci * hm / 1000 };
+}
+function constraintsOf(p, S, r) {
+  const L = p.limits;
+  const C = [
+    { id: 'raft', name: 'Flame temperature (RAFT)', m: r.raft - L.raftMin, val: r.raft, lim: L.raftMin, unit: '°C', dir: 'min' },
+    { id: 'char', name: 'Unburnt char load', m: r.charLim - r.char, val: r.char, lim: r.charLim, unit: 'kg/thm', dir: 'max' },
+    { id: 'csr', name: 'Coke strength / permeability', m: r.csrCap - r.pci, val: r.pci, lim: r.csrCap, unit: 'kg/thm', dir: 'max' },
+    { id: 'cokemin', name: 'Minimum coke rate (coke slit)', m: r.cokeEq - r.cokeMin, val: r.cokeEq, lim: r.cokeMin, unit: 'kg/thm', dir: 'min' },
+    { id: 'slag', name: 'Slag volume', m: L.slagMax - r.slag, val: r.slag, lim: L.slagMax, unit: 'kg/thm', dir: 'max' },
+    { id: 'alumina', name: 'Slag alumina', m: L.alMax - r.sc.alPct, val: r.sc.alPct, lim: L.alMax, unit: '% Al₂O₃', dir: 'max' },
+    { id: 'sulphur', name: 'Sulphur load', m: r.Smax - r.Sload, val: r.Sload, lim: r.Smax, unit: 'kg/thm', dir: 'max' },
+    { id: 'alkali', name: 'Alkali load', m: r.alkLim - r.Aload, val: r.Aload, lim: r.alkLim, unit: 'kg/thm', dir: 'max' },
+    { id: 'lance', name: 'Lance / tuyere capacity', m: r.lanceCap - r.pci, val: r.pci, lim: r.lanceCap, unit: 'kg/thm', dir: 'max' },
+    { id: 'tap', name: 'Tap-hole drainage', m: 0.95 - r.tapUtil, val: r.tapUtil * 100, lim: 95, unit: '% of capacity', dir: 'max' }
+  ];
+  if (isFinite(r.plantCap)) C.push({ id: 'plant', name: 'PCI plant (mill) capacity', m: r.plantCap - r.pci, val: r.pci, lim: r.plantCap, unit: 'kg/thm', dir: 'max' });
+  if (L.blower > 0) C.push({ id: 'blower', name: 'Blower capacity', m: L.blower - r.flow, val: r.flow, lim: L.blower, unit: 'Nm³/min', dir: 'max' });
+  return C;
+}
+function solve(p) {
+  const S = setup(p), rows = [];
+  for (let x = 0; x <= 450; x += 2) rows.push(evaluate(p, S, x));
+  const caps = {}, names = {}, viol = {};
+  rows.forEach((r, i) => constraintsOf(p, S, r).forEach(c => {
+    names[c.id] = c.name;
+    if (caps[c.id] === undefined) caps[c.id] = null;
+    if (i === 0 && c.m < 0) viol[c.id] = true;
+    else if (!viol[c.id] && caps[c.id] === null && c.m < 0) caps[c.id] = rows[i - 1].pci;
+  }));
+  const list = Object.keys(names).map(id => ({ id, name: names[id], cap: caps[id], viol: !!viol[id] }));
+  const finite = list.filter(c => c.cap !== null && !c.viol);
+  let maxP = 450, bind = null;
+  finite.forEach(c => { if (c.cap < maxP) { maxP = c.cap; bind = c; } });
+  let best = rows[0];
+  rows.forEach(r => { if (r.pci <= maxP && r.cost < best.cost) best = r; });
+  return { S, rows, list, maxP, bind, econ: best, viol: list.filter(c => c.viol) };
+}
+
+/*EXPORTS*/
+
+</script>
+<script>
+(function(){
+const clone=o=>JSON.parse(JSON.stringify(o));
+const get=(o,path)=>path.split('.').reduce((a,k)=>a&&a[k],o);
+const set=(o,path,v)=>{const ks=path.split('.');let a=o;for(let i=0;i<ks.length-1;i++)a=a[ks[i]];a[ks[ks.length-1]]=v;};
+const fmt=(x,d=0)=>(x===null||x===undefined||!isFinite(x))?'–':Number(x).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+const DEF={
+  coalA:{vm:20,ash:9,s:0.55,moist:2,hgi:70,alk:0.08,p:0.06,fine:75,idt:1400},
+  coalB:{vm:34,ash:10,s:0.5,moist:3,hgi:50,alk:0.10,p:0.05,fine:75,idt:1300}, blendB:0,
+  coalx:{ash:9},
+  coke:{csr:64,cri:25,m10:6.8,vm:1.2,ash:14,s:0.55,alk:0.25,size:50},
+  fce:{wv:3633,hearthD:13.9,taps:4,tuy:38,tapRate:7.5,prod:2.52,cNonTuy:125},
+  blast:{hbt:1200,moist:20,o2:25,ptop:2.5,lance:'coaxial',autoO2:false,o2max:30},
+  en:{centreCoke:false,flowCtl:false},
+  burden:{hmSi:0.6,basicity:1.05,mgoTarget:9,
+    sinter:{share:60,fe:56.5,sio2:5.2,al2o3:2.9,cao:9.6,mgo:1.8,feo:8.5,rdi:30,ri:70,ti:72,size:18,alk:0.08,s:0.02},
+    pellet:{share:25,fe:63.5,sio2:3.0,al2o3:2.3,cao:0.4,mgo:0.3,ccs:260,swell:12,rdi:10,size:11,alk:0.05,s:0.01},
+    lump:{share:15,fe:62.5,sio2:2.5,al2o3:2.8,cao:0.1,mgo:0.1,di:18,size:25,alk:0.05,s:0.01}},
+  cur:{coke:335,nut:25,pci:160},
+  limits:{basis:'bench',cokeFloor:270,raftMin:1950,slagMax:380,alMax:22,slagS:1.1,hmS:0.035,slagAlk:1.0,lanceMax:3.0,plantTph:0,hgiRef:55,blower:0,blastFlow:0,prodGain:0},
+  eco:{coke:26000,nut:22000,coal:15000,days:350},
+  target:180
+};
+const LADDER=[300,450,600,1000,1500,2000,2500,3000,4000,5000,6000];
+const SWEEP=[300,450,600,800,1000,1500,2000,2500,3000,3500,4000,5000,6000];
+const PRESETS=[
+ {id:'tf',name:'Tata Jamshedpur F (1,860 m³)',tags:'SEEESE',v:{'fce.wv':1860,'fce.hearthD':10.2,'fce.taps':2,'fce.tuy':24,'fce.tapRate':5.5,'fce.prod':2.31,'blast.hbt':1150,'blast.o2':25,'cur.coke':380,'cur.pci':140},
+  note:'Rebuilt F furnace, 1,860 m³ and about 4,300 t/d per Danieli Corus. Hearth, tap holes, tuyeres, burden and operating rates are estimates.'},
+ {id:'rsp5',name:'SAIL Rourkela BF5',tags:'SSESSE',v:{'fce.wv':3470,'fce.hearthD':13.2,'fce.taps':4,'fce.tuy':36,'fce.tapRate':7,'fce.prod':2.28,'blast.hbt':1150,'blast.o2':25,'cur.coke':360,'cur.nut':20,'cur.pci':150,'coke.csr':62,'coke.ash':14.5},
+  note:'3,470 m³ working volume, 13.2 m hearth, 36 tuyeres, 7,924 t/d, coke 360 kg including 20 kg nut coke, and coal dust 150 kg average with 200 kg design (SAIL Rourkela data). Tap holes, blast and burden are estimates.'},
+ {id:'bsp8',name:'SAIL Bhilai BF8',tags:'ESSSES',v:{'fce.wv':3500,'fce.hearthD':13.4,'fce.taps':4,'fce.tuy':36,'fce.tapRate':7,'fce.prod':2.29,'blast.hbt':1150,'blast.o2':25,'cur.coke':350,'cur.pci':150,'coke.csr':62,'coke.ash':14.5},
+  note:'4,060 m³ useful volume, 13.4 m hearth, 4 tap holes, 36 tuyeres, 8,030 t/d nominal (Paul Wurth). Working volume, burden and operating rates are estimates.'},
+ {id:'jsw',name:'JSW Toranagallu BF3/BF4',tags:'SSSSSS',v:{'fce.wv':3445,'fce.hearthD':13.2,'fce.taps':4,'fce.tuy':36,'fce.tapRate':7,'fce.prod':2.26,'blast.hbt':1250,'blast.o2':27,'blast.ptop':2.5,'cur.coke':340,'cur.pci':170,'coke.csr':63,'coke.ash':14.5},
+  note:'3,445 m³, 13.2 m hearth, 4 tap holes, 36 tuyeres, 7,800 t/d average, 1,250 °C blast, 2.5 bar top pressure (Primetals). A paper on BF3 found 175 kg/thm the maximum under its high-slag conditions and ran 170. Coke rate, burden and oxygen are estimates.'},
+ {id:'tsk1',name:'Tata Kalinganagar BF1',tags:'SSSSSS',v:{'fce.wv':3633,'fce.hearthD':13.9,'fce.taps':4,'fce.tuy':38,'fce.tapRate':7.5,'fce.prod':2.52,'blast.hbt':1200,'blast.o2':26.5,'blast.ptop':2.5,'cur.coke':335,'cur.pci':160,'coke.csr':64,'coke.ash':14},
+  note:'3,633 m³ working volume, 13.9 m hearth, 4 tap holes, 38 tuyeres, 9,150 t/d average, 1,200 °C blast, 2.5 bar (Primetals). The expansion filing cites a 200 kg/thm PCI design. Coke rate, burden and oxygen are estimates.'},
+ {id:'angul',name:'JSPL Angul BF1',tags:'SSSSSS',v:{'fce.wv':3803,'fce.hearthD':13.9,'fce.taps':4,'fce.tuy':38,'fce.tapRate':7.5,'fce.prod':2.89,'blast.hbt':1250,'blast.o2':27,'blast.ptop':2.6,'cur.coke':325,'cur.pci':180,'coke.csr':65,'coke.ash':13},
+  note:'3,803 m³ working volume, 13.9 m hearth, 4 tap holes, 38 tuyeres, 11,000 t/d, 1,250 °C blast, PCI up to 250 kg/thm (Primetals). Coke rate, burden and oxygen are estimates.'},
+ {id:'tsk2',name:'Tata Kalinganagar BF2 (5,870 m³)',tags:'EEEEEE',v:{'fce.wv':5000,'fce.hearthD':15,'fce.taps':4,'fce.tuy':42,'fce.tapRate':8,'fce.prod':2.45,'blast.hbt':1250,'blast.o2':27,'cur.coke':330,'cur.pci':170,'coke.csr':66,'coke.ash':13},
+  note:'Commissioned September 2024 at 5,870 m³ (Tata Steel). That figure is not a working volume and the geometry has not been published, so every number here is an estimate.'}
+];
+
+
+const BENCH=[
+ {n:'Fukuyama 4BF, Oct 1994',pci:218,slag:274,src:'Carpenter CCC/116, Table 7',u:'https://www.sustainable-carbon.org/wp-content/uploads/dlm_uploads/reports/Combustion/use-of-pci-in-blast-furnaces-ccc-116.pdf',note:'sinter RDI 40, RI 71'},
+ {n:'Kobe 3BF, Jan 1996',pci:204,slag:279,src:'Carpenter CCC/116, Table 7',u:'https://www.sustainable-carbon.org/wp-content/uploads/dlm_uploads/reports/Combustion/use-of-pci-in-blast-furnaces-ccc-116.pdf',note:'sinter RDI 38, RI 70'},
+ {n:'Kakogawa 1BF, Jun 1994',pci:204,slag:283,src:'Carpenter CCC/116, Table 7',u:'https://www.sustainable-carbon.org/wp-content/uploads/dlm_uploads/reports/Combustion/use-of-pci-in-blast-furnaces-ccc-116.pdf',note:'33 % pellets'},
+ {n:'Kimitsu 3BF, Nov 1993',pci:203,slag:278,src:'Carpenter CCC/116, Table 7',u:'https://www.sustainable-carbon.org/wp-content/uploads/dlm_uploads/reports/Combustion/use-of-pci-in-blast-furnaces-ccc-116.pdf',note:'sinter RDI 31, RI 69'},
+ {n:'Kokura 2BF, Mar 1996',pci:171,slag:320,src:'Carpenter CCC/116, Table 7',u:'https://www.sustainable-carbon.org/wp-content/uploads/dlm_uploads/reports/Combustion/use-of-pci-in-blast-furnaces-ccc-116.pdf',note:'high slag, sinter RDI 38'},
+ {n:'Kokura 2BF, Mar 1995',pci:132,slag:312,src:'Carpenter CCC/116, Table 7',u:'https://www.sustainable-carbon.org/wp-content/uploads/dlm_uploads/reports/Combustion/use-of-pci-in-blast-furnaces-ccc-116.pdf',note:'high slag'},
+ {n:'Baosteel',pci:200,slag:null,src:'Carpenter CCC/116',u:'https://www.sustainable-carbon.org/wp-content/uploads/dlm_uploads/reports/Combustion/use-of-pci-in-blast-furnaces-ccc-116.pdf',note:'over 200 kg/thm with 1.5–2.5 % oxygen enrichment, RAFT about 2,050 °C, low-silica sinter RDI below 36 %'},
+ {n:'Sidmar',pci:180,slag:null,src:'Sidmar paper (Cambridge)',u:'https://resolve.cambridge.org/core/journals/metallurgical-research-and-technology/article/influence-of-the-coke-and-burden-quality-on-the-productivity-of-the-blast-furnace/B9E6FC36B2092A9A3E9E7F91C069E5E1',note:'long-term, coke near 300 kg/thm, over 90 % sinter'},
+ {n:'JSPL Raigarh BF2',pci:200,slag:null,src:'Danieli Corus',u:'http://iim-delhi.com/upload_events/Danieli_Corus.pdf',note:'stabilised at 200 with high oxygen enrichment'},
+ {n:'JSW Toranagallu BF3',pci:175,slag:null,src:'PCI in a larger high-slag furnace',u:'https://www.researchgate.net/publication/329058729_Strategies_to_Increase_Pulverized_Coal_Injection_PCI_Rate_in_Larger_Blast_Furnace_with_High_Slag_Rate',note:'maximum found under its high-slag conditions'},
+ {n:'JSPL Angul BF1 (design)',pci:250,slag:null,src:'Primetals',u:'https://www.primetals.com/en/references/jspl-angul-steel-blast-furnace-no-1-jindal-steel-power-limited-in-orrisa-india/',note:'design potential, 2.42 t/m³ on inner volume'}
+];
+const SECTIONS=[
+ {id:'furnace',title:'Furnace, hearth and tap holes',open:true,f:[
+  ['fce.wv','Working volume','m³',10,200],['fce.hearthD','Hearth diameter','m',0.1,3],['fce.taps','Tap holes','no.',1,1],['fce.tuy','Tuyeres','no.',1,8],
+  ['fce.tapRate','Drain rate per open tap hole','t HM/min',0.1,1],['fce.prod','Productivity','t/m³ WV/day',0.01,0.8],['limits.blower','Blower limit (0 = ignore)','Nm³/min',100,0]],
+  extra:'<div class="f wide"><button type="button" class="btn sm" id="derive">Fill hearth, tap holes, tuyeres, drain rate and productivity from the volume</button></div>'},
+ {id:'current',title:'Current operation (calibration point)',open:true,f:[
+  ['cur.coke','Total coke rate (large + nut)','kg/thm',1,200],['cur.nut','of which nut coke (8–35 mm in the ore layer)','kg/thm',1,0],['cur.pci','PCI rate','kg/thm',1,0],['burden.hmSi','Hot metal silicon','%',0.05,0.1]]},
+ {id:'coalA',title:'PCI coal A',open:true,f:[
+  ['coalA.vm','Volatile matter (dry)','%',0.5,3],['coalA.ash','Ash (dry)','%',0.5,3],['coalA.s','Sulphur (dry)','%',0.05,0],['coalA.moist','Moisture as injected','%',0.5,0],['coalA.hgi','HGI','',1,20],
+  ['coalA.alk','Na₂O + K₂O in coal','%',0.01,0],['coalA.p','Phosphorus','%',0.01,0],['coalA.fine','Share below 75 µm','%',1,40],['coalA.idt','Ash initial deformation temp.','°C',10,1000]]},
+ {id:'coalB',title:'PCI coal B and blend',open:false,f:[
+  ['blendB','Share of coal B in blend','%',5,0,'range'],['coalB.vm','Volatile matter (dry)','%',0.5,3],['coalB.ash','Ash (dry)','%',0.5,3],['coalB.s','Sulphur (dry)','%',0.05,0],['coalB.moist','Moisture as injected','%',0.5,0],['coalB.hgi','HGI','',1,20],
+  ['coalB.alk','Na₂O + K₂O in coal','%',0.01,0],['coalB.p','Phosphorus','%',0.01,0],['coalB.fine','Share below 75 µm','%',1,40],['coalB.idt','Ash initial deformation temp.','°C',10,1000]]},
+ {id:'coke',title:'Coke',open:false,f:[
+  ['coke.csr','CSR','%',0.5,30],['coke.cri','CRI','%',0.5,10],['coke.m10','M10','%',0.1,0],['coke.size','Mean size (large coke)','mm',1,20],['coke.ash','Ash','%',0.1,5],['coke.vm','Volatile matter','%',0.1,0],['coke.s','Sulphur','%',0.01,0],['coke.alk','Na₂O + K₂O in coke','%',0.01,0]]},
+ {id:'sinter',title:'Burden: sinter',open:true,f:[
+  ['burden.sinter.share','Share of burden','%',1,0],['burden.sinter.fe','Fe','%',0.1,40],['burden.sinter.sio2','SiO₂','%',0.1,0],['burden.sinter.al2o3','Al₂O₃','%',0.1,0],['burden.sinter.cao','CaO','%',0.1,0],['burden.sinter.mgo','MgO','%',0.1,0],['burden.sinter.feo','FeO','%',0.1,0],
+  ['burden.sinter.rdi','RDI (JIS, below 3 mm)','%',1,0],['burden.sinter.ri','RI (JIS reducibility)','%',1,0],['burden.sinter.ti','Tumbler index above 6.3 mm','%',1,0],['burden.sinter.size','Mean size','mm',1,0],['burden.sinter.alk','Na₂O + K₂O','%',0.01,0],['burden.sinter.s','Sulphur','%',0.005,0]]},
+ {id:'pellet',title:'Burden: pellets',open:false,f:[
+  ['burden.pellet.share','Share of burden','%',1,0],['burden.pellet.fe','Fe','%',0.1,40],['burden.pellet.sio2','SiO₂','%',0.1,0],['burden.pellet.al2o3','Al₂O₃','%',0.1,0],['burden.pellet.cao','CaO','%',0.1,0],['burden.pellet.mgo','MgO','%',0.1,0],
+  ['burden.pellet.ccs','Cold crushing strength','daN/pellet',5,0],['burden.pellet.swell','Swelling index','%',0.5,0],['burden.pellet.rdi','Low-temperature degradation (below 0.5 mm)','%',1,0],['burden.pellet.size','Mean size','mm',0.5,0],['burden.pellet.alk','Na₂O + K₂O','%',0.01,0],['burden.pellet.s','Sulphur','%',0.005,0]]},
+ {id:'lump',title:'Burden: lump ore',open:false,f:[
+  ['burden.lump.share','Share of burden','%',1,0],['burden.lump.fe','Fe','%',0.1,40],['burden.lump.sio2','SiO₂','%',0.1,0],['burden.lump.al2o3','Al₂O₃','%',0.1,0],['burden.lump.cao','CaO','%',0.1,0],['burden.lump.mgo','MgO','%',0.1,0],
+  ['burden.lump.di','Decrepitation index (below 6.3 mm)','%',1,0],['burden.lump.size','Mean size','mm',1,0],['burden.lump.alk','Na₂O + K₂O','%',0.01,0],['burden.lump.s','Sulphur','%',0.005,0]]},
+ {id:'slagset',title:'Slag and flux targets',open:false,f:[
+  ['burden.basicity','Slag basicity (CaO/SiO₂)','',0.01,0.8],['burden.mgoTarget','Slag MgO to hold','%',0.5,0]]},
+ {id:'blast',title:'Blast, enablers and oxygen',open:true,f:[
+  ['blast.hbt','Hot blast temperature','°C',10,800],['blast.o2','Oxygen in blast (21 = none added)','%',0.1,21],['blast.moist','Blast moisture','g/Nm³',1,0],['blast.ptop','Top pressure','bar g',0.1,0],
+  ['blast.lance','Lance type','','sel',[['single','Single lance'],['coaxial','Coaxial lance with oxygen'],['double','Double / eccentric lance'],['hotO2','Hot-oxygen lance']]],
+  ['blast.autoO2','Add oxygen automatically to hold RAFT','','chk'],['blast.o2max','Oxygen plant ceiling','% O₂',0.5,21],
+  ['en.centreCoke','Centre coke charging','','chk'],['en.flowCtl','Per-tuyere coal flow control','','chk']]},
+ {id:'limits',title:'Process limits (plain inputs)',open:true,f:[
+  ['limits.basis','Limit basis','','sel',[['bench','Benchmark: what modern furnaces have run'],['cons','Conservative: stricter fitted rules']]],
+  ['limits.cokeFloor','Lowest total coke rate you will run (benchmark basis)','kg/thm',5,200,null,'Furnaces at 180–200 kg/thm PCI have run coke near 280–300. Published guidance puts the floor at 270–280.'],
+  ['limits.raftMin','Lowest flame temperature you accept (RAFT)','°C',10,1700,null,'Lowest value your furnace has run steadily. Indian practice is roughly 1,950–2,200 °C.'],
+  ['limits.hmS','Hot metal sulphur you must meet','%',0.005,0,null,'Your steel-plant specification, usually 0.03–0.05 %.'],
+  ['limits.slagS','Slag sulphur, lab average','%',0.05,0,null,'Average S in slag from your lab reports. About 1 % is common; lower if slag is high in alumina.'],
+  ['limits.slagAlk','Slag alkali (Na₂O + K₂O), lab average','%',0.05,0,null,'Average alkali in slag. The furnace can only send out as much alkali as the slag carries.'],
+  ['limits.slagMax','Highest slag rate you can run','kg/thm',5,200,null,'Above this the slag handling or permeability gives trouble. Look at your worst stable month.'],
+  ['limits.alMax','Highest slag Al₂O₃ you can run','%',0.5,10,null,'Slag turns sticky as alumina rises. Indian practice is often capped near 18.5 %; trials ran 20–22 % with 10–12 % MgO and basicity 0.9–1.2.'],
+  ['limits.lanceMax','Most coal one lance can carry','t/h',0.1,0,null,'From the injection plant data sheet. Modern lances carry about 2.5–3.5 t/h.'],
+  ['limits.plantTph','PCI plant output at rated HGI (0 = not a limit)','t/h',1,0,null,'Total coal the mills can send. Output is scaled by the HGI of your coal.'],
+  ['limits.hgiRef','HGI the mills are rated for','',1,20,null,'From the mill data sheet, often 50–60.'],
+  ['limits.blower','Blower maximum flow (0 = not a limit)','Nm³/min',100,0,null,'Maximum cold blast the blowers can give.'],
+  ['limits.blastFlow','Actual blast flow today, optional (0 = use default)','Nm³/min',100,0,null,'Cold blast including oxygen, from the control room. The module uses it to tune the carbon balance.'],
+  ['limits.prodGain','Output gain per 1 % extra oxygen (0 = output fixed)','%',0.5,0,null,'Enter what your furnace actually gets. Leave 0 to keep output the same.']]},
+ {id:'eco',title:'Economics',open:false,f:[
+  ['eco.coke','Large coke price','₹/t',100,0],['eco.nut','Nut coke price','₹/t',100,0],['eco.coal','PCI coal price delivered','₹/t',100,0],['eco.days','Operating days a year','days',1,1]]}
+];
+
+let P=clone(DEF), presetId='tsk1', ladderV=null;
+function applyDefaults(V,over){
+  P=clone(DEF); const d=classDefaults(V); Object.keys(d).forEach(k=>set(P,k,d[k]));
+  if(over)Object.keys(over).forEach(k=>set(P,k,over[k]));
+  P.target=Math.min(350,Math.round(P.cur.pci+20));
+}
+function applyPreset(id){const ps=PRESETS.find(x=>x.id===id);presetId=id;ladderV=null;applyDefaults(ps.v['fce.wv'],ps.v);buildAll();}
+function applyLadder(V){presetId=null;ladderV=V;applyDefaults(V);buildAll();}
+function buildAll(){buildPresets();buildForms();run();}
+function buildPresets(){
+  const lb=document.getElementById('ladder_btn');lb.innerHTML='';
+  LADDER.forEach(V=>{const b=document.createElement('button');b.type='button';b.textContent=fmt(V)+' m³';b.setAttribute('aria-pressed',ladderV===V);b.onclick=()=>applyLadder(V);lb.appendChild(b);});
+  const box=document.getElementById('presets'); box.innerHTML='';
+  PRESETS.forEach(ps=>{const b=document.createElement('button');b.type='button';b.textContent=ps.name;b.setAttribute('aria-pressed',ps.id===presetId);b.onclick=()=>applyPreset(ps.id);box.appendChild(b)});
+  const ps=PRESETS.find(x=>x.id===presetId);
+  if(ps){const tags=ps.tags.split('').map((t,i)=>'<span class="tag'+t+'">'+t+'</span> '+['volume','hearth','tap holes','tuyeres','output','coke and PCI rates'][i]).join(' &nbsp; ');
+    document.getElementById('presetNote').innerHTML=ps.note+'<br>'+tags+'<br>Burden, coke quality and nut coke are size-class typical values (E).';}
+  else document.getElementById('presetNote').innerHTML='Typical Indian practice for a '+fmt(ladderV)+' m³ furnace: hearth, tap holes, tuyeres, blast, coke quality and burden mix are all size-class estimates (E). Replace them with plant values.';
+}
+function buildForms(){
+  const host=document.getElementById('forms'); const openState={};
+  host.querySelectorAll('details').forEach(d=>openState[d.dataset.id]=d.open);
+  host.innerHTML='';
+  SECTIONS.forEach(sec=>{
+    const d=document.createElement('details');d.className='sec';d.dataset.id=sec.id;d.open=(sec.id in openState)?openState[sec.id]:sec.open;
+    let h='<summary>'+sec.title+'</summary><div class="body">';
+    sec.f.forEach(f=>{
+      const [path,label,unit,step,min,type,hint]=f; const id='in_'+path.replace(/\./g,'_'); const val=get(P,path);
+      if(step==='chk'){h+='<label class="f chk wide" for="'+id+'"><input type="checkbox" id="'+id+'" data-p="'+path+'"'+(val?' checked':'')+'><span>'+label+'</span></label>';}
+      else if(step==='sel'){h+='<label class="f" for="'+id+'"><span>'+label+'</span><select id="'+id+'" data-p="'+path+'">'+min.map(o=>'<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';}
+      else if(type==='range'){h+='<label class="f wide" for="'+id+'"><span>'+label+': <b id="'+id+'_v">'+val+'</b> '+unit+'</span><input type="range" id="'+id+'" data-p="'+path+'" min="0" max="100" step="5" value="'+val+'" style="accent-color:var(--accent)"></label>';}
+      else{h+='<label class="f" for="'+id+'"><span>'+label+'</span><span class="row"><input type="number" id="'+id+'" data-p="'+path+'" step="'+step+'" value="'+val+'"><em>'+unit+'</em></span>'+(hint?'<span class="hint">'+hint+'</span>':'')+'</label>';}
+    });
+    if(sec.extra)h+=sec.extra;
+    h+='</div>'; d.innerHTML=h; host.appendChild(d);
+  });
+  host.querySelectorAll('[data-p]').forEach(el=>{
+    const ev=(el.type==='number'||el.type==='range')?'input':'change';
+    el.addEventListener(ev,()=>{
+      const path=el.dataset.p; let v;
+      if(el.type==='checkbox')v=el.checked; else if(el.tagName==='SELECT')v=el.value; else {v=parseFloat(el.value); if(!isFinite(v))return;}
+      set(P,path,v); if(path==='blendB'){const b=document.getElementById('in_blendB_v'); if(b)b.textContent=v;} if(path==='fce.wv'||path==='cur.pci')ladderV=null; run();
+    });
+  });
+  const dv=document.getElementById('derive'); if(dv)dv.onclick=()=>{const g=geometry(P.fce.wv);['hearthD','taps','tuy','tapRate','prod'].forEach(k=>P.fce[k]=g[k]);buildForms();run();};
+}
+
+function status(m,lim){ if(m<0)return 'bad'; const rel=Math.abs(m)/Math.max(1,Math.abs(lim)); return rel<0.05?'warn':'good'; }
+const ADVICE={
+ raft:'Flame temperature is the first wall. Add oxygen (or switch on automatic oxygen), lift hot blast temperature, cut blast moisture, or move to a lower-volatile, higher-carbon coal that cools the raceway less.',
+ char:'The raceway cannot burn the extra coal and the leftover char loads the coke bed. Fit double or eccentric lances or hot-oxygen lances, grind finer, raise oxygen and blast temperature, or blend in some higher-volatile coal.',
+ csr:'Coke strength and burden permeability set the limit. Raise CSR through the coke blend or stamp charging, raise the nut coke rate toward 30–40 kg/thm, charge centre coke, cut sinter RDI, and keep coke ash and alkali low.',
+ cokemin:'The coke layer is getting too thin. Lower the slag rate, use more pellets or low-silica sinter, and use nut coke so the same coke carries more burden.',
+ slag:'Slag volume is the limit. Cut ash in coal and coke, use low-silica sinter and more pellets.',
+ alumina:'Slag alumina is the limit and the slag turns viscous. Cut alumina in sinter and lump, use more pellets, raise MgO in slag, or choose lower-ash coal and coke.',
+ sulphur:'Sulphur load is the limit. Buy lower-sulphur coal and coke, raise slag volume or basicity, or add hot metal desulphurisation capacity.',
+ alkali:'Alkali input is the limit. Choose low-alkali coal, coke and burden, and tune slag basicity and volume to carry alkali out.',
+ lance:'Lance and tuyere capacity is the limit. Raise conveying capacity per lance, balance flow across tuyeres, and check lance wear.',
+ tap:'Drainage is the limit. Add or reopen tap holes, raise the drain rate with larger tap-hole diameter and better mud, and lengthen on-cast time.',
+ plant:'Mill or injection plant capacity is the limit. Add mill capacity or use a higher-HGI coal.',
+ blower:'Blower capacity is the limit. More oxygen cuts the blast volume needed per tonne of hot metal.'
+};
+const shift=(q,from,to,n)=>{const a=q.burden[from].share;const t=Math.min(n,a);q.burden[from].share-=t;q.burden[to].share+=t;return t>0;};
+const WHATIFS=[
+ ['Add 2 points of oxygen in blast',q=>{if(q.blast.autoO2)q.blast.o2max+=2;else q.blast.o2+=2;return true}],
+ ['Hot blast temperature +50 °C',q=>{q.blast.hbt+=50;return true}],
+ ['Blast moisture down to 10 g/Nm³',q=>{if(q.blast.moist<=10)return false;q.blast.moist=10;return true}],
+ ['Double / eccentric lance',q=>{if(q.blast.lance==='double'||q.blast.lance==='hotO2')return false;q.blast.lance='double';return true}],
+ ['Hot-oxygen lance',q=>{if(q.blast.lance==='hotO2')return false;q.blast.lance='hotO2';return true}],
+ ['Grind to 85 % below 75 µm',q=>{if(q.coalA.fine>=85)return false;q.coalA.fine=85;q.coalB.fine=85;return true}],
+ ['Nut coke +15 kg/thm (same total coke)',q=>{if(q.cur.nut>=45)return false;q.cur.nut=Math.min(60,q.cur.nut+15);return true}],
+ ['Centre coke charging',q=>{if(q.en.centreCoke)return false;q.en.centreCoke=true;return true}],
+ ['15 points of lump ore swapped for pellets',q=>shift(q,'lump','pellet',15)],
+ ['15 points of sinter swapped for pellets',q=>shift(q,'sinter','pellet',15)],
+ ['Sinter RDI 5 points lower',q=>{q.burden.sinter.rdi-=5;return true}],
+ ['Sinter RI +3 points',q=>{q.burden.sinter.ri+=3;return true}],
+ ['Alumina 0.5 point lower in sinter and lump',q=>{q.burden.sinter.al2o3-=0.5;q.burden.lump.al2o3-=0.5;return true}],
+ ['Burden Fe +1 point (beneficiated ore)',q=>{q.burden.sinter.fe+=1;q.burden.lump.fe+=1;return true}],
+ ['Coke CSR +3 points',q=>{q.coke.csr+=3;return true}],
+ ['Coal ash 2 points lower',q=>{q.coalA.ash=Math.max(4,q.coalA.ash-2);q.coalB.ash=Math.max(4,q.coalB.ash-2);return true}],
+ ['One more tap hole',q=>{if(q.fce.taps>=6)return false;q.fce.taps+=1;return true}],
+ ['Per-tuyere coal flow control',q=>{if(q.en.flowCtl)return false;q.en.flowCtl=true;return true}]
+];
+function prep(q,ref){q.coalx.ash=blendCoal(q).ash;if(ref)q.ref=ref;return q;}
+function refOf(p){const bc=burdenCalc(p);return {fe:bc.fe,slag:slagChem(p,bc,p.cur.pci,p.cur.coke).slag};}
+function savingRs(S,rc,r){return (rc.cost-r.cost)*S.hm0;}
+function lineChart(o){
+  const W=560,H=250,m={l:46,r:12,t:12,b:34};
+  const xmax=o.xmax, all=[]; o.series.forEach(s=>o.rows.forEach(r=>{if(r.pci<=xmax)all.push(r[s.key])})); (o.h||[]).forEach(h=>all.push(h.y));
+  let y0=Math.min(...all),y1=Math.max(...all); const pad=(y1-y0)*0.08||1; y0-=pad;y1+=pad;
+  const X=v=>m.l+(v/xmax)*(W-m.l-m.r), Y=v=>H-m.b-((v-y0)/(y1-y0))*(H-m.t-m.b);
+  let s='<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+o.title+'"><text x="'+m.l+'" y="10" style="font-weight:600">'+o.title+'</text>';
+  if(o.maxP!==null) s+='<rect class="feas" x="'+X(0)+'" y="'+m.t+'" width="'+(X(Math.min(o.maxP,xmax))-X(0))+'" height="'+(H-m.t-m.b)+'" opacity=".55"/>';
+  for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;s+='<line class="ax" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(m.l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fmt(v,o.dec||0)+'</text>';}
+  for(let v=0;v<=xmax;v+=50){s+='<text x="'+X(v)+'" y="'+(H-m.b+16)+'" text-anchor="middle">'+v+'</text>';}
+  s+='<text x="'+((W+m.l)/2)+'" y="'+(H-4)+'" text-anchor="middle">PCI, kg/thm</text>';
+  (o.h||[]).forEach(h=>{s+='<line class="l3" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(h.y)+'" y2="'+Y(h.y)+'"/><text x="'+(W-m.r)+'" y="'+(Y(h.y)-4)+'" text-anchor="end">'+h.label+'</text>';});
+  o.series.forEach(se=>{const pts=o.rows.filter(r=>r.pci<=xmax).map(r=>X(r.pci).toFixed(1)+','+Y(r[se.key]).toFixed(1)).join(' ');s+='<polyline class="'+se.cls+'" points="'+pts+'"/>';});
+  if(o.legend)s+=o.legend.map((l,i)=>'<text x="'+(m.l+8+i*130)+'" y="'+(m.t+14)+'" style="fill:var(--ink)">'+l+'</text>').join('');
+  s+='<line class="tg" x1="'+X(o.target)+'" x2="'+X(o.target)+'" y1="'+m.t+'" y2="'+(H-m.b)+'"/>';
+  if(o.maxP!==null&&o.maxP<=xmax)s+='<line class="mx" x1="'+X(o.maxP)+'" x2="'+X(o.maxP)+'" y1="'+m.t+'" y2="'+(H-m.b)+'"/>';
+  return s+'</svg>';
+}
+function barChart(items,curV){
+  const W=640,H=230,m={l:36,r:8,t:18,b:36}, n=items.length, bw=(W-m.l-m.r)/n;
+  const ymax=Math.max(50,Math.ceil(Math.max(...items.map(i=>i.max))/50)*50), Y=v=>H-m.b-v/ymax*(H-m.t-m.b);
+  let s='<svg class="ch bars" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Maximum PCI by working volume">';
+  for(let v=0;v<=ymax;v+=50)s+='<line class="ax" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(m.l-5)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>';
+  items.forEach((it,i)=>{const x=m.l+i*bw+bw*0.15,w=bw*0.7,isCur=Math.abs(it.V-curV)<=Math.max(250,curV*0.12)&&!items.some((o,j)=>j!==i&&Math.abs(o.V-curV)<Math.abs(it.V-curV));
+    s+='<rect class="'+(isCur?'cur':'b')+'" x="'+x+'" y="'+Y(it.max)+'" width="'+w+'" height="'+(Y(0)-Y(it.max))+'"/><text class="v" x="'+(x+w/2)+'" y="'+(Y(it.max)-4)+'" text-anchor="middle">'+it.max+'</text><text x="'+(x+w/2)+'" y="'+(H-m.b+14)+'" text-anchor="middle">'+(it.V>=1000?(it.V/1000)+'k':it.V)+'</text>';});
+  s+='<text x="'+((W+m.l)/2)+'" y="'+(H-4)+'" text-anchor="middle">working volume, m³ (k = thousand)</text><text x="'+m.l+'" y="10">max PCI, kg/thm</text></svg>';
+  return s;
+}
+
+function run(){
+  try{localStorage.setItem('im.pci.v1',JSON.stringify({P:P,presetId:presetId,ladderV:ladderV}));}catch(e){}
+  if(!document.body.classList.contains('ok')){const cb=document.getElementById('cbar');return;}
+  const ref=refOf(prep(clone(P)));
+  const p=prep(clone(P),ref);
+  const res=solve(p), S=res.S;
+  const t=P.target, rt=evaluate(p,S,t), rc=evaluate(p,S,p.cur.pci);
+  const maxP=res.bind?res.maxP:null, mp=res.bind?res.maxP:450;
+  const rm=evaluate(p,S,mp);
+  document.getElementById('stamp').textContent='Coal: VM '+fmt(S.coal.vm,1)+' % · ash '+fmt(S.coal.ash,1)+' % · replacement ratio '+fmt(rm.RR,2)+' · burden Fe '+fmt(S.bc.fe,1)+' %';
+  const sv=savingRs(S,rc,rm);
+
+  // practical recommendation
+  (function(){
+    const cap=res.bind?res.maxP:450;
+    let rec=Math.min(res.econ.pci,Math.floor(cap*0.95/5)*5);
+    rec=Math.max(rec,0);
+    const rr=evaluate(p,S,rec);
+    const ADV={raft:'Flame is the limit. Raise oxygen enrichment by 1 point or hot-blast temperature by 30–50 °C before adding coal.',
+     char:'Unburnt coal is the limit. Use a finer or higher-volatile coal blend, richer oxygen at the lance, or oxygen-lance tips.',
+     csr:'Coke strength is the limit. Better coke (higher CSR, lower CRI) or more nut coke in the ore layer lifts it.',
+     cokemin:'The coke layer is getting too thin. Do not cut coke further; raise burden quality instead.',
+     slag:'Slag volume is the limit. Lift burden iron content, cut gangue, or use less flux.',
+     alumina:'Slag alumina is the limit. Add MgO flux or lower-alumina ore to thin the slag.',
+     sulphur:'Sulphur is the limit. Use lower-sulphur coal and coke or raise slag basicity.',
+     alkali:'Alkali is the limit. Reduce alkali input in the burden and keep slag volume up.',
+     lance:'Lances are the limit. Add lances per tuyere or raise injection pressure.',
+     tap:'Tapping is the limit. Add a tap hole, shorten casts or enlarge the drainage window.',
+     plant:'The coal mill is the limit. Add mill capacity or use a softer coal.',
+     blower:'The blower is the limit. Raise oxygen so less air is needed.'};
+    const dC=p.cur.coke-rr.coke;
+    const steps=[];
+    const up=rec-p.cur.pci;
+    if(up>0){const n=Math.ceil(up/10);steps.push('Raise PCI in steps of 10 kg/thm, holding each step 3–5 days: '+n+' step'+(n>1?'s':'')+' from '+fmt(p.cur.pci)+' to '+fmt(rec)+'.');steps.push('After each step cut coke by about '+fmt(rr.RR,2)+' kg per kg of coal added; watch hot-metal silicon, pressure drop and tap-hole slag.');}
+    else if(up<0)steps.push('Your current '+fmt(p.cur.pci)+' kg/thm is above the recommended '+fmt(rec)+'. Hold it only if the furnace is running smoothly.');
+    else steps.push('Hold PCI at the current rate.');
+    if(res.bind)steps.push(ADV[res.bind.id]||'');
+    document.getElementById('plan').innerHTML='<h2>Operating recommendation</h2>'+
+     '<div class="kv"><div><b>'+fmt(rec)+'</b><span>run PCI at, kg/thm (safe working rate)</span></div>'+
+     '<div><b>'+fmt(cap)+'</b><span>absolute ceiling, kg/thm'+(res.bind?' ('+res.bind.name.split(' (')[0]+')':'')+'</span></div>'+
+     '<div><b>'+fmt(rr.coke)+'</b><span>coke rate to run, kg/thm</span></div>'+
+     '<div><b>'+fmt(dC)+'</b><span>coke saved, kg/thm</span></div>'+
+     '<div><b>'+fmt(rr.slag)+'</b><span>slag rate expected, kg/thm</span></div>'+
+     '<div><b>'+fmt(rr.raft)+'</b><span>flame temperature, °C</span></div></div>'+
+     '<ul style="margin:10px 0 0;padding-left:18px">'+steps.filter(Boolean).map(s=>'<li>'+s+'</li>').join('')+'</ul>'+
+     '<p class="note" style="margin:8px 0 0">The safe rate sits 5 % under the ceiling or at the cheapest-fuel point, whichever is lower. Details are further down.</p>';
+  })();
+  document.getElementById('hero').innerHTML=
+   '<div><div class="lbl">Maximum sustainable PCI</div><div class="big">'+(res.bind?fmt(mp):'>450')+'<small>kg/thm</small></div></div>'+
+   '<div><div class="lbl">Limited by</div><div style="font:600 22px var(--display)">'+(res.bind?res.bind.name:'nothing inside 450 kg/thm')+'</div>'+
+   '<div class="note">'+(mp>=p.cur.pci?'Your current rate is '+fmt(p.cur.pci)+' kg/thm, so there is room for '+fmt(mp-p.cur.pci)+' kg/thm more.':'Your current rate of '+fmt(p.cur.pci)+' kg/thm is already '+fmt(p.cur.pci-mp)+' kg/thm above this ceiling. Check the limit values against what your furnace actually runs.')+(res.viol.length?' Already over without any PCI: '+res.viol.map(v=>v.name).join(', ')+'. Fix those inputs first.':'')+'</div></div>'+
+   '<div class="kv" style="grid-column:1/-1">'+
+   '<div><b>'+fmt(rm.coke)+'</b><span>total coke at the ceiling, kg/thm (now '+fmt(p.cur.coke)+')</span></div>'+
+   '<div><b>'+fmt(p.cur.coke-rm.coke)+'</b><span>coke saved vs now, kg/thm</span></div>'+
+   '<div><b>'+fmt(rm.large)+' + '+fmt(rm.nut)+'</b><span>large + nut coke at the ceiling, kg/thm</span></div>'+
+   '<div><b>'+fmt(rm.fuel)+'</b><span>total fuel rate, kg/thm</span></div>'+
+   '<div><b>'+fmt(res.econ.pci)+'</b><span>lowest fuel-cost PCI inside the limit, kg/thm</span></div>'+
+   '<div><b>'+fmt(sv/1e5,1)+'</b><span>₹ lakh/day vs now at the ceiling ('+fmt(sv*p.eco.days/1e7,1)+' ₹ crore/yr)</span></div>'+
+   '<div><b>'+fmt(rm.raft)+'</b><span>RAFT at the ceiling, °C</span></div>'+
+   '<div><b>'+fmt(S.hm0)+'</b><span>hot metal, t/day</span></div></div>';
+  const tr=document.getElementById('target'); if(+tr.value!==t)tr.value=t;
+  document.getElementById('tv').textContent=fmt(t)+' kg/thm';
+  const cons=constraintsOf(p,S,rt); const fails=cons.filter(c=>c.m<0);
+  document.getElementById('verdict').innerHTML=fails.length?'<span class="pill bad">Over the limit: '+fails.map(f=>f.name.split(' (')[0]).join(', ')+'</span>':(cons.some(c=>status(c.m,c.lim)==='warn')?'<span class="pill warn">Inside limits, thin margin</span>':'<span class="pill good">Inside all limits</span>');
+  const svT=savingRs(S,rc,rt);
+  document.getElementById('tkv').innerHTML=
+   '<div><b>'+fmt(rt.coke)+'</b><span>total coke, kg/thm</span></div><div><b>'+fmt(p.cur.coke-rt.coke)+'</b><span>coke saved, kg/thm</span></div>'+
+   '<div><b>'+fmt(rt.RR,2)+'</b><span>replacement ratio</span></div><div><b>'+fmt(rt.raft)+'</b><span>RAFT, °C</span></div>'+
+   '<div><b>'+fmt(rt.eta*100)+'</b><span>coal burnout in raceway, %</span></div><div><b>'+fmt(rt.char,1)+'</b><span>unburnt char, kg/thm (limit '+fmt(rt.charLim)+')</span></div>'+
+   '<div><b>'+fmt(rt.O2,1)+'</b><span>oxygen in blast, %</span></div><div><b>'+fmt(rt.Vb)+'</b><span>blast volume, Nm³/thm</span></div>'+
+   '<div><b>'+fmt(rt.coalPerPtpd/24,1)+'</b><span>coal injected, t/h</span></div><div><b>'+fmt(svT/1e5,1)+'</b><span>₹ lakh/day vs now</span></div>'+
+   '<div><b>'+fmt(rt.tapUtil*100)+'</b><span>tap-hole drainage used, %</span></div><div><b>'+fmt(rt.gasLoad)+'</b><span>bosh gas, Nm³/min per m² hearth</span></div>';
+  // ladder
+  const list=res.list.slice().sort((a,b)=>(b.viol?1:0)-(a.viol?1:0)||((a.cap===null)-(b.cap===null))||a.cap-b.cap);
+  let h='<tr><th>Limit</th><th class="n">Max PCI</th><th>Where it bites</th><th class="n">At target</th></tr>';
+  list.forEach(c=>{
+    const cc=cons.find(x=>x.id===c.id)||{}; const st=cc.m===undefined?'na':status(cc.m,cc.lim);
+    const w=c.cap===null?100:Math.min(100,c.cap/450*100), isB=res.bind&&c.id===res.bind.id;
+    const dec=(cc.unit==='% Al₂O₃')?1:0;
+    const tv=cc.val===undefined?'–':(cc.dir==='min'?'≥ ':'≤ ')+fmt(cc.lim,dec)+' / '+fmt(cc.val,dec)+' '+cc.unit.replace('% of capacity','%').replace('% Al₂O₃','%');
+    h+='<tr><td><span class="dot '+st+'"></span>'+c.name+'</td><td class="n">'+(c.viol?'over at 0':c.cap===null?'>450':fmt(c.cap))+'</td><td><div class="bar"><i class="'+(isB?'bind':'')+'" style="width:'+w+'%"></i><u style="left:'+Math.min(100,t/450*100)+'%"></u></div></td><td class="n" style="font-size:11.5px">'+tv+'</td></tr>';
+  });
+  document.getElementById('ladder').innerHTML=h;
+  document.getElementById('advice').innerHTML=res.bind?'<b>To go higher:</b> '+ADVICE[res.bind.id]:'';
+  // limits worked out
+  const hmh=rt.hm/24, L=p.limits, nTap=Math.min(6,Math.max(1,p.fce.taps));
+  const lrow=(n,rule,calc,res,st)=>'<tr><td><span class="dot '+st+'"></span>'+n+'</td><td class="note">'+rule+'</td><td style="font-size:12.5px">'+calc+'</td><td class="n">'+res+'</td></tr>';
+  const stOf=c=>{const q=cons.find(x=>x.id===c);return q?status(q.m,q.lim):'na';};
+  let lt='<tr><th>Limit</th><th>Rule</th><th>Your numbers</th><th class="n">Result</th></tr>';
+  lt+=lrow('Flame temperature','RAFT must stay at or above your minimum','RAFT '+fmt(rt.raft)+' °C against minimum '+fmt(L.raftMin)+' °C',fmt(rt.raft-L.raftMin)+' °C spare',stOf('raft'));
+  lt+=lrow('Sulphur','Sulphur in must not exceed what slag plus hot metal can carry','slag '+fmt(rt.slag)+' kg × '+fmt(L.slagS,2)+' % = '+fmt(rt.slag*L.slagS/100,2)+' kg; hot metal '+fmt(L.hmS,3)+' % of 1,000 kg = '+fmt(L.hmS*10,2)+' kg. Coming in: coke '+fmt(rt.coke*p.coke.s/100,2)+' + coal '+fmt(rt.pci*S.coal.s/100,2)+' + burden '+fmt(S.bc.sK,2)+' = '+fmt(rt.Sload,2)+' kg',fmt(rt.Sload,2)+' of '+fmt(rt.Smax,2)+' kg/thm',stOf('sulphur'));
+  lt+=lrow('Alkali','Alkali in must not exceed what the slag can carry out','slag '+fmt(rt.slag)+' kg × '+fmt(L.slagAlk,2)+' % = '+fmt(rt.alkLim,2)+' kg. Coming in: coke '+fmt(rt.coke*p.coke.alk/100,2)+' + coal '+fmt(rt.pci*S.coal.alk/100,2)+' + burden '+fmt(S.bc.alkK,2)+' = '+fmt(rt.Aload,2)+' kg',fmt(rt.Aload,2)+' of '+fmt(rt.alkLim,2)+' kg/thm',stOf('alkali'));
+  lt+=lrow('Slag volume','Slag rate stays under your highest workable rate','ore gangue + coke ash + coal ash + flux = '+fmt(rt.slag)+' kg/thm',fmt(rt.slag)+' of '+fmt(L.slagMax)+' kg/thm',stOf('slag'));
+  lt+=lrow('Slag alumina','Slag Al₂O₃ stays under your highest value','Al₂O₃ '+fmt(rt.sc.al)+' kg in '+fmt(rt.slag)+' kg slag = '+fmt(rt.sc.alPct,1)+' %',fmt(rt.sc.alPct,1)+' of '+fmt(L.alMax,1)+' %',stOf('alumina'));
+  lt+=lrow('Lance capacity','Coal per lance times lances must cover the coal rate','hot metal '+fmt(hmh)+' t/h; '+fmt(p.fce.tuy)+' lances × '+fmt(L.lanceMax,1)+' t/h = '+fmt(p.fce.tuy*L.lanceMax,1)+' t/h, which allows '+fmt(rt.lanceCap)+' kg/thm',fmt(rt.pci)+' of '+fmt(rt.lanceCap)+' kg/thm',stOf('lance'));
+  if(isFinite(rt.plantCap))lt+=lrow('PCI plant','Mill output, scaled by coal HGI, must cover the coal rate','rated '+fmt(L.plantTph,1)+' t/h × (coal HGI '+fmt(S.coal.hgi)+' ÷ rated '+fmt(L.hgiRef)+')^0.8 = '+fmt(L.plantTph*Math.pow(S.coal.hgi/L.hgiRef,0.8),1)+' t/h, which allows '+fmt(rt.plantCap)+' kg/thm',fmt(rt.pci)+' of '+fmt(rt.plantCap)+' kg/thm',stOf('plant'));
+  lt+=lrow('Tap-hole drainage','Hot metal plus part of the slag must fit the tap holes, at most 95 % used','drain rate '+fmt(p.fce.tapRate,1)+' t/min × 1,440 min × overlap factor for '+nTap+' tap hole'+(nTap>1?'s':'')+' = '+fmt(rt.tapCapT)+' t/day; load '+fmt(rt.hm)+' t HM + 35 % of slag',fmt(rt.tapUtil*100)+' % used',stOf('tap'));
+  const bn=L.basis!=='cons';
+  lt+=lrow('Coke strength',bn?'Highest PCI the coke bed can carry, anchored on furnaces running 200+ kg/thm':'Highest PCI the coke bed can carry (a fitted rule)',bn?'200 + 7 × (effective CSR '+fmt(rt.cs,1)+' − 60) = '+fmt(rt.csrCap)+' kg/thm':'175 + 7 × (effective CSR '+fmt(rt.cs,1)+' − 62) = '+fmt(rt.csrCap)+' kg/thm',fmt(rt.pci)+' of '+fmt(rt.csrCap)+' kg/thm',stOf('csr'));
+  lt+=lrow('Unburnt char','Char leaving the raceway stays under a limit set by coke strength ('+(bn?'benchmark basis':'a fitted rule')+')',(bn?'60':'45')+' + 2 × (effective CSR '+fmt(rt.cs,1)+' − 60) = '+fmt(rt.charLim)+' kg/thm; burnout '+fmt(rt.eta*100)+' % leaves '+fmt(rt.char,1)+' kg',fmt(rt.char,1)+' of '+fmt(rt.charLim)+' kg/thm',stOf('char'));
+  lt+=lrow('Minimum coke rate',bn?'Coke rate stays above the lowest rate furnaces have run':'Coke layers must stay thick enough (a fitted rule)',bn?'your floor '+fmt(rt.cokeMin)+' kg/thm; coke counted '+fmt(rt.cokeEq)+' (half of nut coke ignored). Slag rate does not raise this floor':'262 + 0.25 × (slag '+fmt(rt.slag)+' − 250) + (65 − CSR '+fmt(rt.cs,1)+') = '+fmt(rt.cokeMin)+' kg/thm; coke counted '+fmt(rt.cokeEq)+' (half of nut coke ignored)',fmt(rt.cokeEq)+' vs '+fmt(rt.cokeMin)+' kg/thm',stOf('cokemin'));
+  if(L.blower>0)lt+=lrow('Blower','Blast needed must fit the blowers','blast '+fmt(rt.Vb)+' Nm³/thm × '+fmt(rt.hm)+' t/day ÷ 1,440 = '+fmt(rt.flow)+' Nm³/min',fmt(rt.flow)+' of '+fmt(L.blower)+' Nm³/min',stOf('blower'));
+  document.getElementById('limitsCalc').innerHTML=lt;
+  document.getElementById('calNote').textContent=S.cCal?'Carbon not burnt at tuyeres was tuned to '+fmt(S.cNon)+' kg/thm so the model matches your actual blast flow of '+fmt(L.blastFlow)+' Nm³/min.':'Carbon not burnt at tuyeres uses the default '+fmt(p.fce.cNonTuy)+' kg/thm. Enter your actual blast flow to tune it.';
+  // benchmark check
+  const atOrAbove=BENCH.filter(b=>b.pci>=t&&b.slag!==null);
+  const anyAbove=BENCH.filter(b=>b.pci>=t);
+  let btxt;
+  if(!anyAbove.length)btxt='Your target of '+fmt(t)+' kg/thm is above every furnace in this list. Treat it as untested.';
+  else if(atOrAbove.length){const mx=Math.max(...atOrAbove.map(b=>b.slag));btxt='Furnaces in the list have run '+fmt(t)+' kg/thm or more at slag rates up to '+fmt(mx)+' kg/thm. Your slag at this target is '+fmt(rt.slag)+' kg/thm, '+(rt.slag<=mx?'inside what they ran.':'above that, so you are past what the list shows at this PCI.');}
+  else btxt=anyAbove.length+' furnace'+(anyAbove.length>1?'s':'')+' in the list ran '+fmt(t)+' kg/thm or more, but none reports slag rate here, so the slag you would carry ('+fmt(rt.slag)+' kg/thm) cannot be checked against them.';
+  btxt+=' Limit basis: '+(L.basis==='cons'?'conservative fitted rules.':'benchmark. Only the slag, alumina and flux inputs you set and the demonstrated coke floor of '+fmt(L.cokeFloor||270)+' kg/thm apply.');
+  document.getElementById('benchTxt').textContent=btxt;
+  let bt='<tr><th>Furnace</th><th class="n">PCI</th><th class="n">Slag</th><th>What they ran</th><th>Source</th></tr>';
+  BENCH.slice().sort((a,b)=>b.pci-a.pci).forEach(b=>{bt+='<tr style="'+(b.pci>=t?'':'opacity:.55')+'"><td>'+b.n+'</td><td class="n">'+fmt(b.pci)+'</td><td class="n">'+(b.slag===null?'–':fmt(b.slag))+'</td><td class="note">'+b.note+'</td><td class="note"><a href="'+b.u+'">'+b.src+'</a></td></tr>';});
+  document.getElementById('benchTbl').innerHTML=bt;
+  // burden table
+  const bc=S.bc, sc=rt.sc, w=bc.w;
+  const row=(a,b,c)=>'<tr><td>'+a+'</td><td class="n">'+b+'</td><td class="note">'+c+'</td></tr>';
+  document.getElementById('burdenTbl').innerHTML='<tr><th>Item</th><th class="n">Value</th><th>Note</th></tr>'+
+   row('Burden mix (sinter / pellet / lump)',fmt(w.sinter*100)+' / '+fmt(w.pellet*100)+' / '+fmt(w.lump*100)+' %','shares normalised to 100')+
+   row('Burden iron',fmt(bc.fe,1)+' %','each point is worth about 1 % of coke and 2 % of productivity')+
+   row('Burden rate',fmt(bc.mass)+' kg/thm','from 94 % iron in hot metal and 1.2 % dust loss')+
+   row('Ore to coke ratio',fmt(bc.mass/rt.coke,2),'burden kg per kg coke')+
+   row('Slag rate',fmt(rt.slag)+' kg/thm','ore gangue + coke ash + coal ash + flux')+
+   row('Slag Al₂O₃',fmt(sc.alPct,1)+' %','limit '+fmt(p.limits.alMax,1)+' %; above about 18 % the model trims coke-bed permeability')+
+   row('Slag MgO',fmt(sc.mgoPct,1)+' %','target '+fmt(p.burden.mgoTarget,1)+' %')+
+   row('Slag basicity (CaO/SiO₂)',fmt(sc.basicity,2),'target '+fmt(p.burden.basicity,2)+'; self-fluxing sinter can push it above target')+
+   row('Flux added (CaO / MgO as oxide)',fmt(sc.fCaO,1)+' / '+fmt(sc.fMgO,1)+' kg/thm','0 means the burden already carries enough')+
+   row('Burden Al₂O₃ to SiO₂',fmt(bc.alSi,2),'keep below 1.5, below 1 is better for Indian ores')+
+   row('Burden permeability effect',(bc.adj>=0?'+':'')+fmt(bc.adj,1)+' pts','in coke-CSR points, from sinter RDI, RI and tumbler, pellet strength and swelling, lump decrepitation')+
+   row('Nut coke effect',(nutBonus(p.cur.nut)>=0?'+':'')+fmt(nutBonus(p.cur.nut),1)+' pts','in CSR points; gains flatten near 40 kg/thm and reverse above 50')+
+   row('Effective coke CSR',fmt(rt.cs,1)+' %','lab CSR '+fmt(p.coke.csr,1)+' % after nut coke, burden, hearth size, CRI, M10 and size adjustments')+
+   row('Sulphur load / capacity',fmt(rt.Sload,1)+' / '+fmt(rt.Smax,1)+' kg/thm','burden contributes '+fmt(bc.sK,1)+' kg/thm')+
+   row('Alkali load / limit',fmt(rt.Aload,1)+' / '+fmt(rt.alkLim,1)+' kg/thm','burden contributes '+fmt(bc.alkK,1)+' kg/thm');
+  // charts
+  const xm=Math.min(400,Math.max(260,Math.round((mp+80)/50)*50)), cr=res.rows;
+  document.getElementById('charts').innerHTML=
+   '<div>'+lineChart({title:'Coke and total fuel, kg/thm',rows:cr,xmax:xm,series:[{key:'coke',cls:'l1'},{key:'fuel',cls:'l2'}],target:t,maxP:maxP,legend:['— coke','— total fuel']})+'</div>'+
+   '<div>'+lineChart({title:'Flame temperature RAFT, °C',rows:cr,xmax:xm,series:[{key:'raft',cls:'l1'}],h:[{y:p.limits.raftMin,label:'minimum '+p.limits.raftMin}],target:t,maxP:maxP})+'</div>'+
+   '<div>'+lineChart({title:'Unburnt char, kg/thm',rows:cr,xmax:xm,series:[{key:'char',cls:'l1'},{key:'charLim',cls:'l3'}],target:t,maxP:maxP,legend:['— char','- - limit']})+'</div>'+
+   '<div>'+lineChart({title:'Oxygen in blast, %',rows:cr,xmax:xm,series:[{key:'O2',cls:'l1'}],target:t,maxP:maxP,dec:1})+'</div>';
+  // size sweep
+  const items=[];
+  SWEEP.forEach(V=>{const q=clone(P);const g=geometry(V);Object.assign(q.fce,{wv:V,hearthD:g.hearthD,taps:g.taps,tuy:g.tuy,tapRate:g.tapRate,prod:g.prod});prep(q,ref);const r2=solve(q);const mx=r2.bind?r2.maxP:450;const e=evaluate(q,r2.S,mx);items.push({V,g,max:mx,bind:r2.bind?r2.bind.name:'none',hm:r2.S.hm0,coke:e.coke,viol:r2.viol.length});});
+  document.getElementById('sizeChart').innerHTML=barChart(items,p.fce.wv);
+  let st='<tr><th class="n">Volume m³</th><th class="n">Hearth m</th><th class="n">Tap holes</th><th class="n">Tuyeres</th><th class="n">Hot metal t/d</th><th class="n">Max PCI</th><th class="n">Coke at max</th><th>Limit</th></tr>';
+  items.forEach(it=>{st+='<tr><td class="n">'+fmt(it.V)+'</td><td class="n">'+fmt(it.g.hearthD,1)+'</td><td class="n">'+it.g.taps+'</td><td class="n">'+it.g.tuy+'</td><td class="n">'+fmt(it.hm)+'</td><td class="n">'+it.max+'</td><td class="n">'+fmt(it.coke)+'</td><td class="note">'+it.bind+(it.viol?' (inputs already over a limit)':'')+'</td></tr>';});
+  document.getElementById('sizeTbl').innerHTML=st;
+  // what-if
+  let wi='<tr><th>Change</th><th class="n">Max PCI</th><th class="n">Gain</th><th class="n">Coke saved at ceiling</th><th>Next limit</th></tr>';
+  const rows=[];
+  WHATIFS.forEach(([name,fn])=>{const q=clone(P);const ok=fn(q);if(!ok)return;prep(q,ref);const r2=solve(q);const m2=r2.bind?r2.maxP:450;const e=evaluate(q,r2.S,m2);rows.push([name,m2,m2-mp,P.cur.coke-e.coke,r2.bind?r2.bind.name:'none']);});
+  rows.sort((a,b)=>b[2]-a[2]);
+  rows.forEach(r=>{wi+='<tr><td>'+r[0]+'</td><td class="n">'+fmt(r[1])+'</td><td class="n" style="color:var(--'+(r[2]>0?'good':'muted')+')">'+(r[2]>0?'+':'')+fmt(r[2])+'</td><td class="n">'+fmt(r[3])+' kg/thm</td><td class="note">'+r[4]+'</td></tr>';});
+  document.getElementById('whatif').innerHTML=wi;
+  drawGlance(res,p,S,rc,rm,mp,rows,t);
+  // spec
+  const c=S.coal, k=P.coke, B=P.burden; const need=62+(t-175)/7; const rawNeed=need-(rt.cs-k.csr);
+  const sp=[
+   ['<b>Coal</b>','','',null],
+   ['Volatile matter (dry)',fmt(c.vm,1)+' %','low 6–12, mid 12–30, high >30 ('+fmt(S.ch.vmd,1)+' % daf)',null],
+   ['Ash (dry)',fmt(c.ash,1)+' %','below 10 %',c.ash<=10?'good':c.ash<=12?'warn':'bad'],
+   ['Sulphur',fmt(c.s,2)+' %','0.8 % or less',c.s<=0.8?'good':c.s<=1?'warn':'bad'],
+   ['Na₂O + K₂O',fmt(c.alk,2)+' %','0.1 % or less',c.alk<=0.1?'good':c.alk<=0.2?'warn':'bad'],
+   ['Phosphorus',fmt(c.p,2)+' %','0.05–0.08 % or less',c.p<=0.05?'good':c.p<=0.08?'warn':'bad'],
+   ['HGI',fmt(c.hgi),'40–70 preferred',(c.hgi>=40&&c.hgi<=70)?'good':(c.hgi>=35&&c.hgi<=85)?'warn':'bad'],
+   ['Moisture as injected',fmt(c.moist,1)+' %','below 10 % (dried to ~2 % at the mill)',c.moist<=3?'good':c.moist<=8?'warn':'bad'],
+   ['Fineness below 75 µm',fmt(c.fine)+' %','70–80 % typical',c.fine>=70?'good':'warn'],
+   ['Ash initial deformation',fmt(c.idt)+' °C','above 1,375 °C',c.idt>=1375?'good':c.idt>=1300?'warn':'bad'],
+   ['Heating value (est., dry)',fmt(S.ch.gcvKcal)+' kcal/kg','estimated from VM and ash',null],
+   ['Replacement ratio at target',fmt(rt.RR,2)+' kg coke/kg coal','0.8–1.0 theory; falls with VM, ash and rate',rt.RR>=0.8?'good':rt.RR>=0.7?'warn':'bad'],
+   ['<b>Coke</b>','','',null],
+   ['CSR (effective)',fmt(rt.cs,1)+' %','needs about '+fmt(need,1)+' % for '+fmt(t)+' kg/thm (your lab CSR needs about '+fmt(rawNeed,1)+')',rt.cs>=need?'good':rt.cs>=need-2?'warn':'bad'],
+   ['CRI',fmt(k.cri)+' %','below 29 %',k.cri<=29?'good':k.cri<=32?'warn':'bad'],
+   ['M10',fmt(k.m10,1)+' %','below 6–7 %',k.m10<=7?'good':k.m10<=8?'warn':'bad'],
+   ['Ash',fmt(k.ash,1)+' %','below 11–12 %; each point adds 10–12 kg/thm slag',k.ash<=12?'good':k.ash<=15?'warn':'bad'],
+   ['Mean size',fmt(k.size)+' mm','45–55 mm',(k.size>=45&&k.size<=55)?'good':'warn'],
+   ['Nut coke',fmt(P.cur.nut)+' kg/thm','about 20–40 kg/thm; stays under 15 % of total coke',(P.cur.nut<=0.15*P.cur.coke&&P.cur.nut<=50)?'good':'warn'],
+   ['<b>Sinter</b>','','',null],
+   ['RDI (JIS)',fmt(B.sinter.rdi)+' %','38 % or lower for PCI above 200 kg/thm',B.sinter.rdi<=38?'good':B.sinter.rdi<=42?'warn':'bad'],
+   ['RI (JIS)',fmt(B.sinter.ri)+' %','70 % or higher for PCI above 200 kg/thm',B.sinter.ri>=70?'good':B.sinter.ri>=66?'warn':'bad'],
+   ['Tumbler index',fmt(B.sinter.ti)+' %','70–80 %',B.sinter.ti>=70?'good':B.sinter.ti>=65?'warn':'bad'],
+   ['Mean size',fmt(B.sinter.size)+' mm','5–50 mm, under 5 % below 5 mm',(B.sinter.size>=15&&B.sinter.size<=30)?'good':'warn'],
+   ['<b>Pellets</b>','','',null],
+   ['Cold crushing strength',fmt(B.pellet.ccs)+' daN','about 250 daN or more',B.pellet.ccs>=250?'good':B.pellet.ccs>=220?'warn':'bad'],
+   ['Swelling',fmt(B.pellet.swell,1)+' %','15 % or lower',B.pellet.swell<=15?'good':B.pellet.swell<=20?'warn':'bad'],
+   ['Low-temperature degradation',fmt(B.pellet.rdi)+' %','15 % or lower below 0.5 mm',B.pellet.rdi<=15?'good':B.pellet.rdi<=20?'warn':'bad'],
+   ['<b>Lump ore</b>','','',null],
+   ['Decrepitation index',fmt(B.lump.di)+' %','about 15 % or lower',B.lump.di<=15?'good':B.lump.di<=25?'warn':'bad'],
+   ['Al₂O₃',fmt(B.lump.al2o3,1)+' %','high alumina lowers permeability',B.lump.al2o3<=2.5?'good':B.lump.al2o3<=3.5?'warn':'bad'],
+   ['<b>Mixed burden</b>','','',null],
+   ['Al₂O₃ to SiO₂',fmt(bc.alSi,2),'below 1.5, below 1 preferred',bc.alSi<=1?'good':bc.alSi<=1.5?'warn':'bad'],
+   ['Fe',fmt(bc.fe,1)+' %','higher is better',bc.fe>=60?'good':bc.fe>=57?'warn':'bad']
+  ];
+  let s='<tr><th>Property</th><th class="n">Value</th><th>Preferred</th></tr>';
+  sp.forEach(r=>{s+='<tr><td>'+(r[3]?'<span class="dot '+r[3]+'"></span>':(r[1]?'<span class="dot na"></span>':''))+r[0]+'</td><td class="n">'+r[1]+'</td><td class="note">'+r[2]+'</td></tr>';});
+  document.getElementById('spec').innerHTML=s;
+}
+
+function drawGlance(res,p,S,rc,rm,mp,rows,t){
+  const cap=res.bind?res.maxP:450, rec=Math.max(0,Math.min(res.econ.pci,Math.floor(cap*0.95/5)*5)), rr=evaluate(p,S,rec), cur=p.cur.pci, X=450;
+  // gauge: 0..450 kg/thm half circle
+  const W=440,H=250,cx=220,cy=220,R=170, ang=v=>Math.PI*(1-Math.min(X,Math.max(0,v))/X), pt=(v,r)=>[cx+r*Math.cos(ang(v)),cy-r*Math.sin(ang(v))];
+  const arc=(a,b,col,w)=>{const [x1,y1]=pt(a,R),[x2,y2]=pt(b,R);return '<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' A'+R+' '+R+' 0 0 1 '+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" stroke-linecap="butt"/>';};
+  const mark=(v,col,lab,up)=>{const [x1,y1]=pt(v,R-26),[x2,y2]=pt(v,R+20),[tx,ty]=pt(v,R+(up?38:-44));return '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+col+'" stroke-width="4" stroke-linecap="round"/><text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" fill="'+col+'" font-size="13" font-weight="700" text-anchor="middle">'+lab+'</text>';};
+  let g='<svg class="gauge" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="PCI gauge: now '+fmt(cur)+', safe '+fmt(rec)+', ceiling '+fmt(cap)+' kg per tonne">';
+  g+=arc(0,X,'rgba(255,255,255,.08)',26)+arc(0,rec,'#2fbf71',26)+(cap>rec?arc(rec,cap,'#ffb547',26):'')+(cap<X?arc(cap,X,'#e5484d',26):'');
+  [0,100,200,300,400].forEach(v=>{const [x,y]=pt(v,R-38);g+='<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" fill="#8fa1b4" font-size="11" text-anchor="middle">'+v+'</text>';});
+  g+=mark(rec,'#2fbf71','safe '+fmt(rec),true)+mark(cap,'#ff8a7a','max '+(res.bind?fmt(cap):'>450'),true);
+  const [nx,ny]=pt(cur,R-10); g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+nx.toFixed(1)+'" y2="'+ny.toFixed(1)+'" stroke="#eaf1f7" stroke-width="5" stroke-linecap="round"/><circle cx="'+cx+'" cy="'+cy+'" r="9" fill="#eaf1f7"/>';
+  g+='<text x="'+cx+'" y="'+(cy-40)+'" fill="#fff" font-size="34" font-weight="700" text-anchor="middle">'+fmt(cur)+'</text><text x="'+cx+'" y="'+(cy-20)+'" fill="#8fa1b4" font-size="12" text-anchor="middle">kg/thm now</text></svg>';
+  const leg='<div class="leg"><span><i style="background:#2fbf71"></i>safe to run</span><span><i style="background:#ffb547"></i>possible, thin margin</span><span><i style="background:#e5484d"></i>over a limit</span><span><i style="background:#eaf1f7"></i>needle = your PCI now</span></div>';
+  let msg=cur<rec?'You can raise PCI by <b>'+fmt(rec-cur)+' kg/thm</b> (to '+fmt(rec)+') and save about <b>'+fmt(p.cur.coke-rr.coke)+' kg coke/thm</b>.':cur<=cap?'You are running above the safe rate, inside the ceiling. Hold steady and watch the limit below.':'Your PCI is <b>above the ceiling</b> by '+fmt(cur-cap)+' kg/thm. Bring it down or fix the limit below first.';
+  // limits bars
+  const list=res.list.filter(c=>!c.viol).slice().sort((a,b)=>((a.cap===null)-(b.cap===null))||a.cap-b.cap).slice(0,5);
+  let lb='<div class="lim">'+list.map(c=>{const v=c.cap===null?X:c.cap,isB=res.bind&&c.id===res.bind.id,col=isB?'#ff7a1a':v<cur?'#e5484d':v<cur+30?'#ffb547':'#2fbf71';return '<div class="lr"><span>'+(isB?'<b style="color:#ff9a3d">▶ </b>':'')+c.name.split(' (')[0]+'</span><div class="t"><i style="width:'+(v/X*100).toFixed(1)+'%;background:'+col+'"></i></div><b>'+(c.cap===null?'>450':fmt(c.cap))+'</b></div>';}).join('')+'</div>';
+  if(res.viol&&res.viol.length)lb+='<div class="why" style="border-color:#e5484d">Already over at zero PCI: '+res.viol.map(v=>v.name.split(' (')[0]).join(', ')+'. Fix these inputs first.</div>';
+  const short={raft:'The flame in front of the tuyeres gets too cold: more coal cools it.',char:'The raceway cannot burn more coal: unburnt char would choke the coke bed.',csr:'Coke is not strong enough to carry the load with less coke.',cokemin:'The coke layer would become too thin.',slag:'There would be too much slag.',alumina:'Slag alumina gets too high and the slag turns thick.',sulphur:'Too much sulphur comes in.',alkali:'Too much alkali comes in.',lance:'The lances cannot carry more coal.',tap:'The tap holes cannot drain the extra liquid.',plant:'The coal mill / injection plant is at full capacity.',blower:'The blower cannot give more blast.'};
+  const why=res.bind?'<div class="why"><b>What stops you at '+fmt(cap)+' kg/thm:</b> '+res.bind.name.split(' (')[0]+'. '+(short[res.bind.id]||'')+'</div>':'<div class="why" style="border-color:#2fbf71">No limit is reached inside 450 kg/thm.</div>';
+  // suggestions
+  const good=rows.filter(r=>r[2]>0).slice(0,6), gmax=Math.max(1,...good.map(r=>r[2]));
+  let sg=good.length?'<div class="sg">'+good.map((r,i)=>'<div class="sc"><b>'+(i+1)+'. '+r[0]+'</b><div class="t"><i style="width:'+(r[2]/gmax*100).toFixed(0)+'%"></i></div><span><em>+'+fmt(r[2])+' kg/thm</em> more PCI (max '+fmt(r[1])+') · coke saved '+fmt(r[3])+' kg/thm · next limit: '+r[4].split(' (')[0]+'</span></div>').join('')+'</div>':'<p class="note">None of the standard changes lifts the ceiling with your inputs.</p>';
+  // fuel bars now vs safe
+  const fb=(lab,coke,pci)=>{const tot=coke+pci;return '<span>'+lab+'</span><div class="st"><i style="width:'+(coke/600*100)+'%;background:#8fa1b4">coke '+fmt(coke)+'</i><i style="width:'+(pci/600*100)+'%;background:#2af5c4">PCI '+fmt(pci)+'</i></div>';};
+  const fuel='<div class="fb">'+fb('Now',p.cur.coke,cur)+fb('Safe rate',rr.coke,rec)+(res.bind?fb('At max',rm.coke,cap):'')+'</div>';
+  document.getElementById('glance').innerHTML='<h2>Result at a glance <button type="button" onclick="document.getElementById(\'inputs\').scrollIntoView({behavior:\'smooth\'})">Edit inputs ▲</button></h2>'+g+leg+'<p style="margin:10px 0 0;text-align:center">'+msg+'</p>'+
+    '<h3>What limits PCI (shortest bar = the ceiling)</h3>'+lb+why+'<h3>Do these to inject more (biggest gain first)</h3>'+sg+'<h3>Fuel per tonne of hot metal</h3>'+fuel+'<p class="note" style="margin:8px 0 0">Grey = coke, teal = coal injected, in kg/thm. More PCI means less coke for the same hot metal.</p>';
+}
+(function(){
+  const go=document.getElementById('goBtn'), cb=document.getElementById('cbar'), cn=document.getElementById('cnote');
+  go.onclick=function(){document.body.classList.add('ok');cb.classList.remove('dirty');go.textContent='Update results ▶';cn.textContent='Results are below. Change any input and they update.';run();setTimeout(()=>document.getElementById('glance').scrollIntoView({behavior:'smooth',block:'start'}),60);};
+  document.getElementById('forms').addEventListener('input',()=>{if(!document.body.classList.contains('ok'))cn.textContent='Inputs changed. Tap Confirm to see the results.';});
+})();
+
+document.getElementById('target').addEventListener('input',e=>{P.target=+e.target.value;run();});
+
+document.getElementById('method').innerHTML=
+ '<p>Raceway flame temperature comes from a heat and mass balance at the tuyere: hot blast, moisture, oxygen, coke at 1,500 °C and the coal ultimate analysis estimated from volatile matter and ash. Coke savings use a replacement ratio that falls with volatile matter, ash, moisture and rate. The slag rate is built from the ore gangue, coke ash, coal ash and the flux needed to hold your basicity and MgO. The model lowers RAFT by about 1.2 °C per kg of mid-volatile coal, close to the 1.17 °C/kg Carpenter lists for that coal rank.</p>'+
+ '<p>Furnace size enters through hearth diameter (about 0.39 × volume^0.43), tap holes (1 below 600 m³ up to 5 above 5,000 m³), tuyeres (about 2.6 per metre of hearth), tap-hole drain rate and productivity. Bigger hearths need stronger coke, so effective CSR drops by 0.5 point per metre of hearth above 12 m.</p>'+
+ '<p><b>Calibrated, not first-principles.</b> The coke-strength ceiling, the unburnt-char limit, the minimum coke rate, tap-hole capacity, the burden permeability points and the effect of each enabler are engineering fits set from the literature below. Tune them against your own plant data before you rely on the exact numbers.</p>'+
+ '<ul class="clean">'+
+ '<li>Carpenter, <a href="https://www.sustainable-carbon.org/wp-content/uploads/dlm_uploads/reports/Combustion/use-of-pci-in-blast-furnaces-ccc-116.pdf">Use of PCI in blast furnaces</a>: coal, coke, sinter and pellet specs, Japanese high-PCI sinter (RDI up to 38 %, RI at least 70 %), plant maxima such as 266 kg/thm at Fukuyama 3.</li>'+
+ '<li>Carpenter, <a href="https://usea.org/sites/default/files/032010_Injection%20of%20coal%20and%20waste%20plastics%20in%20blast%20furnaces_ccc166.pdf">Injection of coal and waste plastics</a>: replacement ratio and RAFT effect by coal rank, minimum coke rate 270–280 kg/thm.</li>'+
+ '<li><a href="https://www.jstage.jst.go.jp/article/isijinternational/54/4/54_791/_html/-char/en">Sinter quality and gas permeability</a>: RDI governs the upper furnace, RI, tumbler index and gangue the lower furnace.</li>'+
+ '<li><a href="https://doi.org/10.3390/met16010012">Lump ore in blast furnaces (Metals 2026)</a>: lump decrepitation and degradation against sinter and pellets.</li>'+
+ '<li><a href="https://link.springer.com/doi/10.1007/s12666-020-02144-y">Slag alumina in Indian blast furnaces</a>: 22 % Al₂O₃ works with about 12 % MgO and basicity near 1.0.</li>'+
+ '<li><a href="https://crugroup.com/knowledge-and-insights/insights/hard-coking-coal-to-fuel-steel-growth-in-india">CRU on coke CSR and furnace size</a>: larger furnaces need stronger coke.</li>'+
+ '<li><a href="https://www.researchgate.net/publication/329058729_Strategies_to_Increase_Pulverized_Coal_Injection_PCI_Rate_in_Larger_Blast_Furnace_with_High_Slag_Rate">PCI in a larger high-slag furnace</a>: JSW BF3, 175 kg/thm ceiling.</li>'+
+ '<li><a href="https://doaj.org/article/7595b335a47c41638441ac647c85043b">Tuyere coke sampling and CSR</a>: coke degradation rises with PCI.</li>'+
+ '<li>Furnace data: Primetals references for Tata Kalinganagar BF1, JSPL Angul BF1 and JSW Toranagallu; Paul Wurth for Bhilai BF8; SAIL Rourkela BF5 data sheet; Tata Steel press release for the 5,870 m³ furnace.</li></ul>';
+(function(){let sv=null;try{sv=JSON.parse(localStorage.getItem('im.pci.v1')||'null');}catch(e){}
+ if(sv&&sv.P){P=Object.assign(clone(DEF),sv.P);presetId=sv.presetId||null;ladderV=sv.ladderV||null;buildAll();}else applyPreset('tsk1');})();
+document.getElementById('target').value=P.target;
+})();
+</script>
+</body>
+</html>

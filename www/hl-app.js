@@ -66,6 +66,7 @@
       if (blank(v)) { if (d.opt) v = d.ref; else need.push(d); }
       I[d.k] = d.text || d.list && typeof d.ref === 'string' ? v : +v;
     });
+    if (!(I.eps > 0 && I.eps < 1)) I.eps = { Good: 0.40, Normal: 0.35, Poor: 0.28 }[String(I.drain || 'Normal')] || 0.35;   // 6.3.9: from the drainage choice
     I.dt = +I.dt || 1; I.N_THs = Math.max(1, Math.round(I.N_THs || 1)); I.N_TH = Math.max(I.N_THs, Math.round(I.N_TH || 1));
     return I;
   }

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pellet plant improvement plan · 3D · Iron Making</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="pellet.css">
+<style>
+.hero3d{position:relative;height:min(52vh,460px);border-bottom:1px solid var(--line)}
+.hero3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.hero3d .lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hero3d .top{position:absolute}.hero3d::before{content:"";position:absolute;left:0;right:0;top:0;height:130px;background:linear-gradient(rgba(11,18,25,.95),rgba(11,18,25,0));pointer-events:none;z-index:1}
+.tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;font:600 14px var(--fb);color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--heat);border-color:var(--heat);color:#1a0d03}
+.pj{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:#0d161e;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer}
+.pj.sel{border-color:var(--heat)}.pj .rk{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--fb);color:#120a05}
+.pj b{display:block}.pj small{color:var(--muted)}.pj .v{text-align:right;font:600 15px var(--fm)}
+.cat{font:700 11px var(--fb);padding:2px 8px;border-radius:20px}
+.gantt{position:relative;min-width:640px}.gr{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line);min-height:38px}
+.gr .bar{position:relative;height:38px}.gr .bar i{position:absolute;top:9px;height:20px;border-radius:6px}.gr .bar span{position:absolute;top:11px;font:600 11px var(--fm);color:#120a05;padding-left:6px;white-space:nowrap}
+.gh{display:grid;grid-template-columns:200px repeat(4,minmax(0,1fr));font:600 12px var(--fm);color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line)}
+td input[type=number]{max-width:110px}
+</style></head>
+<body>
+<div class="hero3d"><canvas id="c" aria-label="3D pellet plant with project locations"></canvas><div class="lbls" id="lbl"></div>
+ <div class="top"><nav class="imnav"><a href="section.html#pellet">‹ Pellet plant</a><a class="h" href="index.html">Iron Making home</a></nav>
+  <div><h1>Pellet plant <span>improvement plan</span></h1><div class="sub">10 projects ranked by value · numbers on the plant are the priority rank · tap a project</div></div></div></div>
+<div class="page">
+ <div class="kpis" id="kpis"></div>
+ <nav class="tabs" role="tablist" id="tabs"></nav>
+ <section id="t-plan"></section>
+ <section id="t-road" hidden></section>
+ <section id="t-inp" hidden></section>
+ <section id="t-q" hidden></section>
+ <p class="small mut">Rs Cr = Rs 10 million. Every default is a placeholder for a typical Indian grate-kiln plant: replace with your own figures. Benefits are estimates for screening projects, not a feasibility study.</p>
+</div>
+<script src="lib/three.min.js"></script><script src="lib/orbit-controls.js"></script><script src="pellet3d.js"></script>
+<script>
+(function(){
+var KEY='im.pellet.improve.v1';
+var IN=[ // key, label, unit, default
+ ['prod','Pellet production','Mt/yr',4.0],['margin','Pellet contribution margin','Rs/t',900],['heat','Heat consumption','Gcal/t',0.45],['fuelc','Fuel cost','Rs/Gcal',2600],
+ ['pwr','Power consumption','kWh/t',45],['pwrc','Power cost','Rs/kWh',7],['bent','Bentonite dose','%',0.8],['bentc','Bentonite cost','Rs/t',7500],
+ ['avail','Plant availability','%',88],['disc','Discount rate','%',12],['yrs','Evaluation period','years',10]];
+// id, name, benefit, zone, capex Rs Cr, months, complexity, risk, fit (1-5), confidence, lever values
+var PR=[
+ {id:1,n:'Lower bentonite / organic binder',b:'Less binder, less silica, higher Fe',z:'mix',capex:3,m:6,cx:2,risk:2,fit:5,conf:0.75,lv:{db:0.2,prem:15}},
+ {id:2,n:'HPGR pre-grinding',b:'Lower grinding power, higher Blaine',z:'grind',capex:120,m:18,cx:4,risk:3,fit:4,conf:0.65,lv:{dkwh:4,dthr:3}},
+ {id:3,n:'Multi-channel kiln burner',b:'Lower fuel, better flame shape',z:'burner',capex:12,m:9,cx:2,risk:2,fit:5,conf:0.75,lv:{dfuel:4}},
+ {id:4,n:'Cooler seals and heat recuperation',b:'More hot air back to kiln and grate',z:'cooler',capex:25,m:12,cx:3,risk:2,fit:5,conf:0.7,lv:{dfuel:5}},
+ {id:5,n:'Advanced process control (grate-kiln)',b:'Stable firing, lower fuel, more output',z:'grate',capex:15,m:12,cx:3,risk:2,fit:4,conf:0.7,lv:{dfuel:3,dthr:2}},
+ {id:6,n:'Waste heat power from exhaust',b:'Own power from stack / cooler heat',z:'fans',capex:90,m:24,cx:4,risk:3,fit:3,conf:0.65,lv:{dkwh:8}},
+ {id:7,n:'Kiln accretion control programme',b:'Fewer ring stops, higher availability',z:'kiln',capex:5,m:6,cx:2,risk:2,fit:5,conf:0.7,lv:{dav:2}},
+ {id:8,n:'Fluxed / MgO pellets for the BF',b:'Better BF softening, lower coke rate',z:'mix',capex:30,m:12,cx:3,risk:3,fit:4,conf:0.6,lv:{prem:60}},
+ {id:9,n:'Pressure filters (lower cake moisture)',b:'Drier cake, less drying fuel and binder',z:'filter',capex:60,m:18,cx:4,risk:3,fit:3,conf:0.65,lv:{dfuel:3,db:0.05}},
+ {id:10,n:'Grate pallet and bar life programme',b:'Fewer grate stops and spares',z:'grate',capex:8,m:9,cx:2,risk:1,fit:4,conf:0.75,lv:{dav:1.5,spares:6}}];
+var Q=[ // key, property, unit, current, target, min|max, effect
+ ['ccs','Cold crushing strength','kg/pellet',235,250,'min','Fines in the BF and lower permeability when low'],
+ ['ti','Tumbler index (+6.3 mm)','%',93,94,'min','Breakage in handling'],['ai','Abrasion index (−0.5 mm)','%',5.2,5,'max','Dust in top gas'],
+ ['rdi','RDI (−3.15 mm)','%',17,18,'max','Breakdown in the upper shaft'],['ri','Reducibility index','%',66,65,'min','Indirect reduction, coke rate'],
+ ['sw','Swelling index','%',18,20,'max','Cracking and fines at 900 to 1100 °C'],['por','Porosity','%',23,22,'min','Gas access, reducibility'],
+ ['fe','Fe','%',63.8,64,'min','Slag volume and coke rate'],['ga','SiO₂ + Al₂O₃','%',5.4,5,'max','Slag volume'],['fines','Product fines (−5 mm)','%',4,5,'max','BF permeability']];
+var S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+var I=S.I||{};IN.forEach(function(r){if(I[r[0]]==null)I[r[0]]=r[3];});
+var PS=S.PS||PR.map(function(p){return {capex:p.capex,m:p.m,cx:p.cx,risk:p.risk,fit:p.fit,conf:p.conf,inc:true};});
+var QS=S.QS||Q.map(function(q){return {cur:q[3],tgt:q[4]};});
+function save(){try{localStorage.setItem(KEY,JSON.stringify({I:I,PS:PS,QS:QS}));}catch(e){}}
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function f(n,d){n=Number(n);return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d==null?1:d,minimumFractionDigits:d==null?0:d}):'–';}
+/* ---- engine ---- */
+function benefit(p){var t=I.prod*1e6,L=p.lv,b=0,parts=[];   // Rs per year
+ if(L.db){var v=t*L.db/100*I.bentc;b+=v;parts.push('binder '+f(v/1e7,1));}
+ if(L.prem){var v2=t*L.prem;b+=v2;parts.push('quality premium '+f(v2/1e7,1));}
+ if(L.dkwh){var v3=t*L.dkwh*I.pwrc;b+=v3;parts.push('power '+f(v3/1e7,1));}
+ if(L.dfuel){var v4=t*I.heat*L.dfuel/100*I.fuelc;b+=v4;parts.push('fuel '+f(v4/1e7,1));}
+ if(L.dthr){var v5=t*L.dthr/100*I.margin;b+=v5;parts.push('extra output '+f(v5/1e7,1));}
+ if(L.dav){var v6=t*(L.dav/Math.max(50,I.avail))*I.margin;b+=v6;parts.push('availability '+f(v6/1e7,1));}
+ if(L.spares){b+=L.spares*1e7;parts.push('spares '+f(L.spares,1));}
+ return {cr:b/1e7,parts:parts};}
+function npv(capex,ben,months){var r=I.disc/100,v=-capex;for(var y=1;y<=I.yrs;y++){var frac=Math.max(0,Math.min(1,(y*12-months)/12));v+=ben*frac/Math.pow(1+r,y);}return v;}
+function irr(capex,ben,months){var lo=-0.9,hi=10;function g(r){var v=-capex;for(var y=1;y<=I.yrs;y++){var frac=Math.max(0,Math.min(1,(y*12-months)/12));v+=ben*frac/Math.pow(1+r,y);}return v;}
+ if(g(hi)>0)return hi;if(g(lo)<0)return null;for(var k=0;k<80;k++){var m=(lo+hi)/2;if(g(m)>0)lo=m;else hi=m;}return lo;}
+var CATC={'Quick win':'#7bd88f','Strategic':'#ff8a2a','Improvement':'#53cfe3','Low priority':'#93a6b7'};
+function run(){var rows=PR.map(function(p,i){var s=PS[i],bb=benefit(p),G=bb.cr*s.conf,N=npv(s.capex,G,s.m),pb=G>0?s.capex/G:99,ir=irr(s.capex,G,s.m);
+  return {p:p,s:s,i:i,F:bb.cr,G:G,parts:bb.parts,N:N,pb:pb,irr:ir};}).filter(function(r){return r.s.inc;});
+ var mx=Math.max.apply(null,rows.map(function(r){return Math.max(0.01,r.N);}));
+ rows.forEach(function(r){var s=r.s;r.Q=35*Math.max(0,r.N)/mx+25*Math.max(0,1-Math.min(r.pb,5)/5)+15*(5-s.cx)/4+15*(5-s.risk)/4+10*(s.fit-1)/4;
+  r.cat=r.pb<=1&&s.capex<=15?'Quick win':r.pb>5?'Low priority':s.capex>=50&&r.N>0?'Strategic':'Improvement';});
+ rows.sort(function(a,b){return b.Q-a.Q;});rows.forEach(function(r,k){r.rank=k+1;});
+ // roadmap: at most 3 projects running together, quick wins first
+ var busy=[];rows.forEach(function(r){var st=0;for(;;st++){var c=busy.filter(function(b){return st<b[1]&&st+r.s.m>b[0];}).length;if(c<3)break;}r.st=st;busy.push([st,st+r.s.m]);});
+ return rows;}
+/* ---- UI ---- */
+var P3=PP3D.mount($('c'),$('lbl'),{}),sel=null,R=[];
+function kpis(){var tG=R.reduce(function(a,r){return a+r.G;},0),tC=R.reduce(function(a,r){return a+r.s.capex;},0),tN=R.reduce(function(a,r){return a+r.N;},0),qw=R.filter(function(r){return r.cat==='Quick win';});
+ $('kpis').innerHTML=[[f(tG,1)+' Cr/yr','Risk-adjusted benefit, all projects'],[f(tC,0)+' Cr','Total capex'],[tG>0?f(tC/tG,1)+' yr':'–','Simple payback, whole plan'],[f(tN,0)+' Cr','NPV over '+I.yrs+' years'],[qw.length+' · '+f(qw.reduce(function(a,r){return a+r.G;},0),1)+' Cr/yr','Quick wins']].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('');}
+function plan(){$('t-plan').innerHTML='<div class="grid2"><div>'+R.map(function(r){var c=CATC[r.cat];return '<button class="pj'+(sel===r.i?' sel':'')+'" data-i="'+r.i+'"><span class="rk" style="background:'+c+'">'+r.rank+'</span><span><b>'+esc(r.p.n)+'</b><small>'+esc(r.p.b)+'</small><br><span class="cat" style="background:'+c+'33;color:'+c+'">'+r.cat+'</span></span><span class="v">'+f(r.G,1)+'<br><small>Cr/yr</small></span></button>';}).join('')+'</div><div class="panel" id="det"></div></div>';
+ det();P3.markers(R.map(function(r){return {id:r.i,zone:r.p.z,color:CATC[r.cat],text:r.rank};}));}
+function det(){var r=R.find(function(x){return x.i===sel;})||R[0];if(!r){$('det').innerHTML='<p class="mut">No projects included.</p>';return;}sel=r.i;
+ [].forEach.call(document.querySelectorAll('.pj'),function(b){b.classList.toggle('sel',+b.dataset.i===sel);});
+ $('det').innerHTML='<div class="kick">Rank '+r.rank+' · '+r.cat+' · '+esc(PP3D.ZONES[r.p.z].n)+'</div><h2 style="font-size:26px;margin:6px 0">'+esc(r.p.n)+'</h2><p class="small" style="color:#cbd6df">'+esc(r.p.b)+'.</p>'+
+  '<table><tr><td>Gross benefit</td><td class="n">'+f(r.F,1)+' Cr/yr</td></tr><tr><td class="mut small" colspan="2">'+esc(r.parts.join(' · '))+' (Rs Cr/yr)</td></tr><tr><td>Confidence</td><td class="n">'+f(r.s.conf*100,0)+' %</td></tr><tr><td><b>Risk-adjusted benefit</b></td><td class="n"><b>'+f(r.G,1)+' Cr/yr</b></td></tr><tr><td>Capex</td><td class="n">'+f(r.s.capex,0)+' Cr</td></tr><tr><td>Simple payback</td><td class="n">'+(r.pb<99?f(r.pb*12,0)+' months':'–')+'</td></tr><tr><td>NPV ('+I.yrs+' yr, '+I.disc+' %)</td><td class="n">'+f(r.N,0)+' Cr</td></tr><tr><td>IRR</td><td class="n">'+(r.irr==null?'–':r.irr>=10?'over 1000 %':f(r.irr*100,0)+' %')+'</td></tr><tr><td>Time to implement</td><td class="n">'+r.s.m+' months</td></tr><tr><td>Priority score</td><td class="n">'+f(r.Q,0)+' / 100</td></tr></table>';
+ P3.focus(r.p.z,CATC[r.cat],r.rank+' · '+r.p.n);}
+function road(){var C=['Months 1–12','13–24','25–36','37–48'];
+ $('t-road').innerHTML='<div class="panel scroll"><div class="gantt"><div class="gh"><span>Project (by rank)</span>'+C.map(function(c){return '<span>'+c+'</span>';}).join('')+'</div>'+R.map(function(r){var c=CATC[r.cat],l=Math.min(48,r.st)/48*100,w=Math.max(2,Math.min(48-r.st,r.s.m)/48*100);
+  return '<div class="gr"><span class="small"><b>'+r.rank+'.</b> '+esc(r.p.n)+'</span><div class="bar"><i style="left:'+l+'%;width:'+w+'%;background:'+c+'"></i><span style="left:'+l+'%">'+(r.st+1)+'–'+(r.st+r.s.m)+'</span></div></div>';}).join('')+'</div></div><p class="small mut">At most three projects run at the same time; higher-ranked projects start first. Benefits begin after each project finishes.</p>';}
+function inputs(){$('t-inp').innerHTML='<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Plant inputs</h3><div class="grid2">'+IN.map(function(r){return '<label class="small">'+esc(r[1])+' ('+r[2]+')<input type="number" step="any" data-in="'+r[0]+'" value="'+I[r[0]]+'"></label>';}).join('')+'</div></div>'+
+ '<div class="panel scroll"><h3 style="font-size:22px;margin-bottom:8px">Project settings</h3><table><thead><tr><th>Include</th><th>Project</th><th class="n">Capex Rs Cr</th><th class="n">Months</th><th class="n">Complexity 1–5</th><th class="n">Risk 1–5</th><th class="n">Fit 1–5</th><th class="n">Confidence 0–1</th></tr></thead><tbody>'+
+ PR.map(function(p,i){var s=PS[i];return '<tr><td><input type="checkbox" data-ps="'+i+'" data-k="inc"'+(s.inc?' checked':'')+' style="width:22px;height:22px"></td><td>'+esc(p.n)+'</td>'+['capex','m','cx','risk','fit','conf'].map(function(k){return '<td><input type="number" step="any" data-ps="'+i+'" data-k="'+k+'" value="'+s[k]+'"></td>';}).join('')+'</tr>';}).join('')+
+ '</tbody></table><button class="btn" id="rst" style="margin-top:10px">Reset to typical values</button></div>';}
+function quality(){var met=0;var rows=Q.map(function(q,i){var s=QS[i],ok=q[5]==='min'?s.cur>=s.tgt:s.cur<=s.tgt;if(ok)met++;
+  return '<tr><td>'+esc(q[1])+' <span class="mut small">('+q[2]+')</span></td><td><input type="number" step="any" data-q="'+i+'" data-k="cur" value="'+s.cur+'"></td><td><input type="number" step="any" data-q="'+i+'" data-k="tgt" value="'+s.tgt+'"></td><td class="small mut">'+(q[5]==='min'?'at least':'at most')+'</td><td>'+(ok?'<span class="st ok">MET</span>':'<span class="st no">NOT MET</span>')+'</td><td class="small mut">'+esc(q[6])+'</td></tr>';}).join('');
+ $('t-q').innerHTML='<div class="panel"><div class="kpis" style="margin-bottom:10px"><div><b>'+met+' / '+Q.length+'</b><span>BF pellet targets met</span></div></div><div class="scroll"><table><thead><tr><th>Property</th><th>Current</th><th>Target</th><th></th><th>Status</th><th>Why the BF cares</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="small mut">Link: projects 1, 5, 7 and 8 mainly move CCS, porosity, swelling and Fe. Check the BF effect in <a href="feed-check.html#pellet">Check your feed material</a>.</p></div>';}
+function all(){R=run();kpis();plan();road();inputs();quality();save();}
+var TABS=[['plan','Ranked plan'],['road','48-month roadmap'],['inp','Inputs and projects'],['q','BF pellet quality']];
+$('tabs').innerHTML=TABS.map(function(t,i){return '<button role="tab" data-t="'+t[0]+'" aria-selected="'+(i===0)+'">'+t[1]+'</button>';}).join('');
+$('tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;TABS.forEach(function(t){$('t-'+t[0]).hidden=t[0]!==b.dataset.t;});[].forEach.call($('tabs').children,function(x){x.setAttribute('aria-selected',x===b);});};
+document.addEventListener('click',function(e){var b=e.target.closest('.pj');if(b){sel=+b.dataset.i;det();}if(e.target.id==='rst'){I={};IN.forEach(function(r){I[r[0]]=r[3];});PS=PR.map(function(p){return {capex:p.capex,m:p.m,cx:p.cx,risk:p.risk,fit:p.fit,conf:p.conf,inc:true};});all();}});
+document.addEventListener('change',function(e){var t=e.target,v=t.type==='checkbox'?t.checked:parseFloat(t.value);if(t.type!=='checkbox'&&!isFinite(v))return;
+ if(t.dataset.in){I[t.dataset.in]=v;}else if(t.dataset.ps!=null){PS[+t.dataset.ps][t.dataset.k]=v;}else if(t.dataset.q!=null){QS[+t.dataset.q][t.dataset.k]=v;quality();save();return;}else return;all();});
+all();
+})();
+</script>
+</body></html>

@@ -93,6 +93,32 @@
 @media (min-width: 700px) { .pick .card.wide img { height: 170px } .pick .card.big img { height: 240px } }
 @media (prefers-reduced-motion: reduce) { .ihero::after, .howto::before, .howto-play { animation: none } }
 .smartpill{font-style:normal;background:linear-gradient(90deg,#d81b60,#ff8f00);color:#fff;padding:1px 6px;border-radius:9px;font-weight:700}
+
+/* 6.4.5 · Level 2 news flash beside the signature */
+.l2{position:relative;overflow:hidden;margin:4px 0 14px;border-radius:18px;padding:14px 14px 12px;text-align:left;
+ background:radial-gradient(120% 140% at 0% 0%,rgba(255,122,26,.35),transparent 55%),radial-gradient(90% 120% at 100% 100%,rgba(83,207,227,.22),transparent 60%),linear-gradient(150deg,#1d1208,#0b1a2c);
+ border:1.5px solid rgba(255,170,60,.8);box-shadow:0 0 0 0 rgba(255,140,30,.5);animation:l2pulse 2.2s ease-in-out infinite}
+.l2::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,230,180,.18) 50%,transparent 70%);transform:translateX(-100%);animation:l2shine 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes l2pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,140,30,.45)}50%{box-shadow:0 0 22px 2px rgba(255,140,30,.55)}}
+@keyframes l2shine{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+.l2 .l2h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.l2 .nb{display:inline-flex;align-items:center;gap:6px;font:800 11px/1 var(--f-mono);letter-spacing:.12em;color:#fff;background:#e53935;padding:5px 9px;border-radius:20px;animation:l2blink 1.1s steps(2,end) infinite}
+.l2 .nb i{width:7px;height:7px;border-radius:50%;background:#fff}
+@keyframes l2blink{50%{background:#ff7a1a}}
+.l2 .l2k{font:700 11px var(--f-mono);letter-spacing:.1em;color:#ffd27a;text-transform:uppercase}
+.l2 h3{margin:8px 0 4px;font:700 22px/1.1 var(--f-display);color:#fff3e0;text-transform:uppercase;letter-spacing:.02em}
+.l2 h3 span{background:linear-gradient(90deg,#ffc23d,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.l2 p{margin:0 0 8px;font-size:13px;line-height:1.45;color:#e6d5c2}
+.l2 .tk{position:relative;overflow:hidden;white-space:nowrap;border-block:1px solid rgba(255,190,110,.3);padding:7px 0;margin:6px 0 10px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.l2 .tk div{display:inline-block;padding-left:100%;animation:l2tick 22s linear infinite}
+.l2 .tk b{display:inline-flex;align-items:center;gap:6px;margin-right:22px;font:600 13px var(--f-body);color:#fff}
+.l2 .tk b::before{content:"\2605";color:#ffc23d}
+@keyframes l2tick{to{transform:translateX(-100%)}}
+.l2 .l2a{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.l2 .l2a a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;border-radius:12px;text-decoration:none;font:700 14px var(--f-body)}
+.l2 .l2a .c1{background:linear-gradient(90deg,#ffc23d,#ff7a1a);color:#1a0d03;flex:1 1 auto}
+.l2 .l2a .c2{border:1px solid rgba(255,255,255,.3);color:#fff}
+@media (prefers-reduced-motion:reduce){.l2,.l2::after,.l2 .nb,.l2 .tk div{animation:none}.l2 .tk div{padding-left:0;white-space:normal}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Iron Making"><script src="pwa.js" defer></script></head>
 <body>
@@ -159,6 +185,11 @@
         <img src="img/process/pellet.webp" alt="" loading="lazy">
         <span class="t"><b>Pellet plant</b><span>Section being prepared</span><span class="go">Open ›</span></span>
       </a>
+      <a class="card wide" style="--c:#ffb547" href="coal-selection.html" id="coalCard">
+        <span class="badge new">New</span>
+        <img src="img/process/coal.svg" alt="" loading="lazy">
+        <span class="t"><b>Right Coal selection</b><span>Where each coal goes (coke oven, PCI or power), CSN swelling test, coke-oven blend with coke quality and BF effect, PCI coal, sensitivity and property guide</span><span class="go">Open ›</span></span>
+      </a>
       <a class="card plan" style="--c:#ff7a1a" href="bf-blowdown.html">
         <span class="badge new">New · Blow-in</span>
         <img src="img/process/planner.webp" alt="" loading="lazy">
@@ -194,10 +225,18 @@
 
   <footer class="sig">
     <div class="sig-l" aria-hidden="true"></div>
+    <aside class="l2" aria-label="News: Level 2 predictive modules">
+      <div class="l2h"><span class="nb"><i></i>NEWS</span><span class="l2k">Coming · Level 2 for your furnace</span></div>
+      <h3>Future <span>predictive modules</span> for your blast furnace</h3>
+      <p>Live Level 2 models built on your own furnace data, to see problems coming before they reach the cast house.</p>
+      <div class="tk" aria-hidden="true"><div><b>Hot metal Si prediction</b><b>Hot metal S prediction</b><b>Hot metal temperature</b><b>Abnormality early warning</b><b>Burden acceptance</b><b>Fuel rate correction</b><b>Stove heating model</b><b>Hot metal Si prediction</b><b>Hot metal S prediction</b><b>Hot metal temperature</b><b>Abnormality early warning</b></div></div>
+      <ul class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"><li>Hot metal Si and S prediction</li><li>Hot metal temperature</li><li>Abnormality early warning</li><li>Burden acceptance</li><li>Fuel rate correction</li><li>Stove heating model</li></ul>
+      <div class="l2a"><a class="c1" href="query.html#level2">Contact for Level 2 ›</a><a class="c2" href="mailto:varunnifft@gmail.com?subject=Level%202%20predictive%20module%20enquiry">Email</a></div>
+    </aside>
     <img src="img/nk-logo.png" alt="" width="56" height="56">
     <small>Designed &amp; developed by</small>
     <span class="sig-n">Niteen Kumar</span>
-    <div class="foot"><span>Iron Making 6.4.4</span><span>Your work is backed up online</span><button type="button" id="logout">Log out</button></div>
+    <div class="foot"><span>Iron Making 6.4.7</span><span>Your work is backed up online</span><button type="button" id="logout">Log out</button></div>
   </footer>
 </div>
 <script src="engine.js"></script>

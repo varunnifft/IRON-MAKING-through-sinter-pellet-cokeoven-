@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How pellets are made · 3D · Iron Making</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="pellet.css">
+<style>
+.rail{position:absolute;z-index:2;left:max(14px,env(safe-area-inset-left));right:calc(min(400px,38vw) + 30px);bottom:14px;display:flex;flex-direction:column;gap:8px}
+.steps{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
+.steps button{flex:none;font:600 12px var(--fb);color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;white-space:nowrap}
+.steps button[aria-current=true]{color:#1a0d03;background:var(--heat);border-color:var(--heat)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.prog{height:4px;background:#1b2833;border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--heat);transition:width .3s}
+@media (max-width:760px){.rail{right:10px;bottom:calc(46% + 20px)}}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Iron Making"><script src="pwa.js" defer></script></head>
+<body>
+<div class="stage" id="stage"><canvas id="c" aria-label="3D grate-kiln pellet plant"></canvas><div class="lbls" id="lbl"></div>
+ <div class="top"><nav class="imnav"><a href="section.html#pellet">‹ Pellet plant</a><a class="h" href="index.html">Iron Making home</a></nav>
+  <div><h1>How <span>pellets</span> are made</h1><div class="sub">Grate-kiln pellet plant in 3D · drag to rotate, pinch to zoom · tap a step</div></div></div>
+ <aside class="card" id="card" aria-live="polite"></aside>
+ <div class="rail"><div class="prog"><i id="prog"></i></div><div class="steps" id="steps" role="tablist"></div>
+  <div class="ctl"><button class="btn" id="prev">‹ Back</button><button class="btn pri" id="play" aria-pressed="false">▶ Play tour</button><button class="btn" id="next">Next ›</button><button class="btn" id="all">Whole plant</button></div></div>
+</div>
+<script src="lib/three.min.js"></script><script src="lib/orbit-controls.js"></script><script src="pellet3d.js"></script>
+<script>
+(function(){
+var STEPS=[
+ {z:'yard',t:'Concentrate yard',s:'Receive and blend',p:'Iron ore concentrate (or fine ore for grinding) is received, stacked and reclaimed so that the plant gets a steady chemistry and moisture.',
+  d:[['Fe in concentrate','63 to 67 %'],['SiO₂ + Al₂O₃','3 to 6 %'],['Moisture','8 to 11 %']],n:'A blended pile evens out Fe and alumina swings that would otherwise show up as variable pellet strength.'},
+ {z:'grind',t:'Grinding',s:'Make the particles fine',p:'Ball mills grind the ore so that the grains can roll into strong balls and sinter together in the kiln. Fineness is measured as Blaine specific surface.',
+  d:[['Blaine','1600 to 2000 cm²/g'],['Passing 45 µm','70 to 85 %'],['Grinding power','12 to 25 kWh/t']],n:'Too coarse: weak green balls and low CCS. Too fine: costly power and slow filtration.'},
+ {z:'filter',t:'Thickener and filter',s:'Remove water',p:'The ground slurry is thickened and then dewatered on vacuum disc or pressure filters to a cake moisture that suits balling.',
+  d:[['Filter cake moisture','8.5 to 9.5 %'],['Thickener underflow','65 to 72 % solids']],n:'Every 0.5 % extra moisture weakens green balls and loads the drying zone of the grate.'},
+ {z:'mix',t:'Additives and mixing',s:'Binder, flux and fuel',p:'Bentonite binder holds the green ball together. Limestone or dolomite make fluxed pellets; coke breeze or anthracite adds internal heat. A high-intensity mixer spreads them evenly.',
+  d:[['Bentonite','0.5 to 1.0 %'],['Basicity CaO/SiO₂','0.1 (acid) to 1.1 (fluxed)'],['Coke breeze / anthracite','0.5 to 1.5 %']],n:'Bentonite adds silica: use the least that keeps the drop number and green strength on target.'},
+ {z:'balling',t:'Balling discs',s:'Roll the green pellets',p:'Inclined rotating discs roll the moist mix into balls. Disc speed, angle, water spray and feed rate set the size and strength of the green pellets.',
+  d:[['Green pellet size','9 to 16 mm'],['Drop number (45 cm)','4 or more'],['Green CCS','1 kg/pellet or more']],n:'Watch the size: too many fines or oversize balls ruin the bed permeability on the grate.'},
+ {z:'screen',t:'Roller screen',s:'Keep the right size',p:'A roller screen removes undersize and oversize balls, which go back to the mixer. Only the 9 to 16 mm fraction goes to the grate.',
+  d:[['Circulating load','100 to 200 %'],['On-size fraction','85 % or more']],n:'A worn roller gap lets fines through and they choke the grate bed.'},
+ {z:'grate',t:'Travelling grate',s:'Dry and preheat',p:'Hot gas from the kiln and cooler passes through the bed in four zones: updraft drying, downdraft drying, tempered preheat and preheat. Magnetite starts to oxidise and the pellets get strong enough to tumble in the kiln.',
+  d:[['UDD / DDD','250 to 450 °C'],['Tempered preheat','600 to 850 °C'],['Preheat','1000 to 1150 °C'],['Preheat strength','25 kg/pellet or more']],n:'Drying too fast cracks pellets (spalling); too slow leaves wet pellets that break in the kiln.'},
+ {z:'kiln',t:'Rotary kiln',s:'Induration',p:'In the slowly turning kiln the pellets are fired evenly to their highest temperature. Grains bond by recrystallisation and slag bonds, giving the final strength.',
+  d:[['Firing temperature','1250 to 1320 °C'],['Residence time','25 to 35 min'],['Kiln speed','0.5 to 1.2 rpm']],n:'Over-firing builds accretion rings; under-firing gives low CCS and high fines.'},
+ {z:'burner',t:'Kiln burner',s:'Heat source',p:'A coal, oil or gas burner at the discharge end makes a long, stable flame. Secondary air from the cooler, already at about 1000 °C, saves fuel.',
+  d:[['Heat consumption','0.3 to 0.6 Gcal/t pellet'],['Secondary air','900 to 1100 °C']],n:'Flame shape matters: a short hot flame overheats the lining and makes rings.'},
+ {z:'cooler',t:'Annular cooler',s:'Cool and recover heat',p:'The hot pellets cool on a slowly rotating annular cooler. The hottest air goes back to the kiln and grate, which is why a grate-kiln plant is so fuel-efficient.',
+  d:[['Pellet out','100 to 150 °C'],['Air to kiln','about 1000 °C'],['Air to grate','400 to 700 °C']],n:'Poor cooling-air distribution leaves hot pellets that burn conveyor belts.'},
+ {z:'fans',t:'Process fans and ESP',s:'Move the gas',p:'Large fans pull gas through the bed, recuperate heat and send cleaned waste gas through the electrostatic precipitator to the stack.',
+  d:[['Fan power','15 to 25 kWh/t'],['Stack dust','under 50 mg/Nm³']],n:'Air in-leakage at hood seals wastes fan power and heat.'},
+ {z:'product',t:'Product pellets',s:'Ready for the blast furnace',p:'Fired pellets are screened and stored. Strength, size and metallurgical properties decide how well they behave in the blast furnace.',
+  d:[['CCS','220 to 280 kg/pellet'],['Tumbler index (+6.3 mm)','93 % or more'],['Porosity','22 to 26 %'],['RDI / swelling','RDI under 18 %, swelling under 20 %']],n:'Check them in BF model · Check your feed material to see the effect on permeability.'}
+];
+var P=PP3D.mount(document.getElementById('c'),document.getElementById('lbl'),{});
+var cur=-1,timer=null,steps=document.getElementById('steps');
+steps.innerHTML=STEPS.map(function(s,i){return '<button role="tab" data-i="'+i+'">'+(i+1)+' · '+s.t+'</button>';}).join('');
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function show(i){cur=(i+STEPS.length)%STEPS.length;var s=STEPS[cur];P.focus(s.z,'#ff8a2a',(cur+1)+' · '+s.t);
+ document.getElementById('card').innerHTML='<div class="kick">Step '+(cur+1)+' of '+STEPS.length+' · '+esc(s.s)+'</div><h2>'+esc(s.t)+'</h2><p>'+esc(s.p)+'</p><dl>'+s.d.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl><div class="note">'+esc(s.n)+'</div><p class="mut small" style="margin:0">Typical values for Indian grate-kiln plants; your plant design and ore decide the exact numbers.</p>';
+ [].forEach.call(steps.children,function(b,k){b.setAttribute('aria-current',k===cur);if(k===cur)b.scrollIntoView({block:'nearest',inline:'center'});});
+ document.getElementById('prog').style.width=((cur+1)/STEPS.length*100)+'%';}
+function play(on){var b=document.getElementById('play');clearInterval(timer);timer=null;b.setAttribute('aria-pressed',on);b.textContent=on?'❚❚ Pause':'▶ Play tour';
+ if(on){show(cur+1);timer=setInterval(function(){show(cur+1);},7000);}}
+steps.addEventListener('click',function(e){var b=e.target.closest('button');if(b){play(false);show(+b.dataset.i);}});
+document.getElementById('prev').onclick=function(){play(false);show(cur-1);};document.getElementById('next').onclick=function(){play(false);show(cur+1);};
+document.getElementById('play').onclick=function(){play(!timer);};
+document.getElementById('all').onclick=function(){play(false);P.clear();document.getElementById('card').innerHTML='<div class="kick">Whole plant</div><h2>Grate-kiln pellet plant</h2><p>Concentrate is ground, dewatered, mixed with binder, rolled into green balls, dried and preheated on the travelling grate, fired in the rotary kiln and cooled on the annular cooler. Hot air from the cooler returns to the kiln and grate.</p><p class="mut small">Tap any step below, or Play tour.</p>';};
+document.getElementById('all').click();
+})();
+</script>
+</body></html>

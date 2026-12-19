@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pellet plant critical decisions · 3D · Iron Making</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="pellet.css">
+<style>
+.card{top:200px;max-height:calc(100% - 214px)}
+.flt{display:flex;flex-direction:column;gap:6px;max-width:calc(100% - min(400px,38vw) - 40px)}
+.flt .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.flt .chips button{flex:none}
+.it{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;background:#0d161e;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;cursor:pointer}
+.it b{display:block;font-size:14px}.it small{color:var(--muted);font-size:12px}.it:hover{border-color:#3d5568}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.lg span{display:inline-flex;gap:6px;align-items:center}.lg .sev{width:18px;height:18px;font-size:10px}
+.do{margin:0 0 10px 18px;padding:0;font-size:14px;line-height:1.5}.do li{margin:4px 0}
+@media (max-width:760px){.flt{max-width:100%}.card{top:auto}}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Iron Making"><script src="pwa.js" defer></script></head>
+<body>
+<div class="stage"><canvas id="c" aria-label="3D pellet plant with the affected area highlighted"></canvas><div class="lbls" id="lbl"></div>
+ <div class="top"><nav class="imnav"><a href="section.html#pellet">‹ Pellet plant</a><a class="h" href="index.html">Iron Making home</a></nav>
+  <div><h1>Pellet plant <span>critical decisions</span></h1><div class="sub" id="sub"></div></div>
+  <div class="flt"><div class="chips" id="sevF"></div><div class="chips" id="areaF"></div></div></div>
+ <aside class="card" id="card" aria-live="polite"></aside>
+</div>
+<script src="lib/three.min.js"></script><script src="lib/orbit-controls.js"></script><script src="pellet3d.js"></script>
+<script>
+(function(){
+/* [area, severity, situation, why it matters, what to do (list)] · A = act within minutes, B = within the shift, C = within days */
+var D=[
+['yard','B','Concentrate Fe drops by more than 1 % or alumina jumps','Slag volume, pellet strength and the flux and bentonite need all change; the blast furnace sees a different burden.',['Reclaim from another heap or re-blend','Retest Fe, SiO₂, Al₂O₃ every shift until steady','Adjust flux and bentonite; tell the BF control room']],
+['yard','C','Wet concentrate after rain (moisture above 11 %)','Filtration and balling become unstable and drying load on the grate rises.',['Feed from covered or older, drained stock','Blend wet with dry material','Lower the feed rate until moisture settles']],
+['yard','C','Stock below 3 days of consumption','A supply break forces a low-rate run or a stop, which hurts kiln refractory.',['Prioritise receipts and rakes','Plan a controlled low-rate operation instead of a sudden stop']],
+['yard','B','Tramp material (wood, metal, big lumps) in the feed','Chokes feeders and chutes and can damage the mill liners.',['Check magnet and grizzly screen','Stop the belt and remove it; inspect chutes']],
+['grind','B','Blaine below target (under about 1600 cm²/g)','Coarse grains make weak green balls and low fired CCS.',['Raise mill retention (lower feed)','Top up grinding media; check classifier or hydrocyclone pressure','Recheck Blaine every 2 hours']],
+['grind','B','Mill power or bearing temperature high','The mill is overloading and may trip with a full charge.',['Cut feed at once','Check discharge grate and trunnion lubrication','Keep the mill turning until it unloads']],
+['grind','A','Mill lubrication failure (low oil pressure alarm)','Trunnion bearings can be damaged within minutes.',['Trip the mill if the standby pump does not start','Start the standby lube pump and confirm pressure','Do not restart before checking bearing temperature']],
+['grind','C','Grinding media consumption or liner wear rising','Fineness drifts down and power per tonne goes up.',['Trend kg media per tonne','Plan the relining in the next shutdown']],
+['filter','B','Filter cake moisture above 10 %','Sticky mix, weak green balls and more drying load on the grate.',['Check vacuum level, cloth blinding and disc speed','Check slurry density from the thickener','Lower balling feed until moisture comes back']],
+['filter','A','Vacuum pump trip','Cake moisture shoots up within minutes and balling collapses.',['Start the standby vacuum pump','Reduce feed to the balling discs','Divert wet cake if needed']],
+['filter','B','Thickener rake torque high','The rake can bog down in settled solids and stop the thickener for days.',['Raise the rake and increase underflow pumping','Check flocculant dosing']],
+['filter','C','Filter cloths blinded or torn','Moisture rises and filtrate turns dirty.',['Wash or replace cloths in a planned stop']],
+['mix','B','Bentonite feeder choked or dosing erratic','Green ball strength falls and fines rise across the whole line.',['Check and clear the feeder; calibrate','Dose manually if needed','Test drop number every hour']],
+['mix','B','Bentonite quality change (low swelling index)','The same dose gives weaker green pellets.',['Test swelling index and montmorillonite of each lot','Raise the dose a little until drop number is back','Reject off-spec lots']],
+['mix','C','Limestone or dolomite too coarse','White spots, uneven basicity and lower strength in fluxed pellets.',['Grind flux finer (most under 75 µm)','Check the flux grinding circuit']],
+['mix','C','Mixer tools worn, lumps in the mix','Uneven moisture and binder give mixed-quality balls.',['Inspect and replace mixer tools','Check mixing time']],
+['balling','A','Green pellets very weak (drop number under 3)','They break on the grate, block the bed and create fines in the kiln.',['Reduce feed rate; recycle weak balls','Raise bentonite and check mix moisture','Find the cause before raising output again']],
+['balling','B','Too many oversize balls (above 16 mm)','Large balls do not fire to the core: low CCS and fines later.',['Reduce water spray; adjust disc speed or angle','Check the scraper position']],
+['balling','B','Build-up on the disc or damaged scrapers','Disc output falls and size becomes uneven.',['Clean the disc bottom; repair scrapers']],
+['balling','C','Disc outputs unequal','One disc overloaded makes off-size balls.',['Balance feed between discs']],
+['screen','B','Roller gaps worn: fines going to the grate','Fines choke the bed, raise pressure drop and overheat grate bars.',['Reset gaps; replace worn rollers','Check bed pressure drop trend']],
+['screen','C','Roller stopped or jammed','Wrong size reaches the grate.',['Free or replace the roller and drive']],
+['screen','C','Circulating load above 250 %','Balling is badly tuned; capacity is wasted.',['Tune disc water and speed; check mix moisture']],
+['grate','A','Grate bars overheating (high bar or windbox temperature)','Bars burn and fall out; a long stop to repair.',['Check hearth layer and bed height','Lower preheat temperature; check gas flow','Raise grate speed only after the cause is found']],
+['grate','A','Pellets spalling in the drying zones (high windbox fines)','Burst pellets choke the bed and raise kiln fines and rings.',['Lower downdraft drying temperature','Increase updraft drying','Check green pellet moisture']],
+['grate','B','Preheat strength below 25 kg/pellet','Pellets break when they tumble into the kiln: fines and accretion.',['Raise tempered preheat and preheat temperature','Check residence time and magnetite oxidation']],
+['grate','B','Bed height uneven across the width','Gas channels through the thin side; uneven drying and firing.',['Adjust the distributor and wide belt']],
+['grate','C','Side seals leaking air','Heat loss and higher fan power.',['Replace seals in the next stop']],
+['kiln','A','Kiln drive trip with a hot load','A hot kiln that stops turning bends its shell within minutes.',['Start the auxiliary (barring) drive immediately','Keep turning; reduce the burner','Restart main drive only after checks']],
+['kiln','A','Shell hot spot (scanner above about 350 °C)','Refractory loss; the shell can deform or crack.',['Reduce firing; start shell cooling fans on the spot','Plan a refractory repair','Watch the spot every hour']],
+['kiln','B','Accretion ring growing at the inlet or burner end','Kiln chokes, pellets fall back and output drops.',['Change flame shape; cut fines into the kiln','Control temperature profile','Plan ring removal before it closes']],
+['kiln','B','Pellets under-fired (CCS falling)','Weak pellets break in the BF.',['Raise firing gently; check burner','Slow kiln speed if residence time is short']],
+['kiln','C','Spillage at the kiln inlet','Material loss and seal damage.',['Check feed chute and inlet seal']],
+['burner','A','Flame failure or loss of fuel','Unburnt fuel in a hot kiln can explode on relight.',['Trip fuel at once','Purge before relight; follow burner management','Keep the kiln turning']],
+['burner','B','Flame touching the lining or too long','Hot spots on the shell and ring formation.',['Adjust primary air and swirl','Correct burner position and angle']],
+['burner','B','Coal coarse or wet (coal firing)','Incomplete combustion; ash rings in the kiln.',['Check coal mill fineness and drying']],
+['burner','C','Burner tip worn','Poor flame shape.',['Replace the tip in a planned stop']],
+['cooler','A','Hot pellets leaving the cooler (above about 200 °C)','Conveyor belts burn; fire risk.',['Cut production','Raise cooling air; check grates and seals','Water spray only as a last resort']],
+['cooler','B','Cooler drive or seal failure','Air bypasses the pellets: less heat recovery, more fuel.',['Repair seals; check drive']],
+['cooler','B','Secondary air temperature dropping','Kiln fuel rises and the flame becomes unstable.',['Check cooler bed depth and air distribution']],
+['cooler','C','Bed depth uneven on the cooler','Uneven cooling and lower recovery.',['Adjust pallet levelling and feed chute']],
+['fans','A','Main process fan trip','No draft: hot gas reverses and hoods and grate overheat.',['Stop feed; drop burner to minimum','Keep grate and kiln moving','Follow the plant trip sequence']],
+['fans','B','Fan vibration high','Build-up or bearing damage; a trip may follow.',['Check build-up on the impeller and bearings','Plan cleaning or balancing']],
+['fans','B','ESP trip or stack dust high','Environmental limit breached.',['Check ESP fields and rappers','Reduce load until fixed']],
+['fans','C','Windbox temperatures out of balance','Uneven gas flow across the grate.',['Check dampers and leakage']],
+['product','B','CCS below about 220 kg/pellet','Weak pellets make fines in the BF and cut permeability.',['Check firing temperature, Blaine and bentonite','Check magnetite oxidation on the grate','Hold despatch; tell the BF control room']],
+['product','B','Fines (under 5 mm) above 5 % in product','BF permeability and dust losses suffer.',['Check screening; reduce drop heights in handling']],
+['product','C','Swelling above 20 % or RDI high','Trouble in the BF shaft and cohesive zone.',['Adjust basicity and MgO; check firing','Share results with BF']],
+['product','C','Porosity low (under about 20 %), reducibility down','Slower reduction in the BF.',['Lower firing temperature slightly; check fineness']]
+];
+var SEVN={A:'A · act within minutes',B:'B · act within the shift',C:'C · act within days'},SEVC={A:'#ff5d4a',B:'#f3c74b',C:'#53cfe3'};
+var P=PP3D.mount(document.getElementById('c'),document.getElementById('lbl'),{});
+var Z=PP3D.ZONES,fS='all',fA='all';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+document.getElementById('sub').textContent=D.length+' critical situations in 12 plant areas · tap one to see why it matters and what to do';
+function chips(){document.getElementById('sevF').innerHTML=[['all','All severities']].concat(Object.keys(SEVN).map(function(k){return [k,SEVN[k]];})).map(function(x){return '<button data-s="'+x[0]+'" aria-pressed="'+(fS===x[0])+'">'+esc(x[1])+'</button>';}).join('');
+ document.getElementById('areaF').innerHTML=[['all','All areas']].concat(Object.keys(Z).map(function(k){return [k,Z[k].n];})).map(function(x){var n=D.filter(function(d){return x[0]==='all'||d[0]===x[0];}).length;return '<button data-a="'+x[0]+'" aria-pressed="'+(fA===x[0])+'">'+esc(x[1])+' · '+n+'</button>';}).join('');}
+function list(){var L=D.map(function(d,i){return [d,i];}).filter(function(x){return (fS==='all'||x[0][1]===fS)&&(fA==='all'||x[0][0]===fA);});
+ var cnt={A:0,B:0,C:0};L.forEach(function(x){cnt[x[0][1]]++;});
+ document.getElementById('card').innerHTML='<div class="kick">'+(fA==='all'?'Whole plant':esc(Z[fA].n))+'</div><h2>'+L.length+' situations</h2><div class="lg"><span><i class="sev A">A</i>'+cnt.A+' minutes</span><span><i class="sev B">B</i>'+cnt.B+' shift</span><span><i class="sev C">C</i>'+cnt.C+' days</span></div>'+
+  L.map(function(x){var d=x[0];return '<button class="it" data-i="'+x[1]+'"><i class="sev '+d[1]+'">'+d[1]+'</i><span><b>'+esc(d[2])+'</b><small>'+esc(Z[d[0]].n)+'</small></span></button>';}).join('');
+ if(fA==='all')P.clear();else P.focus(fA,'#ff8a2a');
+ P.markers(fA==='all'?Object.keys(Z).map(function(k){var a=D.filter(function(d){return d[0]===k&&(fS==='all'||d[1]===fS);});var w=a.some(function(d){return d[1]==='A';})?'A':a.some(function(d){return d[1]==='B';})?'B':'C';return a.length?{id:k,zone:k,color:SEVC[w],text:a.length}:null;}).filter(Boolean):[]);}
+function detail(i){var d=D[i];P.focus(d[0],SEVC[d[1]],d[1]+' · '+d[2]);P.markers([]);
+ document.getElementById('card').innerHTML='<button class="btn" id="bk" style="margin-bottom:10px">‹ All situations</button><div class="kick" style="color:'+SEVC[d[1]]+'">'+esc(SEVN[d[1]])+' · '+esc(Z[d[0]].n)+'</div><h2>'+esc(d[2])+'</h2><p><b>Why it matters.</b> '+esc(d[3])+'</p><p style="margin-bottom:4px"><b>What to do</b></p><ol class="do">'+d[4].map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol><div class="note">General good practice; follow your plant SOP, interlocks and safety rules first.</div>';
+ document.getElementById('bk').onclick=list;}
+document.getElementById('sevF').onclick=function(e){var b=e.target.closest('button');if(b){fS=b.dataset.s;chips();list();}};
+document.getElementById('areaF').onclick=function(e){var b=e.target.closest('button');if(b){fA=b.dataset.a;chips();list();}};
+document.getElementById('card').addEventListener('click',function(e){var b=e.target.closest('.it');if(b)detail(+b.dataset.i);});
+chips();list();
+})();
+</script>
+</body></html>

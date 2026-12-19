@@ -2,8 +2,10 @@
 
 **All versions are free.**
 
+**New in {V}:** Check your taphole now has every Taphole Guard feature · new Right Coal selection on the first page · Coke and Sinter quality prediction open again in the Play version.
+
 **Android phone:** get it from Google Play, or download `IronMaking-*-PHONE-INSTALL.apk` below.
-⚠️ **New signing key from 6.4.4:** if you installed an earlier APK from GitHub, Android will say "App not installed". Back up your inputs (export / cloud backup), uninstall the old app, then install 6.4.4. Google Play users update normally.
+⚠️ **Phone APK in {V} is test-signed:** it will not install over an earlier APK from GitHub or over the Google Play app ("App not installed"). Back up your inputs (export / cloud backup), uninstall the old app, then install {V}. Google Play users: wait for the Play update.
 
 **iPhone / iPad:** open https://varunnifft.github.io/IRON-MAKING-through-sinter-pellet-cokeoven-/www/install.html in **Safari** → Share → **Add to Home Screen**. It opens full screen like an app and works offline.
 
@@ -14,6 +16,6 @@
 
 Every computer copy opens with your Iron Making login, on up to 2 computers.
 
-**Inside:** BF Model (burden, 3D distribution, furnace 3D view, cohesive & melting zone, hearth liquid, cost optimiser, critical situation plan, taphole check with 3D, tuyere watch, water cooling requirement) · Sinter quality prediction with critical decisions and How sinter is made (3D) · Coke quality prediction with critical decisions and How coke is made (3D) · Carbon footprint (CBAM).
+**Inside:** BF Model (burden, 3D distribution, furnace 3D view, cohesive & melting zone, hearth liquid, cost optimiser, critical situation plan, Check your taphole with all Taphole Guard features (failure animations, taphole film, prediction, clay, mud types and suppliers), tuyere watch, water cooling requirement) · Sinter quality prediction with critical decisions and How sinter is made (3D) · Coke quality prediction with critical decisions and How coke is made (3D) · Right Coal selection (coal classifier, CSN lab, coke-oven blend, PCI coal, property guide) · Carbon footprint (CBAM).
 
 An account is needed. Logins, uploaded files, saved inputs, and suggestions are recorded in the app owner's Google Drive. Values are typical published ranges: check them against your plant SOP.

@@ -49,14 +49,14 @@
     <p id="wipText"></p>
     <ul class="soon" id="soon"></ul>
   </details>
-  <div class="foot"><span>Iron Making 6.4.4</span><span id="sname"></span></div>
+  <div class="foot"><span>Iron Making 6.4.7</span><span id="sname"></span></div>
 </div>
 <script>
 (function () {
   var S = {
     bf: { img: 'bf', eb: 'Section 05', t: 'Blast furnace',
       lead: 'Sinter, pellet, lump ore and coke are charged at the top; hot blast and injected fuel at the tuyeres reduce the burden to liquid pig iron and slag, tapped from the hearth.',
-      tool: { href: 'bf-home.html', b: 'BF Model', s: 'Burden batch chemistry, burden calculator, 3D distribution, furnace 3D view, cohesive zone, hearth liquid, cost optimiser, action plan against critical situations, taphole check with 3D, tuyere watch, water cooling requirement and report.', ic: 'furnace', c: '#ff7a1a' },
+      tool: { href: 'bf-home.html', b: 'BF Model', s: 'Burden batch chemistry, burden calculator, 3D distribution, furnace 3D view, cohesive zone, hearth liquid, cost optimiser, action plan against critical situations, taphole animations, prediction and mud supply, tuyere watch, water cooling requirement and report.', ic: 'furnace', c: '#ff7a1a' },
       soon: ['Process overview: zones of the furnace and what happens in each', 'Daily operating KPIs: productivity, fuel rate, coke rate, PCI, hot metal Si and temperature', 'Shift checklists'] },
     sinter: { img: 'sinter', eb: 'Section 02', t: 'Sinter plant',
       lead: 'Iron ore fines, flux, return fines and coke breeze are mixed, ignited and sintered on the travelling strand into a strong, reducible feed for the blast furnace.',
@@ -74,8 +74,11 @@
       soon: ['Process overview: coal handling, charging, carbonisation, pushing and quenching', 'Coke quality KPIs: CSR, CRI, M40, M10, ash and moisture', 'Shift checklists'] },
     pellet: { img: 'pellet', eb: 'Section 03', t: 'Pellet plant',
       lead: 'Fine iron ore concentrate is ground, mixed with binder and balled into green pellets, then dried, preheated and fired in the grate-kiln before cooling.',
-      tool: null,
-      soon: ['Process overview: grinding, balling, travelling grate, rotary kiln and annular cooler', 'Pellet quality KPIs: CCS, tumbler index, porosity, reducibility and swelling', 'Pellet plant calculator'] }
+      tool4: { href: 'pellet-improve.html', b: 'Improvement plan · 3D', s: '10 pellet plant improvement projects: benefit in Rs Cr/yr, capex, payback, NPV, priority ranking, 48-month roadmap and BF pellet quality check (CCS, TI, RDI, RI, swelling), with each project located on the plant in 3D.', ic: 'trend', c: '#27d07c', tag: 'New' },
+      tool3: { href: 'pellet-how.html', b: 'How pellets are made · 3D animation', s: 'Concentrate to fired pellets, step by step: grinding, filtering, mixing, balling, travelling grate, rotary kiln and annular cooler.', ic: 'play', c: '#19b3b1', tag: 'New' },
+      tool2: { href: 'pellet-critical.html', b: 'Pellet plant critical decisions · 3D', s: '49 critical situations in 12 plant areas: severity (A minutes, B shift, C days), why it matters and what to do, with the affected part of the plant lit up in 3D.', ic: 'warn', c: '#ff5a4a', tag: 'New' },
+      tool: { href: 'pellet-predict.html', b: 'Pellet quality prediction', s: 'Predict green and fired pellet quality (CCS, TI, porosity, RI, swelling, RDI) and chemistry from concentrate, fineness, binder, flux and firing; compare with lab results, calibrate and get corrective actions.', ic: 'gauge', c: '#ff7a1a', tag: 'New' },
+      soon: ['Process overview: grinding, balling, travelling grate, rotary kiln and annular cooler', 'Pellet quality KPIs: CCS, tumbler index, porosity, reducibility and swelling', 'Shift checklists'] }
   };
   function show() {
     var k = (location.hash || '#bf').slice(1); var s = S[k] || S.bf; if (!S[k]) k = 'bf';

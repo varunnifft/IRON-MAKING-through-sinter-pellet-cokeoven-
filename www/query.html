@@ -48,7 +48,7 @@
     <label class="f"><span>Your name</span><input name="name" autocomplete="name" maxlength="80"></label>
     <label class="f"><span>Company / plant</span><input name="company" autocomplete="organization" maxlength="120"></label>
     <label class="f"><span>Topic</span><select name="topic">
-      <option>Query</option><option>Problem in the app</option><option>Suggestion</option><option>Training / learning module</option><option>Account / login</option><option>Other</option></select></label>
+      <option>Query</option><option>Problem in the app</option><option>Suggestion</option><option>Training / learning module</option><option>Account / login</option><option>Level 2 predictive module enquiry</option><option>Other</option></select></label>
     <label class="f"><span>Your message <em>*</em></span><textarea name="message" maxlength="4000" placeholder="Write your concern here…"></textarea></label>
     <div class="contact" id="cBox">
       <h3>How can we reply? <span style="color:#ff8a7a">*</span></h3>
@@ -112,7 +112,7 @@
     ev.preventDefault();
     if (!check(true)) return;
     var d = { name: f.name.value.trim(), company: f.company.value.trim(), topic: f.topic.value, message: f.message.value.trim(),
-      phone: okPhone() ? f.phone.value.trim() : '', email: okMail() ? f.email.value.trim() : '', app: 'Iron Making ' + (window.BF_APP_VERSION || '6.4.4') + (window.Android ? ' Android' : ' web') };
+      phone: okPhone() ? f.phone.value.trim() : '', email: okMail() ? f.email.value.trim() : '', app: 'Iron Making ' + (window.BF_APP_VERSION || '6.4.7') + (window.Android ? ' Android' : ' web') };
     send.disabled = true; send.textContent = 'Sending…'; hint.textContent = '';
     call(d).then(function (r) {
       wr('im.q.contact', { phone: d.phone, email: d.email });
@@ -132,6 +132,11 @@
   }
   past(); check(false);
 })();
+
+(function(){ if(location.hash!=='#level2')return; var f=document.querySelector('select[name=topic]'),m=document.querySelector('textarea[name=message]');
+ if(f)f.value='Level 2 predictive module enquiry';
+ if(m&&!m.value)m.value='I am interested in the Level 2 predictive modules for our blast furnace (hot metal Si, S, hot metal temperature, abnormality detection, acceptance, fuel correction and stove heating model).\nPlant / company: \nFurnace size and number: \nBest time to call: ';
+ if(m)m.focus(); })();
 </script>
 </body>
 </html>

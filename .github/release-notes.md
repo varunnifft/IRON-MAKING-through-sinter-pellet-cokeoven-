@@ -5,7 +5,7 @@
 **New in {V}:** Check your taphole now has every Taphole Guard feature · new Right Coal selection on the first page · Coke and Sinter quality prediction open again in the Play version.
 
 **Android phone:** get it from Google Play, or download `IronMaking-*-PHONE-INSTALL.apk` below.
-⚠️ **Phone APK in {V} is test-signed:** it will not install over an earlier APK from GitHub or over the Google Play app ("App not installed"). Back up your inputs (export / cloud backup), uninstall the old app, then install {V}. Google Play users: wait for the Play update.
+⚠️ **Phone APK in {V} is test-signed:** it installs next to the Google Play app, but not over an earlier Iron Making APK from GitHub ("App not installed"). Back up your inputs (export / cloud backup), uninstall the old GitHub app, then install {V}. Google Play users: wait for the Play update.
 
 **iPhone / iPad:** open https://varunnifft.github.io/IRON-MAKING-through-sinter-pellet-cokeoven-/www/install.html in **Safari** → Share → **Add to Home Screen**. It opens full screen like an app and works offline.
 

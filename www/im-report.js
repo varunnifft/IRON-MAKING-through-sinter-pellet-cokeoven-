@@ -72,10 +72,11 @@
   function reportHtml() {
     var u = user(), d = new Date(), t = title();
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(t) + ' · Iron Making report</title><style>' + RCSS + '</style></head><body><main>' +
-      '<div class="imr-head"><div class="k">Iron Making · report</div><h1>' + esc(t) + '</h1><p>' + esc(d.toLocaleString('en-IN')) + (u.name ? ' · ' + esc(u.name) : '') + (u.company ? ' · ' + esc(u.company) : '') + ' · app ' + esc(window.BF_APP_VERSION || '6.4.7') + '</p></div>' +
+      '<div class="imr-head"><div class="k">Iron Making · report</div><h1>' + esc(t) + '</h1><p>' + esc(d.toLocaleString('en-IN')) + (u.name ? ' · ' + esc(u.name) : '') + (u.company ? ' · ' + esc(u.company) : '') + ' · app ' + esc(window.BF_APP_VERSION || '6.4.9') + '</p></div>' +
       snapshot() +
       '<div class="imr-foot">Made with the Iron Making app by Niteen Kumar. Results are engineering guidance based on the inputs shown; check them against plant procedures before acting.</div></main></body></html>';
   }
+  window.IMReport = { html: function () { return reportHtml(); }, title: title };   // 6.4.9: used for the admin's copy of printed reports
   function tablesCsv() {
     var root = document.querySelector('main') || document.body, ts = Array.prototype.filter.call(root.querySelectorAll('table'), function (t) { return !t.closest('[hidden]') && t.offsetParent !== null && !t.closest('#imrSheet'); });
     if (!ts.length) return null;

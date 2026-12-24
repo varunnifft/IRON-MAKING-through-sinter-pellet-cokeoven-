@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var K = 'im.upd', HOUR = 3600000, CHECK_EVERY = 10 * 60000;
-  var A = window.Android, BUILT = '6.4.7', mine = BUILT;   // BUILT = version of this app build (keep in step with auth-config.js)
+  var A = window.Android, BUILT = '6.4.9', mine = BUILT;   // BUILT = version of this app build (keep in step with auth-config.js)
   function get() { try { return JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { return {}; } }
   function put(o) { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) { } }
   function newer(a, b) { a = String(a || '').split('.'); b = String(b || '').split('.'); for (var i = 0; i < Math.max(a.length, b.length); i++) { var x = +a[i] || 0, y = +b[i] || 0; if (x !== y) return x > y; } return false; }
@@ -48,7 +48,7 @@
   }
   function close() { var o = document.getElementById('imuBg'); if (o) o.remove(); }
   function openPlay(url) {
-    url = url || 'https://play.google.com/store/apps/details?id=com.bfburdenmodel.ironmaking';
+    url = url || 'https://play.google.com/store/apps/details?id=com.bfburdenmodel.app';
     if (A && A.openUrl) { try { A.openUrl(url); return; } catch (e) { } }
     window.open(url, '_blank');
   }

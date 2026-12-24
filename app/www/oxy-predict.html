@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oxygen and nitrogen production prediction · Iron Making</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="pellet.css">
+<style>
+.hd{padding:14px 0 6px}.hd h1{font-size:clamp(26px,4vw,38px);text-transform:uppercase}.hd h1 span{color:#5ad1ff}
+.inp{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 14px}.inp label{font-size:13px;color:#cbd6df}.inp label small{color:var(--muted)}
+.inp select{width:100%;font:inherit;color:var(--fg);background:#0d161e;border:1px solid var(--line);border-radius:8px;padding:9px}
+.cbar{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;gap:8px;justify-content:center;margin:14px 0}
+.cbar .btn{min-width:240px;font-size:15px;padding:14px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.act{margin:6px 0;padding:10px 12px;border-radius:10px;background:#0d161e;border-left:4px solid var(--heat);font-size:14px}.act.ok{border-left-color:var(--ok)}.act.a{border-left-color:#ff5d4a}
+.bal{display:grid;grid-template-columns:120px minmax(0,1fr) 110px;gap:8px;align-items:center;font-size:13px;margin:8px 0}
+.bal .tr{position:relative;height:18px;background:#1b2833;border-radius:9px;overflow:hidden}.bal .tr i{position:absolute;top:0;bottom:0;left:0;border-radius:9px}
+.bal .tr b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff}
+.flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font:600 12px var(--fm);color:var(--muted);margin:8px 0 2px}.flow span{padding:5px 9px;border-radius:20px;background:#0d161e;border:1px solid var(--line)}.flow i{font-style:normal;color:#5ad1ff}
+</style></head>
+<body><div class="page">
+<nav class="imnav"><a href="section.html#oxygen">‹ Oxygen plant</a><a class="h" href="index.html">Iron Making home</a></nav>
+<div class="hd"><div class="kick">Oxygen plant · production</div><h1>Oxygen and nitrogen <span>production prediction</span></h1>
+ <p class="small mut" style="margin:6px 0 0;max-width:76ch">Enter your air separation unit conditions and the demand of the blast furnace and SMS. The app predicts oxygen, nitrogen, argon and liquid production, power use and purity risk, then checks whether supply meets demand and tells you what to change.</p>
+ <div class="flow"><span>Air</span><i>→</i><span>MAC</span><i>→</i><span>Sieve</span><i>→</i><span>Cold box</span><i>→</i><span>O₂ · N₂ · Ar</span><i>→</i><span>BF · SMS</span></div></div>
+<div class="panel"><h3 style="font-size:22px">1 · Air and main air compressor</h3><div class="inp" id="g1"></div></div>
+<div class="panel"><h3 style="font-size:22px">2 · Cold box and products</h3><div class="inp" id="g2"></div></div>
+<div class="panel"><h3 style="font-size:22px">3 · Demand from the plant</h3><div class="inp" id="g3"></div></div>
+<div class="panel"><h3 style="font-size:22px">4 · Actual plant data (optional, to compare)</h3><div class="inp" id="g4"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="cal">Calibrate to these actual values</button><button class="btn" id="uncal">Clear calibration</button><button class="btn" id="rst">Reset to typical values</button></div><p class="small mut" id="calN" style="margin:8px 0 0"></p></div>
+<div class="cbar"><button class="btn pri" id="go">Confirm and predict ▶</button></div>
+<div id="out" hidden>
+ <div class="kpis" id="kp"></div>
+ <div class="grid2"><div class="panel"><h3 style="font-size:22px">Production</h3><div class="scroll"><table id="pt"></table></div></div>
+  <div class="panel"><h3 style="font-size:22px">Supply and demand</h3><div id="bal"></div><div class="scroll"><table id="dt"></table></div></div></div>
+ <div class="panel"><h3 style="font-size:22px">Effect on the blast furnace</h3><div class="scroll"><table id="bt"></table></div><p class="small mut" style="margin:8px 0 0">Rule-of-thumb trends. For the full heat and mass balance use <a href="bf.html">BF model</a>.</p></div>
+ <div class="panel"><h3 style="font-size:22px">What to do</h3><div id="acts"></div></div>
+ <p class="small mut">Prediction uses an isothermal compressor model with ambient and cooling-water corrections, and recovery trends for double-column cryogenic plants (purity, liquid make, heat exchanger approach, argon). It is a guide for decisions; calibrate it with your own plant data, which this page stores only on this device.</p>
+</div>
+</div>
+<script>
+(function(){
+var KEY='im.oxy.predict.v1';
+var F=[ // group, key, label, unit, default, step  (select: options list in r[6])
+ [1,'air','Process air flow','kNm³/h',280,1],[1,'ta','Ambient air temperature','°C',32,1],[1,'rh','Relative humidity','%',70,1],[1,'pd','MAC discharge pressure','bar(a)',5.8,0.05],[1,'eff','MAC isothermal efficiency','%',72,0.5],[1,'cw','Cooling water temperature','°C',32,0.5],
+ [2,'pur','Target O₂ purity','% O₂',99.5,0.1],[2,'liq','Liquid make (LOX + LIN)','% of O₂',5,0.5],[2,'gan','Gaseous N₂ product','% of air',20,1],[2,'ar','Argon column','',1,1,[[1,'In service'],[0,'Not in service']]],[2,'dt','Main heat exchanger warm-end ΔT','K',3,0.1],[2,'co2','CO₂ after sieve','ppm',0.3,0.1],
+ [3,'bv','BF cold blast volume','Nm³/min',7000,10],[3,'enr','O₂ enrichment wanted','% points',4,0.1],[3,'hm','BF hot metal','t/day',9000,10],[3,'stl','SMS (LD) steel','t/day',10000,10],[3,'ld','LD oxygen use','Nm³/t steel',55,0.5],[3,'n2d','Plant nitrogen demand','kNm³/h',30,0.5],
+ [4,'Ao2','Actual O₂ product','Nm³/h','',10],[4,'Apw','Actual power','MW','',0.1]];
+var S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+var V=S.V||{};F.forEach(function(r){if(V[r[1]]==null)V[r[1]]=r[4];});var CAL=S.CAL||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify({V:V,CAL:CAL}));}catch(e){}}
+var $=function(i){return document.getElementById(i);},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+function f(n,d){n=Number(n);return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d==null?0:d,minimumFractionDigits:d==null?0:d}):'–';}
+var cl=function(v,a,b){return Math.max(a,Math.min(b,v));};
+[1,2,3,4].forEach(function(g){$('g'+g).innerHTML=F.filter(function(r){return r[0]===g;}).map(function(r){
+ if(r[6])return '<label>'+esc(r[2])+'<select data-k="'+r[1]+'">'+r[6].map(function(o){return '<option value="'+o[0]+'"'+(+V[r[1]]===o[0]?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></label>';
+ return '<label>'+esc(r[2])+' <small>'+esc(r[3])+'</small><input type="number" step="'+r[5]+'" data-k="'+r[1]+'" value="'+V[r[1]]+'"'+(g===4?' placeholder="optional"':'')+'></label>';}).join('');});
+/* ---- model ---- */
+var XO2=0.2095,XN2=0.7808,XAR=0.0093;
+function model(v){
+ var air=v.air*1000,p=v.pur/100;
+ // oxygen recovery: falls with purity above 95 %, with liquid make, with a poor heat exchanger approach; argon column helps a little at high purity
+ var rec=0.985-0.0058*Math.max(0,v.pur-95)-0.0022*v.liq-0.006*Math.max(0,v.dt-2.5)+(v.ar?0.004:0);
+ rec=cl(rec*(CAL.rec||1),0.70,0.995);
+ var o2c=air*XO2*rec,o2=o2c/p;                    // contained oxygen, product at purity
+ var o2liq=o2*v.liq/100,o2gas=o2-o2liq;
+ var n2max=air*XN2*0.93,gan=Math.min(air*v.gan/100,n2max),waste=air-o2-gan-(v.ar?air*XAR*0.7:0);
+ var arRec=v.ar?cl(0.80-0.12*Math.max(0,99.5-v.pur)-0.02*Math.max(0,v.dt-3),0,0.9):0,ar=air*XAR*arRec;
+ // power: isothermal compression of air from ambient, corrected for cooling water; liquid make and auxiliaries added
+ var Tin=v.ta+273.15,wIso=(air/3600)*101325*Math.log(v.pd/1.013)*(Tin/273.15);   // W
+ var pMac=wIso/(v.eff/100)*(1+0.006*Math.max(0,v.cw-30))*(1+0.0004*Math.max(0,v.rh-60));
+ var pLiq=(o2liq+0)*0.9*1000,pAux=0.05*pMac;     // ~0.9 kWh per Nm³ of liquid
+ var MW=(pMac+pLiq+pAux)/1e6*(CAL.pw||1);
+ var sp=MW*1000/Math.max(1,o2);                   // kWh/Nm³ O₂
+ var tpd=o2*24*1.429/1000*p;                       // t/day contained O₂
+ return {rec:rec,o2:o2,o2gas:o2gas,o2liq:o2liq,gan:gan,n2max:n2max,waste:waste,ar:ar,arRec:arRec,MW:MW,sp:sp,tpd:tpd,wFrac:waste/air,liqTpd:o2liq*24*1.141/1000};}
+function demand(v,R){var p=v.pur/100,bf=v.bv*60*(v.enr/100)/Math.max(0.05,p-XO2),sms=v.stl*v.ld/24;return {bf:bf,sms:sms,tot:bf+sms,perHM:bf*24/Math.max(1,v.hm),maxEnr:Math.max(0,(R.o2gas-sms)/(v.bv*60)*(p-XO2)*100)};}
+function read(){F.forEach(function(r){var el=document.querySelector('[data-k="'+r[1]+'"]'),x=parseFloat(el.value);V[r[1]]=r[0]===4?(isFinite(x)?x:''):(isFinite(x)?x:r[4]);});save();}
+function bar(lbl,have,need,col){var m=Math.max(have,need)*1.1||1;return '<div class="bal"><span>'+lbl+'</span><span class="tr"><i style="width:'+(have/m*100)+'%;background:'+col+'"></i><b style="left:'+(need/m*100)+'%"></b></span><span class="n small">'+f(have/1000,1)+' / '+f(need/1000,1)+' k</span></div>';}
+function predict(){read();var R=model(V),D=demand(V,R),A=[];$('out').hidden=false;
+ var sur=R.o2gas-D.tot,n2s=R.gan-V.n2d*1000;
+ $('kp').innerHTML=[[f(R.o2)+' Nm³/h','Oxygen product · '+f(R.tpd)+' t/day'],[f(R.gan)+' Nm³/h','Gaseous nitrogen'],[f(R.ar)+' Nm³/h','Argon'],[f(R.MW,1)+' MW','Power'],[f(R.sp,3),'kWh per Nm³ O₂'],[f(R.rec*100,1)+' %','Oxygen recovery']]
+  .map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('');
+ $('pt').innerHTML='<tr><th>Stream</th><th class="n">Nm³/h</th><th class="n">per day</th></tr>'+
+  [['Process air',V.air*1000,f(V.air*24,0)+' kNm³'],['Oxygen product ('+f(V.pur,1)+' %)',R.o2,f(R.tpd)+' t'],['· as gas to users',R.o2gas,f(R.o2gas*24/1000)+' kNm³'],['· as liquid (LOX/LIN)',R.o2liq,f(R.liqTpd,0)+' t'],
+   ['Gaseous nitrogen product',R.gan,f(R.gan*24/1000)+' kNm³'],['Argon',R.ar,f(R.ar*24*1.784/1000,1)+' t'],['Waste nitrogen (regeneration, chiller)',R.waste,f(R.wFrac*100,0)+' % of air']]
+  .map(function(r){return '<tr><td>'+esc(r[0])+'</td><td class="n">'+f(r[1])+'</td><td class="n">'+r[2]+'</td></tr>';}).join('');
+ $('bal').innerHTML=bar('Oxygen gas',R.o2gas,D.tot,sur>=0?'#7bd88f':'#ff5d4a')+bar('Nitrogen',R.gan,V.n2d*1000,n2s>=0?'#d8e1e8':'#ff5d4a')+'<p class="small mut" style="margin:2px 0 8px">Bar is supply; the white line is demand (kNm³/h).</p>';
+ $('dt').innerHTML='<tr><th>Demand</th><th class="n">Nm³/h</th></tr>'+[['Blast furnace enrichment ('+f(V.enr,1)+' %)',D.bf],['SMS converters',D.sms],['Total oxygen demand',D.tot],[sur>=0?'Surplus oxygen (vent or liquefy)':'Oxygen shortfall',Math.abs(sur)],['Nitrogen demand',V.n2d*1000],[n2s>=0?'Nitrogen surplus':'Nitrogen shortfall',Math.abs(n2s)]]
+  .map(function(r,i){return '<tr><td>'+(i===2||i===3?'<b>':'')+esc(r[0])+(i===2||i===3?'</b>':'')+'</td><td class="n">'+f(r[1])+'</td></tr>';}).join('');
+ var enrUse=Math.min(V.enr,D.maxEnr);
+ $('bt').innerHTML='<tr><th>Item</th><th class="n">Value</th></tr>'+[['Oxygen per t hot metal',f(D.perHM,0)+' Nm³/tHM'],['Enrichment possible with this supply',f(D.maxEnr,1)+' % points'],['Flame temperature rise (about 45 °C per %)','+'+f(enrUse*45,0)+' °C'],
+  ['Extra coal injection it can carry (about 12 kg/tHM per %)','+'+f(enrUse*12,0)+' kg/tHM'],['Productivity gain (about 2.5 % per %)','+'+f(enrUse*2.5,1)+' %'],['Bosh gas volume per tHM','down about '+f(enrUse*3,0)+' %']]
+  .map(function(r){return '<tr><td>'+esc(r[0])+'</td><td class="n">'+r[1]+'</td></tr>';}).join('');
+ if(sur<0)A.push('<div class="act a">Oxygen short by '+f(-sur)+' Nm³/h. Enrichment this plant can support is about '+f(D.maxEnr,1)+' % points. Raise air flow if the MAC has margin, lower liquid make to '+f(Math.max(0,V.liq-(-sur)/R.o2*100),1)+' %, or use LOX backup. Agree priority with SMS first, then reduce BF coal with the enrichment (BF model).</div>');
+ else if(sur>0.03*R.o2)A.push('<div class="act">Oxygen surplus of '+f(sur)+' Nm³/h ('+f(sur/R.o2*100,1)+' %) will be vented unless used. Raise liquid make, raise BF enrichment to about '+f(D.maxEnr,1)+' %, or turn the MAC down to save about '+f(sur/R.o2*R.MW*0.8,1)+' MW.</div>');
+ if(n2s<0)A.push('<div class="act a">Nitrogen short by '+f(-n2s)+' Nm³/h. Raise the gaseous nitrogen product (up to about '+f(R.n2max/(V.air*10),0)+' % of air) but keep at least 12 % of air as waste nitrogen for sieve regeneration.</div>');
+ if(R.wFrac<0.12)A.push('<div class="act a">Waste nitrogen is only '+f(R.wFrac*100,0)+' % of air: not enough to regenerate the molecular sieve and run the chiller. Reduce the nitrogen product.</div>');
+ if(V.pd<5.2)A.push('<div class="act">MAC pressure '+f(V.pd,2)+' bar is low for a double column: the HP nitrogen may not condense against boiling LP oxygen. Check the main condenser temperature difference.</div>');
+ if(V.pur>99.6&&V.ar)A.push('<div class="act">Purity above 99.6 % lowers oxygen recovery; the BF needs only 90 to 95 %. A separate low-purity stream for the BF saves power.</div>');
+ if(V.pur<99.5&&V.ar)A.push('<div class="act">At '+f(V.pur,1)+' % purity argon recovery falls to '+f(R.arRec*100,0)+' %. Hold LP column purity steady if argon matters.</div>');
+ if(V.dt>3.5)A.push('<div class="act">Heat exchanger warm-end ΔT '+f(V.dt,1)+' K is high: fouling, CO₂ or ice. It costs about '+f((V.dt-2.5)*0.6,1)+' % recovery. Check sieve outlet and plan a derime if it keeps rising.</div>');
+ if(V.co2>1)A.push('<div class="act a">CO₂ after the sieve '+f(V.co2,1)+' ppm is above 1 ppm: switch adsorbers and check regeneration now, or CO₂ will freeze in the cold box.</div>');
+ if(V.cw>33||V.ta>38)A.push('<div class="act">Hot cooling water or ambient air adds power: every °C of cooling water above 30 °C costs about 0.6 % on the MAC.</div>');
+ if(V.eff<70)A.push('<div class="act">MAC efficiency '+f(V.eff,1)+' % is low: check inlet filter, intercoolers and guide vanes. Each point is worth about '+f(R.MW/V.eff*1000/1000,2)+' MW.</div>');
+ if(R.sp>0.5)A.push('<div class="act">Specific power '+f(R.sp,3)+' kWh/Nm³ is high for a modern plant (about 0.38 to 0.45 at 99.5 %).</div>');
+ if(V.Ao2!==''&&isFinite(V.Ao2))A.push('<div class="act'+(Math.abs(V.Ao2-R.o2)/R.o2<0.03?' ok':'')+'">Actual oxygen '+f(V.Ao2)+' Nm³/h vs predicted '+f(R.o2)+' ('+(V.Ao2>=R.o2?'+':'')+f((V.Ao2-R.o2)/R.o2*100,1)+' %).</div>');
+ if(V.Apw!==''&&isFinite(V.Apw))A.push('<div class="act'+(Math.abs(V.Apw-R.MW)/R.MW<0.03?' ok':'')+'">Actual power '+f(V.Apw,1)+' MW vs predicted '+f(R.MW,1)+' MW.</div>');
+ if(!A.length)A.push('<div class="act ok">Supply meets demand and the plant is in a good operating window. Keep conditions steady.</div>');
+ A.push('<div class="act ok" style="border-left-color:#5ad1ff">Safety: keep the main condenser always flooded, purge LOX for hydrocarbons, and test oxygen before any entry where nitrogen is used.</div>');
+ $('acts').innerHTML=A.join('');$('out').scrollIntoView({behavior:'smooth',block:'start'});}
+$('go').onclick=predict;
+$('cal').onclick=function(){read();var c0=CAL;CAL={};var R=model(V),n=0;
+ if(V.Ao2!==''&&V.Ao2>0){CAL.rec=V.Ao2/R.o2;n++;}if(V.Apw!==''&&V.Apw>0){CAL.pw=V.Apw/R.MW;n++;}
+ if(!n){CAL=c0;$('calN').textContent='Enter actual oxygen or power first.';return;}save();$('calN').textContent='Calibrated on '+n+' actual value(s). Predictions now include your plant factor.';predict();};
+$('uncal').onclick=function(){CAL={};save();$('calN').textContent='Calibration cleared.';if(!$('out').hidden)predict();};
+$('rst').onclick=function(){F.forEach(function(r){V[r[1]]=r[4];document.querySelector('[data-k="'+r[1]+'"]').value=r[4];});save();$('out').hidden=true;};
+if(Object.keys(CAL).length)$('calN').textContent='Calibration to your plant data is active.';
+})();
+</script>
+</body></html>

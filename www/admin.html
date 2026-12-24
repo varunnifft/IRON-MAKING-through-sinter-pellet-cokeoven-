@@ -99,6 +99,15 @@ fieldset.ver legend { padding: 0 6px; font: 700 15px var(--f-display); letter-sp
       <a class="url" id="fbSheet" data-ext hidden style="margin:8px 0 0;display:inline-block">Open the Feedback sheet ›</a>
     </section>
 
+    <section class="box" id="repBox">
+      <h2>&#128193; Reports folder (Google Drive)</h2>
+      <p class="mut" style="margin:4px 0 10px">Every report a user makes in the app (PDF, report file, Excel, CSV, shared text, downloads) is saved here automatically, in a sub-folder per user. Users do not see this folder. Paste the link of a folder in this admin Google account's Drive, then Confirm.</p>
+      <div style="display:grid;gap:8px">
+        <input id="repLink" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off" style="font:16px var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(4,12,23,.75);color:var(--ink)">
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn main" type="button" id="repSet">Confirm folder</button><button class="btn" type="button" id="repReset">Use default folder</button></div>
+        <div class="url" id="repNow" style="margin:0">Loading…</div>
+      </div>
+    </section>
     <section class="box" id="updBox">
       <h2>&#128276; Phone app update notice</h2>
       <p class="url" style="margin:0 0 10px">After the new version is <b>live on Google Play</b>, type its number here and tap Publish. Every phone with an older version gets an <b>Update available</b> box at once and every hour until it updates, plus an Android notification about every hour (works from app 6.3.6 onwards, if the user allows notifications). Clear it to stop the reminders.</p>
@@ -359,6 +368,29 @@ fieldset.ver legend { padding: 0 6px; font: 700 15px var(--f-display); letter-sp
       .then(function () { if (clear) $('updVer').value = ''; return load().then(function () { say(clear ? 'Update notice cleared. Reminders stop at the next check.' : 'Published. Phones older than ' + v + ' will be reminded now and every hour.', true); }); },
             function (er) { say(er.message); b.disabled = false; });
   }
+
+  /* 6.4.9 · reports folder chosen by the admin (needs ReportsFolder.gs on the server) */
+  function repShow(r) {
+    $('repNow').innerHTML = (r.custom ? 'Saving to: <b>' : 'Saving to the default folder: <b>') + esc(r.name) + '</b> · <a href="' + esc(r.url) + '" target="_blank" rel="noopener">open in Drive</a>' +
+      (r.account ? '<br><small>Google account: ' + esc(r.account) + '</small>' : '');
+  }
+  function repLoad() {
+    IMCloud.adminCall('adminReportFolder').then(repShow, function (e) {
+      $('repNow').textContent = /Unknown action/i.test(e.message) ? 'Add ReportsFolder.gs to the server (Apps Script) and deploy a new version to use this.' : e.message;
+    });
+  }
+  function repSave(reset) {
+    var link = $('repLink').value.trim();
+    if (!reset && !link) { say('Paste the Google Drive folder link first.'); return; }
+    if (reset && !confirm('Save reports to the default folder (Iron Making Cloud › Reports) instead?')) return;
+    var b = reset ? $('repReset') : $('repSet'); b.disabled = true;
+    IMCloud.adminCall('adminReportFolder', reset ? { reset: true } : { link: link }).then(function (r) {
+      b.disabled = false; repShow(r); if (!reset) $('repLink').value = '';
+      say(reset ? 'Reports will go to the default folder.' : 'Confirmed. All user reports will now be saved in "' + r.name + '".', true);
+    }, function (e) { b.disabled = false; say(/Unknown action/i.test(e.message) ? 'Add ReportsFolder.gs to the server first (see the instructions).' : e.message); });
+  }
+  $('repSet').addEventListener('click', function () { repSave(false); });
+  $('repReset').addEventListener('click', function () { repSave(true); });
   $('updPub').addEventListener('click', function () { pubUpd(false); });
   $('updClr').addEventListener('click', function () { pubUpd(true); });
 
@@ -408,6 +440,7 @@ fieldset.ver legend { padding: 0 6px; font: 700 15px var(--f-display); letter-sp
   var OLDCODE = 'Your Google Apps Script still has old code (needs 6.3.6), so the lock and the download links cannot be saved yet. On a computer: script.google.com > Iron Making Cloud > paste the new code > Save > Deploy > Manage deployments > pencil > Version: New version > Deploy.';
   function load() {
     say(''); $('refresh').disabled = true; $('refresh').textContent = 'Loading…';
+    try { repLoad(); } catch (e) { }
     return IMCloud.adminCall('adminSummary').then(function (r) { render(r); codeOk = ['6.3.6', '6.3.7', '6.3.8', '6.3.9'].indexOf(r.codeVersion) >= 0; if (!codeOk) say(OLDCODE); }, function (e) { say(e.message); try { renderShop({}); renderLic({}); renderDesk({ deskLock: undefined }); renderUpd({}); renderG({}); } catch (x) { } })
       .then(function () { $('refresh').disabled = false; $('refresh').textContent = 'Refresh'; });
   }

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oxygen plant critical decisions · 3D · Iron Making</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="pellet.css">
+<style>
+.card{top:200px;max-height:calc(100% - 214px)}
+.flt{display:flex;flex-direction:column;gap:6px;max-width:calc(100% - min(400px,38vw) - 40px)}
+.flt .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.flt .chips button{flex:none}
+.it{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;background:#0d161e;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;cursor:pointer}
+.it b{display:block;font-size:14px}.it small{color:var(--muted);font-size:12px}.it:hover{border-color:#3d5568}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.lg span{display:inline-flex;gap:6px;align-items:center}.lg .sev{width:18px;height:18px;font-size:10px}
+.do{margin:0 0 10px 18px;padding:0;font-size:14px;line-height:1.5}.do li{margin:4px 0}
+@media (max-width:760px){.flt{max-width:100%}.card{top:auto}}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Iron Making"><script src="pwa.js" defer></script></head>
+<body>
+<div class="stage"><canvas id="c" aria-label="3D oxygen plant with the affected area highlighted"></canvas><div class="lbls" id="lbl"></div>
+ <div class="top"><nav class="imnav"><a href="section.html#oxygen">‹ Oxygen plant</a><a class="h" href="index.html">Iron Making home</a></nav>
+  <div><h1>Oxygen plant <span>critical decisions</span></h1><div class="sub" id="sub"></div></div>
+  <div class="flt"><div class="chips" id="sevF"></div><div class="chips" id="areaF"></div></div></div>
+ <aside class="card" id="card" aria-live="polite"></aside>
+</div>
+<script src="lib/three.min.js"></script><script src="lib/orbit-controls.js"></script><script src="oxy3d.js"></script>
+<script>
+(function(){
+/* [area, severity, situation, why it matters, what to do (list)] · A = act within minutes, B = within the shift, C = within days */
+var D=[
+['intake','A','Hydrocarbon or smoke plume drawn into the air intake (fire, gas leak, flaring nearby)','Acetylene and other hydrocarbons pass the sieve partly and collect in liquid oxygen in the main condenser, where they can ignite.',['Check intake hydrocarbon analyser and wind direction','Raise LOX purge from the condenser sump','If total hydrocarbons rise towards the limit, reduce load or stop the plant per SOP']],
+['intake','B','Air filter pressure drop high','Compressor sucks less air; specific power and output both suffer.',['Pulse-clean or change filter elements','Check for damaged cartridges letting dust through']],
+['intake','C','Intake near new dust or gas source after plant changes','Long-term contamination risk to the sieve and cold box.',['Review intake location with safety team','Add hydrocarbon monitoring at the intake']],
+['intake','C','Monsoon or high humidity season','More water to the sieve; shorter adsorption time.',['Check chiller performance','Shorten sieve cycle if CO₂ or H₂O rises']],
+['mac','A','MAC surge (flow reversal, loud bang, vibration)','Surge can damage the impeller and thrust bearing within seconds and trips the whole plant.',['Confirm anti-surge valve opens; reduce pressure set point','Find the cause: blocked filter, high cooling water temperature, sudden demand drop','Do not reload until the surge line margin is confirmed']],
+['mac','A','MAC trip','No air: the cold box starts to warm and product stops at once.',['Switch consumers to liquid backup through vaporisers','Tell BF and SMS control rooms immediately','Keep the cold box isolated to hold the cold; restart per SOP']],
+['mac','B','Bearing vibration or temperature rising','A bearing failure means a long outage.',['Trend vibration and oil temperature every hour','Check lube oil quality and cooler','Plan a controlled stop if it keeps rising']],
+['mac','B','Intercooler fouled (high approach temperature)','Each degree of extra air temperature raises power and lowers capacity.',['Check cooling water flow and temperature','Clean intercooler tubes in the next stop']],
+['mac','C','Specific power creeping up','Lost money every hour (power is about 80 % of oxygen cost).',['Trend kWh/Nm³ O₂ weekly','Check filter, intercoolers, guide vanes and leaks']],
+['dcac','A','Water carry-over from the DCAC to the adsorbers','Wet sieve loses capacity at once; water and CO₂ can reach the cold box.',['Close air to the adsorber; check DCAC level and demister','Drain and dry the affected sieve per SOP','Check outlet dew point before restart']],
+['dcac','B','Air outlet temperature above about 20 °C','Air carries more water and the sieve saturates early.',['Check chiller and chilled water flow','Check the waste nitrogen flow to the evaporative cooler']],
+['dcac','C','Cooling tower water quality poor','Scaling in coolers raises air temperature.',['Correct water treatment; plan cleaning']],
+['tsa','A','CO₂ breakthrough after the molecular sieve','CO₂ freezes in the main heat exchanger and blocks passages; the plant may need a long warm-up (derime).',['Switch to the fresh adsorber at once','Check regeneration temperature and flow','If CO₂ reached the cold box, reduce load and plan a derime']],
+['tsa','A','Switching valve stuck during adsorber changeover','Pressure upset in the cold box; possible loss of distillation.',['Hold the current step; switch to manual','Stabilise column pressures','Repair valve actuator before the next switch']],
+['tsa','B','Regeneration heater trip','Sieve is not fully cleaned; next cycle breaks through early.',['Restore the heater; extend heating step','Shorten adsorption time until restored']],
+['tsa','C','Sieve capacity falling over months','Shorter cycles and more regeneration energy.',['Trend breakthrough time','Plan sieve replacement in a shutdown']],
+['bac','A','Booster compressor trip','Pumped LOX cannot be vaporised; high-pressure oxygen supply falls.',['Supply from backup vaporisers','Reduce LOX pump flow per SOP','Restart after checks']],
+['bac','B','Booster discharge temperature high','Lower efficiency and risk to seals.',['Check aftercooler and cooling water']],
+['bac','C','Seal gas leakage rising','Losses and wear.',['Plan seal maintenance']],
+['turb','A','Expansion turbine overspeed or trip','Refrigeration drops; liquid level in the cold box falls and the plant can lose production.',['Cut liquid withdrawal at once','Start the standby turbine if available','Investigate the trip before restart']],
+['turb','B','Turbine efficiency falling','Less cold: liquid production drops or more power is needed.',['Check inlet temperature and nozzle position','Check for ice or dust in the turbine']],
+['turb','C','Turbine bearing gas pressure low','Bearing damage risk.',['Check bearing gas supply and filters']],
+['mhx','A','Warm-end temperature difference rising quickly','Sign of blocking (CO₂ or ice) or flow maldistribution.',['Check sieve outlet CO₂ and H₂O','Reduce load to protect the exchanger','Plan derime if blockage is confirmed']],
+['mhx','B','Pressure drop across the main heat exchanger rising','Passages are partly blocked; refrigeration and output fall.',['Trend pressure drop daily','Plan a derime']],
+['mhx','C','Cold box casing cold spot or ice on the outside','Perlite insulation settled or leaking; heat in-leak rises.',['Inspect and top up perlite in the next stop','Check for cold liquid leaks']],
+['mhx','A','Oxygen-enriched atmosphere near the cold box','Oil, clothes and grease burn violently in oxygen-rich air.',['Evacuate and ventilate','Find the leak with a portable analyser','No hot work until O₂ is under 23 %']],
+['hp','B','HP column pressure swinging','Purity of both products swings; argon column upset.',['Check air flow control and adsorber switching','Stabilise before changing product flows']],
+['hp','B','Rich liquid level low','LP column gets less reflux; oxygen purity falls.',['Check level control and expansion valves']],
+['hp','C','HP column temperature profile drifting','Slow loss of efficiency.',['Compare with design profile; tune reflux']],
+['lp','A','Total hydrocarbons in condenser LOX near the limit','Danger of explosion in the main condenser.',['Increase LOX purge and drain','Reduce load or stop per SOP','Find the hydrocarbon source']],
+['lp','A','Main condenser liquid level low (dry boiling)','Hydrocarbons concentrate on dry surfaces and can ignite.',['Restore level at once: cut GOX draw','Keep the sump flooded at all times']],
+['lp','B','Oxygen purity falling below specification','BF and SMS receive lower-purity oxygen; LD blowing changes.',['Lower oxygen draw a little','Check air flow and reflux balance','Tell consumers if purity falls below contract']],
+['lp','B','Nitrogen product O₂ content rising','Nitrogen for inerting and purging becomes unsafe.',['Check reflux and LP top section','Isolate nitrogen to critical inerting users until back in spec']],
+['lp','C','Recovery falling at the same air flow','More power for each Nm³ of product.',['Check column internals at turnaround','Check for valve passing between streams']],
+['argon','B','Argon column flooding or dumping','Argon production stops and oxygen purity is upset.',['Cut argon side draw; restart the argon column slowly']],
+['argon','B','Argon product oxygen high','Off-spec argon for ladle stirring.',['Adjust argon column reflux; check the side draw']],
+['argon','C','Argon recovery below design','Lost revenue or bought-in argon.',['Check oxygen purity stability first']],
+['tanks','A','Liquid oxygen spill','Oxygen-rich atmosphere and cold burns; asphalt and oil can explode under impact.',['Evacuate the area; stop the leak if safe','Keep vehicles and ignition sources away','Let it evaporate; do not walk on soaked asphalt']],
+['tanks','A','Entry into a vessel or pit purged with nitrogen','Nitrogen gives no warning: one or two breaths in a pure N₂ atmosphere can kill.',['Permit to work with O₂ testing at several levels','Continuous O₂ monitor and standby person','Never enter to rescue without breathing apparatus']],
+['tanks','B','Tank pressure rising (high boil-off)','Relief valve lifts; vacuum insulation may be failing.',['Check vacuum reading; reduce filling','Plan vacuum restoration']],
+['tanks','B','Backup stock below the safe minimum','Next plant trip will starve the blast furnace.',['Raise liquid production or buy in liquid','Agree the minimum stock with BF and SMS']],
+['tanks','C','Vaporiser icing in winter','Cold gas can reach carbon steel lines and make them brittle.',['Rotate vaporisers; check low-temperature trip']],
+['gox','A','Oxygen pipeline fire risk (high velocity, debris, oil)','Oxygen fires in steel pipes are fast and violent.',['Keep velocity under the design limit','Use only oxygen-clean parts; no oil or grease','Isolate and purge before any work']],
+['gox','A','Sudden loss of oxygen to the blast furnace','Flame temperature drops; risk of a chilled hearth if not corrected.',['Reduce PCI and steam as per BF model','Switch to liquid backup','Inform the BF shift in charge immediately']],
+['gox','B','Oxygen demand above plant capacity (BF and SMS peak together)','Purity falls if more oxygen is drawn than the plant can make.',['Agree priority between BF and SMS','Use liquid backup for peaks']],
+['gox','B','Product compressor vibration or seal leak','Oxygen leak risk and trip.',['Check seals; isolate if leak confirmed']],
+['gox','C','Nitrogen header pressure low','Purging, PCI conveying and top seals may be affected.',['Check consumers and leaks; balance demand']],
+['gox','C','Metering mismatch between ASU and consumers','Unaccounted losses and billing disputes.',['Calibrate flow meters; check for leaks']]
+];
+var SEVN={A:'A · act within minutes',B:'B · act within the shift',C:'C · act within days'},SEVC={A:'#ff5d4a',B:'#f3c74b',C:'#53cfe3'};
+var P=OX3D.mount(document.getElementById('c'),document.getElementById('lbl'),{});
+var Z=OX3D.ZONES,fS='all',fA='all';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+document.getElementById('sub').textContent=D.length+' critical situations in 12 plant areas · tap one to see why it matters and what to do';
+function chips(){document.getElementById('sevF').innerHTML=[['all','All severities']].concat(Object.keys(SEVN).map(function(k){return [k,SEVN[k]];})).map(function(x){return '<button data-s="'+x[0]+'" aria-pressed="'+(fS===x[0])+'">'+esc(x[1])+'</button>';}).join('');
+ document.getElementById('areaF').innerHTML=[['all','All areas']].concat(Object.keys(Z).map(function(k){return [k,Z[k].n];})).map(function(x){var n=D.filter(function(d){return x[0]==='all'||d[0]===x[0];}).length;return '<button data-a="'+x[0]+'" aria-pressed="'+(fA===x[0])+'">'+esc(x[1])+' · '+n+'</button>';}).join('');}
+function list(){var L=D.map(function(d,i){return [d,i];}).filter(function(x){return (fS==='all'||x[0][1]===fS)&&(fA==='all'||x[0][0]===fA);});
+ var cnt={A:0,B:0,C:0};L.forEach(function(x){cnt[x[0][1]]++;});
+ document.getElementById('card').innerHTML='<div class="kick">'+(fA==='all'?'Whole plant':esc(Z[fA].n))+'</div><h2>'+L.length+' situations</h2><div class="lg"><span><i class="sev A">A</i>'+cnt.A+' minutes</span><span><i class="sev B">B</i>'+cnt.B+' shift</span><span><i class="sev C">C</i>'+cnt.C+' days</span></div>'+
+  L.map(function(x){var d=x[0];return '<button class="it" data-i="'+x[1]+'"><i class="sev '+d[1]+'">'+d[1]+'</i><span><b>'+esc(d[2])+'</b><small>'+esc(Z[d[0]].n)+'</small></span></button>';}).join('');
+ if(fA==='all')P.clear();else P.focus(fA,'#ff8a2a');
+ P.markers(fA==='all'?Object.keys(Z).map(function(k){var a=D.filter(function(d){return d[0]===k&&(fS==='all'||d[1]===fS);});var w=a.some(function(d){return d[1]==='A';})?'A':a.some(function(d){return d[1]==='B';})?'B':'C';return a.length?{id:k,zone:k,color:SEVC[w],text:a.length}:null;}).filter(Boolean):[]);}
+function detail(i){var d=D[i];P.focus(d[0],SEVC[d[1]],d[1]+' · '+d[2]);P.markers([]);
+ document.getElementById('card').innerHTML='<button class="btn" id="bk" style="margin-bottom:10px">‹ All situations</button><div class="kick" style="color:'+SEVC[d[1]]+'">'+esc(SEVN[d[1]])+' · '+esc(Z[d[0]].n)+'</div><h2>'+esc(d[2])+'</h2><p><b>Why it matters.</b> '+esc(d[3])+'</p><p style="margin-bottom:4px"><b>What to do</b></p><ol class="do">'+d[4].map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol><div class="note">General good practice; follow your plant SOP, interlocks and safety rules first.</div>';
+ document.getElementById('bk').onclick=list;}
+document.getElementById('sevF').onclick=function(e){var b=e.target.closest('button');if(b){fS=b.dataset.s;chips();list();}};
+document.getElementById('areaF').onclick=function(e){var b=e.target.closest('button');if(b){fA=b.dataset.a;chips();list();}};
+document.getElementById('card').addEventListener('click',function(e){var b=e.target.closest('.it');if(b)detail(+b.dataset.i);});
+chips();list();
+})();
+</script>
+</body></html>

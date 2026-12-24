@@ -7,7 +7,16 @@
   var INFO = { orient: 1, fuel: 1, H: 1, wallT: 1, flues: 1, age: 1, cond: 1, Twall: 1, ptop: 1, ram: 1, air: 1, Twg: 1, suction: 1, sole: 1, qdur: 1, oil: 1, batch: 1, date: 1,
     GCV: 1, Tmf: 1, dil: 1, contr: 1, FSI: 1, HGI: 1, vit: 1, lipt: 1 };
   var REQUIRED_CHOICE = { type: 1, charge: 1, quench: 1 };
-  var COAL_COLS = ['C', 'D', 'E', 'F', 'G', 'H'];
+  var MAXC = 20;     // coals in a blend (6.4.9: no longer limited to six)
+  /* standard default for a coal property: the reference coal in that position, or for coal 7 onward
+     the average of the reference coals (a typical imported coking coal) */
+  function refFor(p, i) {
+    if (i < p.ref.length && !blank(p.ref[i])) return p.ref[i];
+    if (p.k === 'name') return 'Coal ' + (i + 1);
+    if (p.k === 'pct') return '';
+    var a = p.ref.filter(function (x) { return typeof x === 'number' && isFinite(x); });
+    return a.length ? Math.round(a.reduce(function (t, x) { return t + x; }, 0) / a.length * 1000) / 1000 : '';
+  }
   var KEY = 'cm.state.v1';
 
   function $(s, el) { return (el || document).querySelector(s); }
@@ -32,7 +41,7 @@
   // ---------------- state ----------------
   function refValues() {
     var o = {}; R.defs.forEach(function (d) { o[d.k] = d.ref; });
-    var coals = [0, 1, 2, 3, 4, 5].map(function (i) { var c = {}; R.coal.forEach(function (p) { c[p.k] = p.ref[i]; }); return c; });
+    var coals = [0, 1, 2, 3, 4, 5].map(function (i) { var c = {}; R.coal.forEach(function (p) { c[p.k] = refFor(p, i); }); return c; });
     return { o: o, coals: coals, targets: JSON.parse(JSON.stringify(R.targets)), lab: R.lab, coefSet: R.coefSet };
   }
   function emptyForm() {
@@ -61,13 +70,13 @@
     });
     var used = [];
     raw.coals.forEach(function (c, i) { if (!blank(c.pct) && +c.pct > 0 || !blank(c.name)) used.push(i); });
-    if (!used.length) items.push({ id: 'blend', label: 'Coal blend (all six coals)', unit: '', ref: 'Reference 6-coal blend', grp: 'Coal blend', info: false, req: false, choice: 'take' });
+    if (!used.length) items.push({ id: 'blend', label: 'Coal blend (no coal given)', unit: '', ref: 'Standard reference blend', grp: 'Coal blend', info: false, req: false, choice: 'take' });
     used.forEach(function (i) {
       R.coal.forEach(function (p) {
         if (!blank(raw.coals[i][p.k])) return;
         var nm = blank(raw.coals[i].name) ? 'Coal ' + (i + 1) : raw.coals[i].name;
         var info = !!INFO[p.k];
-        items.push({ id: 'c.' + i + '.' + p.k, label: (p.k === 'name' ? 'Coal ' + (i + 1) + ' · name' : nm + ' · ' + p.label), unit: p.unit, ref: p.ref[i], grp: 'Coal blend', info: info || p.k === 'name', req: false, choice: (info || p.k === 'name') ? 'skip' : 'take' });
+        items.push({ id: 'c.' + i + '.' + p.k, label: (p.k === 'name' ? 'Coal ' + (i + 1) + ' · name' : nm + ' · ' + p.label), unit: p.unit, ref: refFor(p, i), grp: 'Coal blend', info: info || p.k === 'name', req: false, choice: (info || p.k === 'name') ? 'skip' : 'take' });
       });
     });
     if (raw.coefSet === 'Fitted' && (!raw.lab || !raw.lab.length)) items.push({ id: 'lab', label: 'Lab calibration data (fits the CSR, CRI, M40, M10 and yield models)', unit: '', ref: R.lab.length + ' reference batches', grp: 'Model', info: false, req: false, choice: 'take' });
@@ -81,7 +90,7 @@
       var take = it.choice === 'take';
       if (it.id === 'blend') {
         if (take) v.coals = refValues().coals;
-        for (var i = 0; i < 6; i++) R.coal.forEach(function (p) { src['c.' + i + '.' + p.k] = take ? 'ref' : 'skip'; });
+        for (var i = 0; i < Math.max(6, raw.coals.length); i++) R.coal.forEach(function (p) { src['c.' + i + '.' + p.k] = take ? 'ref' : 'skip'; });
       } else if (it.id === 'lab') { if (take) v.lab = R.lab; else v.coefSet = 'Default'; src.lab = take ? 'ref' : 'skip'; }
       else {
         var a = it.id.split('.');
@@ -106,9 +115,19 @@
     };
     var raw = { o: {}, coals: [], targets: JSON.parse(JSON.stringify(R.targets)), lab: [], coefSet: 'Default' };
     R.defs.forEach(function (d) { var v = cell(d.sheet, d.cell); if (d.type === 'num' && typeof v === 'string') v = null; raw.o[d.k] = v; });
-    for (var i = 0; i < 6; i++) {
-      var c = {}; R.coal.forEach(function (p) { var v = cell('Coal_Blend', COAL_COLS[i] + p.row); if (p.k !== 'name' && typeof v === 'string') v = null; c[p.k] = v; }); raw.coals.push(c);
+    /* coal columns: every column from C whose row-4 header is not BLEND (the template has 12; more can be inserted in Excel) */
+    var cols = [];
+    for (var ci = 2; ci < 2 + 60; ci++) {
+      var colL = XLSX.utils.encode_col(ci), hd = cell('Coal_Blend', colL + '4');
+      if (typeof hd === 'string' && /^blend$/i.test(hd)) break;
+      if (hd == null && cell('Coal_Blend', colL + '5') == null && cell('Coal_Blend', colL + '6') == null) break;
+      cols.push(colL);
     }
+    if (!cols.length) cols = ['C', 'D', 'E', 'F', 'G', 'H'];
+    cols.slice(0, MAXC).forEach(function (colL) {
+      var c = {}; R.coal.forEach(function (p) { var v = cell('Coal_Blend', colL + p.row); if (p.k !== 'name' && typeof v === 'string') v = null; c[p.k] = v; }); raw.coals.push(c);
+    });
+    while (raw.coals.length > 1) { var lc = raw.coals[raw.coals.length - 1]; if (blank(lc.name) && blank(lc.pct)) raw.coals.pop(); else break; }
     if (has('Deviation_Actions')) raw.targets.forEach(function (t) {
       if (t.k === 'chM' || t.k === 'bFine') return;
       var mn = cell('Deviation_Actions', 'D' + t.row), mx = cell('Deviation_Actions', 'E' + t.row);
@@ -209,7 +228,7 @@
       { href: 'improve.html', b: 'Improvement plan · 3D', s: '10 improvement projects with benefit in Rs Cr/yr, payback, ranking, 48-month roadmap and BF coke quality check, each shown on the battery in 3D', ic: 'trend', c: '#27d07c', tag: 'New' },
       { href: 'coke-critical.html', b: 'Coke oven critical decisions · 3D', s: '56 situations in 12 battery areas: severity, why it matters and what to do, with the battery lit up in 3D', ic: 'warn', c: '#3cc8d2' },
       { href: 'how-coke.html', b: 'How coke is made · 3D', s: 'Coal yard to blast-furnace coke, step by step: crushing, charging, carbonisation, pushing and quenching', ic: 'play', c: '#ffb547' },
-      { href: 'optimiser.html', b: 'Coal blend optimiser', s: 'The Python blend optimiser. The first start downloads about 40 MB, so keep internet on', ic: 'mix', c: '#8b6fe8' }
+      { href: 'optimiser.html', b: 'Coal blend optimiser', s: 'Least-cost blend for your targets (CSR, CRI, M40, M10, CSN, VM, ash): any number of coals, Excel upload, savings and report. Opens instantly, works offline', ic: 'mix', c: '#8b6fe8' }
     ].map(modCard).join('') + '</div>';
   }
   function renderHome() {
@@ -281,18 +300,20 @@
       });
       h += sec(si ? 'Operations' : 'Oven configuration', si ? 'flame' : 'box', body, si === 0, filled + ' / ' + n + ' filled');
     });
-    var cb = '<p class="sub" style="margin:8px 0 0">Up to six coals. Blend % is as-received and must total 100. Leave a whole coal empty if it is not used.</p>';
+    var cb = '<p class="sub" style="margin:8px 0 0">Add as many coals as your blend has (up to ' + MAXC + '). Blend % is as-received and must total 100. A property you do not know can be filled with the standard value later.</p>';
     F.coals.forEach(function (c, i) {
       var body = '';
       R.coal.forEach(function (p) {
         var d = { type: p.k === 'name' ? 'text' : 'num' };
-        body += '<div class="f"><label>' + esc(p.label) + (p.unit ? '<small>' + esc(p.unit) + '</small>' : '') + '</label>' + inputHtml('c.' + i + '.' + p.k, d, c[p.k], p.ref[i]) + '</div>';
+        body += '<div class="f"><label>' + esc(p.label) + (p.unit ? '<small>' + esc(p.unit) + '</small>' : '') + '</label>' + inputHtml('c.' + i + '.' + p.k, d, c[p.k], refFor(p, i)) + '</div>';
       });
+      if (F.coals.length > 1) body += '<button class="btn sm" data-rmcoal="' + i + '" style="margin-top:8px;color:#ff6b5a">Remove this coal</button>';
       cb += '<details class="coal"' + (i === 0 ? ' open' : '') + '><summary>Coal ' + (i + 1) + (blank(c.name) ? '' : ' · ' + esc(c.name)) + '<em>' + (blank(c.pct) ? '— %' : esc(c.pct) + ' %') + '</em></summary><div class="fbody">' + body + '</div></details>';
     });
     var tot = F.coals.reduce(function (s, c) { return s + (+c.pct || 0); }, 0);
+    if (F.coals.length < MAXC) cb += '<button class="btn block" id="addCoal" style="margin-top:8px">+ Add coal ' + (F.coals.length + 1) + '</button>';
     cb += '<div class="sumbar ' + (Math.abs(tot - 100) < 0.01 ? 'good' : tot ? 'bad' : '') + '" id="blendSum"><span>Blend total</span><span>' + f(tot, 1) + ' %</span></div>';
-    h += sec('Coal blend', 'coal', cb, false);
+    h += sec('Coal blend', 'coal', cb, !!S.openBlend, F.coals.length + ' coals');
     var tb = '<p class="sub" style="margin:8px 0 0">Targets for the dashboard. Leave Min or Max empty for no limit. Charge moisture and fineness windows follow the charging method.</p>';
     F.targets.forEach(function (t) {
       if (t.k === 'chM' || t.k === 'bFine') return;
@@ -317,10 +338,12 @@
     var fr = $('#fillRef'); if (fr) fr.onclick = function () {
       readForm(); var F = S.form, n = 0;
       R.defs.forEach(function (d) { if (blank(F.o[d.k]) && d.k !== 'Mover' && !blank(d.ref)) { F.o[d.k] = d.ref; n++; } });
-      F.coals.forEach(function (c, i) { R.coal.forEach(function (p) { if (blank(c[p.k]) && !blank(p.ref[i])) { c[p.k] = p.ref[i]; n++; } }); });
+      F.coals.forEach(function (c, i) { if (blank(c.pct) && blank(c.name) && i >= 6) return; R.coal.forEach(function (p) { var rv = refFor(p, i); if (blank(c[p.k]) && !blank(rv) && (p.k !== 'pct' || i < 6)) { c[p.k] = rv; n++; } }); });
       save(); renderInput(); toast(n + ' blanks filled with reference values');
     };
     var tr = $('#toRev'); if (tr) tr.onclick = toReview;
+    var ac = $('#addCoal'); if (ac) ac.onclick = function () { readForm(); var c = {}; R.coal.forEach(function (p) { c[p.k] = ''; }); S.form.coals.push(c); S.openBlend = true; save(); renderInput(); toast('Coal ' + S.form.coals.length + ' added'); };
+    $$('#p-input [data-rmcoal]').forEach(function (b) { b.onclick = function () { readForm(); S.form.coals.splice(+b.getAttribute('data-rmcoal'), 1); S.openBlend = true; save(); renderInput(); }; });
     $$('#p-input [data-f^="c."]').forEach(function (el) { el.addEventListener('input', function () {
       readForm(); var tot = S.form.coals.reduce(function (s, c) { return s + (+c.pct || 0); }, 0), b = $('#blendSum');
       if (b) { b.lastChild.textContent = tot.toFixed(1) + ' %'; b.className = 'sumbar ' + (Math.abs(tot - 100) < 0.01 ? 'good' : tot ? 'bad' : ''); }
@@ -367,6 +390,9 @@
     var refUsed = Object.keys(S.src).filter(function (k) { return S.src[k] === 'ref'; });
     var skipped = Object.keys(S.src).filter(function (k) { return S.src[k] === 'skip'; });
     var h = stateLine();
+    if (S.mode !== 'reference' && (refUsed.length || skipped.length)) h += '<div class="note warn" style="margin:10px 0">' + ic('warn') + ' <b>Some inputs are unavailable.</b> ' +
+      (refUsed.length ? refUsed.length + ' standard default value' + (refUsed.length > 1 ? 's were' : ' was') + ' used' : '') + (refUsed.length && skipped.length ? ' and ' : '') + (skipped.length ? skipped.length + ' left out (results needing them show “—”)' : '') +
+      '. See the list at the end. With your own plant values the result will be more accurate.</div>';
     h += '<div class="band"><b>' + ic('gauge') + 'Coke quality</b><small>' + (RES.coefSet === 'Fitted' && Q.set.CRI ? 'Fitted on ' + RES.fit.n + ' lab batches · band = 2 × regression std. error' : 'Default coefficients · indicative band') + '</small></div>';
     h += '<div class="gauges">' + gauge('CSR', 'CSR', Q.CSR, 40, 75, Q.band.CSR) + gauge('CRI', 'CRI', Q.CRI, 15, 40, Q.band.CRI) + gauge('M40', 'M40', Q.M40, 70, 95, Q.band.M40) + gauge('M10', 'M10', Q.M10, 4, 12, Q.band.M10) + '</div>';
     h += '<div class="card"><h2>' + ic('box') + 'Coke chemistry</h2><div class="tiles" style="margin-top:6px">' + tile('Ash', MB.cAsh, 2, '% db', '#6b7a8c', 'cAsh') + tile('Sulphur', MB.cS, 3, '% db', '#c9a227', 'cS') +
@@ -470,7 +496,7 @@
     var srcTxt = function (id) { var s = S.mode === 'reference' ? 'ref' : S.src[id]; return s === 'user' ? 'Your data' : s === 'ref' ? 'Reference' : s === 'skip' ? 'Not taken' : ''; };
     var inp = [['Input', 'Value', 'Unit', 'Source']];
     R.defs.forEach(function (d) { inp.push([d.label, S.vals.o[d.k] == null ? '' : S.vals.o[d.k], d.unit, srcTxt('o.' + d.k)]); });
-    for (var i = 0; i < 6; i++) R.coal.forEach(function (p) { var v = S.vals.coals[i][p.k]; if (!blank(S.vals.coals[i].pct) || p.k === 'name') inp.push(['Coal ' + (i + 1) + ' · ' + p.label, v == null ? '' : v, p.unit, srcTxt('c.' + i + '.' + p.k)]); });
+    for (var i = 0; i < S.vals.coals.length; i++) R.coal.forEach(function (p) { var v = S.vals.coals[i][p.k]; if (!blank(S.vals.coals[i].pct) || p.k === 'name') inp.push(['Coal ' + (i + 1) + ' · ' + p.label, v == null ? '' : v, p.unit, srcTxt('c.' + i + '.' + p.k)]); });
     var wb = XLSX.utils.book_new();
     [['Results', res, [30, 14, 18, 10, 14, 10]], ['Deviations', dev, [32, 12, 8, 8, 8, 90]], ['Balance', bal, [36, 14, 18]], ['Blend', blend, [24, 14, 12]], ['Inputs', inp, [52, 30, 16, 12]]].forEach(function (s) {
       var ws = XLSX.utils.aoa_to_sheet(s[1]); ws['!cols'] = s[2].map(function (w) { return { wch: w }; }); XLSX.utils.book_append_sheet(wb, ws, s[0]);
@@ -485,7 +511,7 @@
     $('#sheet').innerHTML = '<h3>Coke quality prediction</h3><div class="links">' +
       '<button class="lk" data-a="ref">' + ic('dl') + 'Download ' + esc(REF_FILE) + '</button><button class="lk" data-a="blank">' + ic('dl') + 'Download blank input template</button>' +
       '<button class="lk" data-a="exp">' + ic('xl') + 'Export report (.xlsx)</button><button class="lk" data-a="refall">' + ic('reset') + 'Use reference data for everything</button>' +
-      '<a class="lk" href="optimiser.html">' + ic('mix') + 'Coal blend optimiser (needs internet first time)</a></div><button class="btn block" data-a="close" style="margin-top:10px">Close</button>';
+      '<a class="lk" href="optimiser.html">' + ic('mix') + 'Coal blend optimiser · least cost</a></div><button class="btn block" data-a="close" style="margin-top:10px">Close</button>';
     $('#sheet').classList.add('open'); $('#sheetBg').classList.add('open');
     $$('#sheet [data-a]').forEach(function (b) { b.onclick = function () {
       var a = b.getAttribute('data-a'); closeSheet();

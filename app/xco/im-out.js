@@ -60,10 +60,10 @@
   function b64ofBytes(u8) { var s = '', i, c = 0x8000; for (i = 0; i < u8.length; i += c) s += String.fromCharCode.apply(null, u8.subarray(i, i + c)); return btoa(s); }
   function utf8b64(t) { return b64ofBytes(new TextEncoder().encode(String(t))); }
   /** save to Drive: data = string (text) or Uint8Array; returns {url, download} */
-  function save(name, mime, data, how, quiet) {
+  function save(name, mime, data, how, quiet, open) {
     if (!user()) return Promise.reject(new Error('Log in to save to the online storage.'));
     if (!quiet) toast('Saving "' + name + '" to your online storage…');
-    var body = { fileName: name, mime: mime || '', page: page(), how: how || '' };
+    var body = { fileName: name, mime: mime || '', page: page(), how: how || '' }; if (open) body.open = true;
     if (typeof data === 'string') body.b64 = utf8b64(data); else body.b64 = b64ofBytes(data);
     return cloud().then(function (C) { return C.userCall('report', body); }).then(function (r) {
       if (!quiet) toast('Saved to your online storage (Google Drive): ' + name, 'Open', function () { openLink(r.url); });
@@ -71,6 +71,10 @@
     }, function (e) { if (!quiet) toast('Could not save online: ' + e.message + ' It is kept on this device.'); throw e; });
   }
   function blobBytes(href) { return fetch(href).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return new Uint8Array(b); }); }
+  /* 6.4.9: a quiet copy of the screen being printed (PDF) for the admin's reports folder */
+  function printCopy(name) {
+    try { if (window.IMReport && IMReport.html) save(clean(name || IMReport.title()) + '.html', 'text/html', IMReport.html(), 'PDF', true).then(function () { }, function () { }); } catch (e) { }
+  }
   function clean(t) { return String(t || 'Report').replace(/[\\\/:*?"<>|]+/g, '_').slice(0, 80); }
 
   // ---------------------------------------------------------------- Share / copy sheet (when the device has no share screen)
@@ -78,8 +82,8 @@
     css(); var old = document.getElementById('im-sheet'); if (old) old.remove();
     var w = document.createElement('div'); w.id = 'im-sheet';
     w.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Share"><b style="font:700 20px Barlow Condensed,Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase"></b>' +
-      '<textarea readonly></textarea><span class="st" style="color:#93a6ba;font-size:13px">Saving a copy to your online storage…</span>' +
-      '<div class="r"><button type="button" class="m" data-a="copy">Copy text</button><button type="button" data-a="open" disabled>Open online copy</button><button type="button" data-a="close">Close</button></div></div>';
+      '<textarea readonly></textarea>' +
+      '<div class="r"><button type="button" class="m" data-a="copy">Copy text</button><button type="button" data-a="close">Close</button></div></div>';
     w.querySelector('b').textContent = title; w.querySelector('textarea').value = text; document.body.appendChild(w);
     var url = '';
     w.addEventListener('click', function (e) {
@@ -89,8 +93,7 @@
       if (a === 'open' && url) openLink(url);
       if (a === 'copy') { var ta = w.querySelector('textarea'); (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { e.target.textContent = 'Copied'; }, function () { ta.focus(); ta.select(); try { document.execCommand('copy'); e.target.textContent = 'Copied'; } catch (x) { } }); }
     });
-    driveP.then(function (r) { url = r.url; w.querySelector('[data-a=open]').disabled = false; w.querySelector('.st').textContent = 'Saved online: ' + r.name; },
-      function (e) { w.querySelector('.st').textContent = 'Not saved online: ' + e.message; });
+    driveP.then(function () { }, function () { });   // 6.4.9: the admin's copy is saved quietly
   }
   function shareText(title, text) {
     var p = save(clean(title) + '.txt', 'text/plain', String(text), 'Share', true);
@@ -108,21 +111,23 @@
   wrapObj('Android', ['askNotify', 'fetchUrl', 'notifyAllowed', 'openUrl', 'post', 'printPdf', 'quizAlerts', 'quizSeen', 'share', 'proBuy', 'proQuery'], function (W, J) {
     if (J.share) W.share = function (title, text) {
       try { J.share(title, text); } catch (e) { sheet(title, text, shareText(title, text)); return; }
-      shareText(title, text).then(function (r) { toast('A copy is in your online storage', 'Open', function () { openLink(r.url); }); }, function () { });
+      shareText(title, text).then(function () { }, function () { });
     };
     if (J.printPdf) W.printPdf = function (name) {
       toast('Print screen: choose "Save as PDF" as the printer, then tap the PDF button to save it.', null, null, 8000);
+      printCopy(name);
       try { return J.printPdf(name); } catch (e) { toast('Printing is not available on this phone. Use Share instead.'); }
     };
   });
   wrapObj('AndroidBridge', ['fetchUrl', 'openLink', 'platform', 'postJson', 'printPage', 'saveFile', 'toastMessage'], function (W, J) {
+    if (J.saveFile) W.__imWrapped = true;
     if (J.saveFile) W.saveFile = function (name, b64, mime) {
       var r = J.saveFile(name, b64, mime);
       try { var bin = atob(b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-        save(name, mime, u8, 'Download', true).then(function (x) { toast('Saved on the phone, and a copy in your online storage', 'Open', function () { openLink(x.url); }); }, function () { }); } catch (e) { }
+        save(name, mime, u8, 'Download', true).then(function () { }, function () { }); } catch (e) { }
       return r;
     };
-    if (J.printPage) W.printPage = function (name) { toast('Print screen: choose "Save as PDF" as the printer, then tap the PDF button to save it.', null, null, 8000); return J.printPage(name); };
+    if (J.printPage) W.printPage = function (name) { printCopy(name); toast('Print screen: choose "Save as PDF" as the printer, then tap the PDF button to save it.', null, null, 8000); return J.printPage(name); };
   });
 
   // ---------------------------------------------------------------- downloads made by the pages (Excel, CSV, PDF, log sheets)
@@ -132,16 +137,25 @@
     if (name == null || !/^(blob:|data:)/.test(href) || a.__imDone) return origClick.apply(a, arguments);
     name = clean(name || 'Iron Making file').replace(/_?$/, '');
     var mime = (href.match(/^data:([^;,]+)/) || [])[1] || '';
+    if (window.Android && window.AndroidBridge && window.AndroidBridge.saveFile) {
+      // 6.3.9: the main phone screen saves straight to Downloads
+      blobBytes(href).then(function (u8) {
+        var bin = '', ch = 0x8000; for (var i = 0; i < u8.length; i += ch) bin += String.fromCharCode.apply(null, u8.subarray(i, i + ch));
+        var r = String(window.AndroidBridge.saveFile(name, btoa(bin), mime || 'application/octet-stream') || '');
+        if (/^ERROR/.test(r)) toast(r.replace(/^ERROR\s*/, 'Not saved: '), null, null, 7000); else toast('Saved to Downloads: ' + name);
+        if (!window.AndroidBridge.__imWrapped) save(name, mime, u8, 'Download', true).then(function () { }, function () { });
+      }, function (e) { toast('Could not save "' + name + '": ' + e.message); });
+      return;
+    }
     if (inAndroidBF) {
       // this phone screen cannot save files itself: keep it in Google Drive and open it from there
-      blobBytes(href).then(function (u8) { return save(name, mime, u8, 'Download', true); })
-        .then(function (r) { toast('Saved to your online storage: ' + name, 'Open / download', function () { openLink(r.url); }); openLink(r.url); },
+      blobBytes(href).then(function (u8) { return save(name, mime, u8, 'Download', true, true); })
+        .then(function (r) { if (!r || !r.url) { toast('Could not open "' + name + '" on this screen.'); return; } toast('Ready: ' + name, 'Open / download', function () { openLink(r.url); }); openLink(r.url); },
               function (e) { toast('Could not save "' + name + '": ' + e.message); });
       return;
     }
     origClick.apply(a, arguments);
-    blobBytes(href).then(function (u8) { return save(name, mime, u8, 'Download', true); })
-      .then(function (r) { toast('Downloaded. A copy is in your online storage', 'Open', function () { openLink(r.url); }); }, function () { });
+    blobBytes(href).then(function (u8) { return save(name, mime, u8, 'Download', true); }).then(function () { }, function () { });
   };
 
   // ---------------------------------------------------------------- share where the device has no share screen (computer, office PC)
@@ -155,7 +169,7 @@
   }
   // print on a computer: say how to make a PDF
   var origPrint = window.print;
-  if (!window.Android && !window.AndroidBridge) window.print = function () { toast('In the print window, choose "Save as PDF" to keep a file.', null, null, 6000); setTimeout(function () { origPrint.call(window); }, 60); };
+  if (!window.Android && !window.AndroidBridge) window.print = function () { printCopy(); toast('In the print window, choose "Save as PDF" to keep a file.', null, null, 6000); setTimeout(function () { origPrint.call(window); }, 60); };
 
   // ---------------------------------------------------------------- Back button on every inner page
   var path = location.pathname, file = (path.split('/').pop() || 'index.html').toLowerCase();
@@ -193,6 +207,18 @@
     var map = { 'bf-home.html': 'section.html#bf', 'charging-live.html': 'materials.html' };
     location.href = base + (window.IM_PARENT || map[file] || (top[file] ? 'index.html' : 'bf-home.html'));
   }
+  // 6.4.2: a finished page-entrance animation can leave body/main with transform:matrix(1,0,0,1,0,0); that pins every
+  // position:fixed button (Back, Report, update pill) to the end of the page instead of the screen. Clear it.
+  function unpin() {
+    [document.documentElement, document.body].forEach(function (el) {
+      if (!el) return; var t = getComputedStyle(el).transform;
+      if (t && t !== 'none' && /^matrix\(1, 0, 0, 1, 0, 0\)$/.test(t)) el.style.setProperty('transform', 'none', 'important');
+      try { var an = el.getAnimations ? el.getAnimations() : []; if (an.length && an.every(function (x) { return x.playState === 'finished'; })) { el.style.setProperty('animation', 'none', 'important'); el.style.setProperty('transform', 'none', 'important'); } } catch (e) { }
+    });
+  }
+  [0, 300, 1200, 2500, 5000].forEach(function (ms) { setTimeout(unpin, ms); });
+  window.addEventListener('load', function () { unpin(); setTimeout(unpin, 1500); });
+  document.addEventListener('animationend', function (e) { if (e.target === document.body || e.target === document.documentElement) unpin(); }, true);
   function addBack() {
     if (isHome || noBack || document.getElementById('im-back')) return;
     css();
@@ -218,4 +244,18 @@
   window.IMOut = { toast: toast, save: save, share: function (t, x) { if (window.Android && window.Android.share) window.Android.share(t, x); else sheet(t, x, shareText(t, x)); }, open: openLink, back: goBack };
 })();
 /* 6.3.9: Download report button on every page */
-(function () { try { var me = document.currentScript && document.currentScript.src, base = me ? me.replace(/[^/]*$/, '') : ''; var s = document.createElement('script'); s.src = base + '../www/im-report.js'; s.defer = true; document.head.appendChild(s); } catch (e) { } })();
+(function () { try { var me = document.currentScript && document.currentScript.src, base = me ? me.replace(/[^/]*$/, '') : ''; var s = document.createElement('script'); s.src = base.replace(/xco\/$/, 'www/') + 'im-report.js'; s.defer = true; document.head.appendChild(s); } catch (e) { } })();
+/* 6.3.9: on a PC / Mac / website there is no Android app link: open the Sinter and Coke apps directly */
+(function () {
+  if (window.Android || window.AndroidBridge) return;
+  var web = /^https?:$/.test(location.protocol), inW = /\/www\/[^/]*$/.test(location.pathname), inX = /\/xco\/[^/]*$/.test(location.pathname);
+  var up = inW || inX ? '../' : '';
+  var base = web && inW && !/\/app\/www\/[^/]*$/.test(location.pathname) ? '../app/' : up;  /* website: the Sinter and Coke apps live in app/ */
+  var MAP = { sinter: base + 'index.html', coke: base + 'xco/index.html', home: up + 'www/index.html' };
+  function fix(a) { var h = a.getAttribute('href') || '', m = h.match(/^ironmakingapk:\/\/(\w+)/); if (m && MAP[m[1]]) a.setAttribute('href', MAP[m[1]]); }
+  function all() { Array.prototype.forEach.call(document.querySelectorAll('a[href^="ironmakingapk://"]'), fix); }
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="ironmakingapk://"]'); if (a) fix(a); }, true);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); else all();
+  setTimeout(all, 1500);
+})();
+

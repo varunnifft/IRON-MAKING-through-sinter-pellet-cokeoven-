@@ -119,6 +119,50 @@
 .l2 .l2a .c1{background:linear-gradient(90deg,#ffc23d,#ff7a1a);color:#1a0d03;flex:1 1 auto}
 .l2 .l2a .c2{border:1px solid rgba(255,255,255,.3);color:#fff}
 @media (prefers-reduced-motion:reduce){.l2,.l2::after,.l2 .nb,.l2 .tk div{animation:none}.l2 .tk div{padding-left:0;white-space:normal}}
+/* 6.4.9 · special first page: embers, molten title, stats strip, coal tile, card entrance */
+.ihero{background:radial-gradient(120% 90% at 50% 120%,rgba(255,96,20,.38),transparent 60%),radial-gradient(80% 70% at 0% 0%,rgba(25,179,177,.16),transparent 60%),radial-gradient(70% 60% at 100% 0%,rgba(124,92,255,.14),transparent 60%),linear-gradient(180deg,#0b1d33,#08121f);border:1px solid rgba(255,170,90,.28);box-shadow:0 30px 60px -34px rgba(255,110,30,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.ihero canvas.emb{position:absolute!important;inset:0;width:100%;height:100%;pointer-events:none;opacity:.95}
+.ihero::before{content:"";position:absolute;inset:-1px;border-radius:22px;padding:1px;background:conic-gradient(from var(--ang,0deg),transparent 0 70%,rgba(255,194,61,.9) 80%,rgba(255,90,20,.9) 85%,transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ring 7s linear infinite;pointer-events:none;z-index:0}
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes ring{to{--ang:360deg}}
+.ihero h1{text-shadow:0 6px 30px rgba(255,110,30,.25)}
+.ihero h1 .hot{background:linear-gradient(100deg,#ff3d00 0%,#ff7a1a 25%,#ffe08a 45%,#ff7a1a 60%,#ff3d00 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:molt 4.5s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,120,30,.45))}
+@keyframes molt{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.ihero .rule{background:linear-gradient(90deg,transparent,#ff7a1a,#ffe08a,#ff7a1a,transparent);background-size:200% 100%;animation:pour 2.8s linear infinite;box-shadow:0 0 14px rgba(255,140,40,.7)}
+@keyframes pour{to{background-position:-200% 0}}
+.ihero .kick{background:rgba(7,20,38,.55);backdrop-filter:blur(4px)}
+.ihero .kick::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#3ccf8e;box-shadow:0 0 8px #3ccf8e;vertical-align:1px;animation:live 1.6s ease-in-out infinite}
+@keyframes live{50%{opacity:.35}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 2px}
+.stats div{padding:8px 4px 7px;border-radius:12px;background:rgba(7,20,38,.6);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(4px)}
+.stats b{display:block;font:700 22px/1 var(--f-display);color:#fff;letter-spacing:.02em}.stats b em{font-style:normal;color:#ffb547}
+.stats small{display:block;margin-top:3px;font:600 9.5px/1.15 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fm.o2 img{border-color:rgba(90,209,255,.6)}.fm.o2 figcaption{color:#9fe6ff}
+.t-coal{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:92px;border:1.5px solid rgba(255,170,60,.6);background:radial-gradient(90% 160% at 0% 50%,rgba(255,122,26,.30),transparent 60%),radial-gradient(60% 120% at 100% 0%,rgba(255,194,61,.14),transparent 60%),linear-gradient(135deg,#191c22,#0b1220)}
+.t-coal::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,200,140,.16) 50%,transparent 65%);transform:translateX(-100%);animation:fshine 4.2s ease-in-out 1s infinite;pointer-events:none}
+.t-coal .cl{position:relative;width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:14px;background:radial-gradient(circle at 50% 80%,rgba(255,110,30,.55),#15181d 70%);box-shadow:0 0 18px rgba(255,110,30,.45),inset 0 0 0 1px rgba(255,194,61,.35)}
+.t-coal .cl svg{width:40px;height:40px}
+.t-coal .cl i{position:absolute;bottom:8px;width:3px;height:3px;border-radius:50%;background:#ffc23d;box-shadow:0 0 6px #ff7a1a;animation:spark 1.9s ease-out infinite}
+.t-coal .cl i:nth-child(2){left:16px}.t-coal .cl i:nth-child(3){left:28px;animation-delay:.6s}.t-coal .cl i:nth-child(4){left:38px;animation-delay:1.2s}
+@keyframes spark{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-34px);opacity:0}}
+.t-coal .tt{display:flex;flex-direction:column;gap:3px;min-width:0}.t-coal small{font:700 10px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:#ffb36b}.t-coal b{font-size:18px}.t-coal .tv{color:#e8d6c4}
+.t-coal .go{margin-left:auto;font:700 12px var(--f-mono);color:#1a0d03;background:linear-gradient(90deg,#ffb547,#ff6a1a);padding:6px 10px;border-radius:20px;white-space:nowrap}
+.pick .card.oxy img{object-position:center 45%}
+.pick .card.oxy{border-color:rgba(90,209,255,.45);box-shadow:0 18px 40px -26px #5ad1ff}
+.rv{opacity:0;transform:translateY(14px) scale(.985);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.sec h2{position:relative}.sec h2::after{content:"";position:absolute;left:0;bottom:-5px;width:46px;height:3px;border-radius:2px;background:linear-gradient(90deg,#ff7a1a,#ffc23d)}
+@media (prefers-reduced-motion:reduce){.ihero::before,.ihero h1 .hot,.ihero .rule,.ihero .kick::before,.t-coal::after,.t-coal .cl i{animation:none}.rv{opacity:1;transform:none;transition:none}.ihero canvas.emb{display:none}}
+/* 6.4.9 · share & rate request, daily techno-economic offer */
+.rate{position:relative;display:flex;align-items:center;gap:10px;margin:14px 0 4px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,194,61,.45);background:linear-gradient(100deg,rgba(255,122,26,.16),rgba(25,179,177,.10));box-shadow:0 10px 26px -18px #ffb547}
+.rate .hh{font-size:22px;flex:none;animation:beat 1.6s ease-in-out infinite}@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}}
+.rate p{margin:0;font-size:13px;line-height:1.35;color:#f3e6d6;flex:1;min-width:0}.rate p b{color:#fff}.rate p .st{color:#ffc23d;letter-spacing:1px;white-space:nowrap}
+.rate .rb{display:flex;gap:6px;flex:none}.rate button{min-height:38px;padding:7px 11px;border-radius:10px;font:700 13px var(--f-body);cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(7,20,38,.6);color:#fff}
+.rate button.r{background:linear-gradient(90deg,#ffc23d,#ff7a1a);color:#1a0d03;border:0}.rate .x{position:absolute;top:-8px;right:-6px;min-height:0;width:24px;height:24px;padding:0;border-radius:50%;font-size:14px;line-height:1;background:#132235}
+@media (max-width:420px){.rate{flex-wrap:wrap}.rate .rb{width:100%}.rate .rb button{flex:1}}
+@media (prefers-reduced-motion:reduce){.rate .hh{animation:none}}
+.l2 .te{position:relative;z-index:1;margin:2px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(7,20,38,.55);border:1px dashed rgba(255,194,61,.55)}
+.l2 .te b.t{display:block;font:700 15px/1.2 var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:#ffd27a;margin-bottom:4px}
+.l2 .te p{margin:0;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -129,6 +173,7 @@
   </div>
 
   <header class="ihero">
+    <canvas class="emb" id="emb" aria-hidden="true"></canvas>
     <div class="glow" aria-hidden="true"></div>
     <span class="kick">Integrated plant suite</span>
     <h1>Iron <span class="hot">Making</span></h1>
@@ -137,9 +182,16 @@
     <section class="flow-mini" aria-label="Iron making process: raw material yard, then sinter, pellet and coke plants, then the blast furnace, giving liquid pig iron">
       <figure class="fm"><img src="img/process/rmhs.webp" alt="Raw material yard" width="64" height="34"><figcaption>RMHS</figcaption></figure><span class="fa" aria-hidden="true">›</span>
       <div class="fm3"><figure class="fm"><img src="img/process/sinter.webp" alt="Sinter plant" width="64" height="34"><figcaption>Sinter</figcaption></figure><figure class="fm"><img src="img/process/pellet.webp" alt="Pellet plant" width="64" height="34"><figcaption>Pellet</figcaption></figure><figure class="fm"><img src="img/process/coke.webp" alt="Coke ovens" width="64" height="34"><figcaption>Coke</figcaption></figure></div><span class="fa" aria-hidden="true">›</span>
+      <figure class="fm o2"><img src="img/process/oxygen.webp" alt="Oxygen plant" width="64" height="34"><figcaption>O₂ N₂</figcaption></figure><span class="fa" aria-hidden="true">›</span>
       <figure class="fm"><img src="img/process/bf.webp" alt="Blast furnace" width="64" height="34"><figcaption>BF</figcaption></figure><span class="fa" aria-hidden="true">›</span>
       <span class="fhm">Hot<br>metal</span>
     </section>
+    <div class="stats" aria-label="What is inside">
+      <div><b data-n="6">6</b><small>Plant sections</small></div>
+      <div><b><span data-n="40">40</span><em>+</em></b><small>Tools &amp; models</small></div>
+      <div><b><span data-n="200">200</span><em>+</em></b><small>Critical situations</small></div>
+      <div><b>3D</b><small>Free · no ads</small></div>
+    </div>
   </header>
 
   <nav class="tiles" aria-label="Quick start">
@@ -158,6 +210,11 @@
       <b id="learnh">Training module</b>
       <span class="tv"><i class="smartpill">🧠 Smart</i> · exams</span>
     </a>
+    <a class="tile t-coal" href="coal-selection.html" id="coalCard" aria-labelledby="coalh">
+      <span class="cl" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M8 27l6-11 8 3 5-8 6 6-2 12-12 4z" fill="#2a2f38" stroke="#ffc23d" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 16l2 9 6-6M27 11l-1 10 7 2" stroke="#6b7685" stroke-width="1.1" fill="none"/><circle cx="31" cy="9" r="2" fill="#ff7a1a"/></svg><i></i><i></i><i></i></span>
+      <span class="tt"><small>New · Coal Selection Lab</small><b id="coalh">Select your coal</b><span class="tv">Coke oven, PCI or power · CSN test · blend &amp; coke quality · BF effect</span></span>
+      <span class="go" aria-hidden="true">Select ›</span>
+    </a>
     <a class="tile t-feed" href="feed-check.html" aria-labelledby="feedh">
       <span class="star" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z" fill="#fff" stroke="#b34700" stroke-width="1.1" stroke-linejoin="round"/></svg><i></i><i></i></span>
       <span class="tt"><small>New · BF model linked</small><b id="feedh">Check your feed material</b><span class="tv">Permeability by zone · best burden ratio</span></span>
@@ -166,6 +223,12 @@
   </nav>
 
   <section aria-labelledby="pickh">
+    <div class="rate" id="rateBox" role="note" aria-label="A humble request">
+      <span class="hh" aria-hidden="true">🙏</span>
+      <p><b>Finding Iron Making useful?</b> Please share it with a friend and rate us <span class="st">★★★★★</span> on Play Store. It is free and ad-free, and your rating helps other engineers find it.</p>
+      <div class="rb"><button type="button" id="rateShare">Share</button><button type="button" class="r" id="rateGo">Rate ★</button></div>
+      <button type="button" class="x" id="rateX" aria-label="Hide for now">×</button>
+    </div>
     <div class="sec"><h2 id="pickh">Go in Detail</h2><em>Tap to open</em></div>
     <nav class="pick">
       <a class="card" style="--c:var(--bf)" href="section.html#bf">
@@ -181,14 +244,14 @@
         <span class="t"><b>Coke oven</b><span>Coke quality, mass &amp; heat balance, Excel or manual input</span><span class="go">Open ›</span></span>
       </a>
       <a class="card" style="--c:var(--pel)" href="section.html#pellet">
-        <span class="badge">Under progress</span>
+        <span class="badge new">New · 3D</span>
         <img src="img/process/pellet.webp" alt="" loading="lazy">
-        <span class="t"><b>Pellet plant</b><span>Section being prepared</span><span class="go">Open ›</span></span>
+        <span class="t"><b>Pellet plant</b><span>Pellet quality prediction, 3D tour, critical decisions, improvement plan</span><span class="go">Open ›</span></span>
       </a>
-      <a class="card wide" style="--c:#ffb547" href="coal-selection.html" id="coalCard">
-        <span class="badge new">New</span>
-        <img src="img/process/coal.svg" alt="" loading="lazy">
-        <span class="t"><b>Right Coal selection</b><span>Where each coal goes (coke oven, PCI or power), CSN swelling test, coke-oven blend with coke quality and BF effect, PCI coal, sensitivity and property guide</span><span class="go">Open ›</span></span>
+      <a class="card wide oxy" style="--c:#5ad1ff" href="section.html#oxygen">
+        <span class="badge new">New · O₂ + N₂</span>
+        <img src="img/process/oxygen.webp" alt="" loading="lazy">
+        <span class="t"><b>Oxygen plant</b><span>Oxygen and nitrogen production prediction, BF enrichment check, 3D air separation tour, critical decisions and improvement plan</span><span class="go">Open ›</span></span>
       </a>
       <a class="card plan" style="--c:#ff7a1a" href="bf-blowdown.html">
         <span class="badge new">New · Blow-in</span>
@@ -229,14 +292,15 @@
       <div class="l2h"><span class="nb"><i></i>NEWS</span><span class="l2k">Coming · Level 2 for your furnace</span></div>
       <h3>Future <span>predictive modules</span> for your blast furnace</h3>
       <p>Live Level 2 models built on your own furnace data, to see problems coming before they reach the cast house.</p>
-      <div class="tk" aria-hidden="true"><div><b>Hot metal Si prediction</b><b>Hot metal S prediction</b><b>Hot metal temperature</b><b>Abnormality early warning</b><b>Burden acceptance</b><b>Fuel rate correction</b><b>Stove heating model</b><b>Hot metal Si prediction</b><b>Hot metal S prediction</b><b>Hot metal temperature</b><b>Abnormality early warning</b></div></div>
-      <ul class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"><li>Hot metal Si and S prediction</li><li>Hot metal temperature</li><li>Abnormality early warning</li><li>Burden acceptance</li><li>Fuel rate correction</li><li>Stove heating model</li></ul>
-      <div class="l2a"><a class="c1" href="query.html#level2">Contact for Level 2 ›</a><a class="c2" href="mailto:varunnifft@gmail.com?subject=Level%202%20predictive%20module%20enquiry">Email</a></div>
+      <div class="tk" aria-hidden="true"><div><b>Hot metal Si prediction</b><b>Hot metal S prediction</b><b>Hot metal temperature</b><b>Abnormality early warning</b><b>Burden acceptance</b><b>Fuel rate correction</b><b>Stove heating model</b><b>Daily techno-economic check</b><b>Daily meeting data &amp; deviation advice</b><b>Hot metal Si prediction</b><b>Hot metal S prediction</b><b>Hot metal temperature</b><b>Abnormality early warning</b></div></div>
+      <ul class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"><li>Hot metal Si and S prediction</li><li>Hot metal temperature</li><li>Abnormality early warning</li><li>Burden acceptance</li><li>Fuel rate correction</li><li>Stove heating model</li><li>Daily techno-economic parameter check with daily meeting data and suggestions against deviations, for any plant</li></ul>
+      <div class="te"><b class="t">Also · Daily techno-economic check</b><p>All techno-economic parameters of your blast furnace, sinter, pellet, coke oven or oxygen plant checked every day, ready for the daily meeting: day-wise data, deviations from target and a suggestion against each deviation.</p></div>
+      <div class="l2a"><a class="c1" href="query.html#level2">Contact us ›</a><a class="c2" href="mailto:varunnifft@gmail.com?subject=Level%202%20%2F%20daily%20techno-economic%20check%20enquiry">Email</a></div>
     </aside>
     <img src="img/nk-logo.png" alt="" width="56" height="56">
     <small>Designed &amp; developed by</small>
     <span class="sig-n">Niteen Kumar</span>
-    <div class="foot"><span>Iron Making 6.4.7</span><span>Your work is backed up online</span><button type="button" id="logout">Log out</button></div>
+    <div class="foot"><span>Iron Making 6.4.9</span><span>Your work is backed up online</span><button type="button" id="logout">Log out</button></div>
   </footer>
 </div>
 <script src="engine.js"></script>
@@ -306,5 +370,62 @@
 })();
 </script>
 
+<script>
+/* 6.4.9 · first page: rising embers, count-up stats, card entrance */
+(function () {
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cv = document.getElementById('emb'); if (cv && !rm && cv.getContext) {
+    var cx = cv.getContext('2d'), P = [], W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), run = true;
+    function size() { var r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function spawn(y) { return { x: Math.random() * W, y: y == null ? H + 6 : y, r: .6 + Math.random() * 1.9, v: .25 + Math.random() * .8, w: Math.random() * 6.28, s: .008 + Math.random() * .02, h: 18 + Math.random() * 30, l: .55 + Math.random() * .45 }; }
+    size(); for (var i = 0; i < 46; i++) P.push(spawn(Math.random() * H));
+    addEventListener('resize', size);
+    document.addEventListener('visibilitychange', function () { run = !document.hidden; if (run) loop(); });
+    function loop() {
+      if (!run) return; cx.clearRect(0, 0, W, H); cx.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < P.length; i++) { var p = P[i]; p.y -= p.v; p.w += p.s; p.x += Math.sin(p.w) * .35; var a = Math.max(0, Math.min(1, p.y / H)) * p.l;
+        if (p.y < -8) { P[i] = spawn(); continue; }
+        var g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4); g.addColorStop(0, 'hsla(' + p.h + ',100%,70%,' + a + ')'); g.addColorStop(1, 'hsla(' + p.h + ',100%,50%,0)');
+        cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, p.r * 4, 0, 6.283); cx.fill(); }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  }
+  /* count up */
+  [].forEach.call(document.querySelectorAll('.stats [data-n]'), function (el) {
+    var n = +el.dataset.n; if (rm) return; var t0 = 0;
+    function st(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 1400); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(st); }
+    el.textContent = '0'; requestAnimationFrame(st);
+  });
+  /* cards slide in as they come into view */
+  if (!rm && 'IntersectionObserver' in window) {
+    var els = document.querySelectorAll('.tiles .tile, .pick > a, .pick > .mini2, .kyi, .l2');
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -30px 0px' });
+    [].forEach.call(els, function (el, i) { el.classList.add('rv'); el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
+    setTimeout(function () { [].forEach.call(els, function (el) { el.classList.add('in'); }); }, 4000);
+  }
+})();
+</script>
+<script>
+/* 6.4.9 · humble request: share and rate */
+(function () {
+  var box = document.getElementById('rateBox'); if (!box) return;
+  var KEY = 'im.rate.hide', PLAY = 'https://play.google.com/store/apps/details?id=com.bfburdenmodel.app';
+  try { var h = +localStorage.getItem(KEY) || 0; if (h === -1 || Date.now() < h) box.hidden = true; } catch (e) { }
+  function open(u) {
+    try { if (window.Android && Android.openUrl) return Android.openUrl(u); } catch (e) { }
+    try { if (window.AndroidBridge && AndroidBridge.openLink) return AndroidBridge.openLink(u); } catch (e) { }
+    window.open(u, '_blank', 'noopener');
+  }
+  var msg = 'Iron Making (BF Model) is a free, ad-free app for blast furnace, sinter, pellet, coke oven and oxygen plant engineers and students: 3D plant tours, quality prediction and critical decisions. Search "BF Model" on Play Store: ' + PLAY;
+  document.getElementById('rateShare').onclick = function () {
+    try { if (window.Android && Android.share) { Android.share('Iron Making app', msg); return; } } catch (e) { }
+    if (navigator.share) { navigator.share({ title: 'Iron Making app', text: msg }).catch(function () { }); return; }
+    open('https://wa.me/?text=' + encodeURIComponent(msg));
+  };
+  document.getElementById('rateGo').onclick = function () { try { localStorage.setItem(KEY, String(Date.now() + 60 * 864e5)); } catch (e) { } open(PLAY); };
+  document.getElementById('rateX').onclick = function () { box.hidden = true; try { localStorage.setItem(KEY, String(Date.now() + 10 * 864e5)); } catch (e) { } };
+})();
+</script>
 </body>
 </html>

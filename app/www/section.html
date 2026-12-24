@@ -49,7 +49,7 @@
     <p id="wipText"></p>
     <ul class="soon" id="soon"></ul>
   </details>
-  <div class="foot"><span>Iron Making 6.4.7</span><span id="sname"></span></div>
+  <div class="foot"><span>Iron Making 6.4.9</span><span id="sname"></span></div>
 </div>
 <script>
 (function () {
@@ -78,7 +78,14 @@
       tool3: { href: 'pellet-how.html', b: 'How pellets are made · 3D animation', s: 'Concentrate to fired pellets, step by step: grinding, filtering, mixing, balling, travelling grate, rotary kiln and annular cooler.', ic: 'play', c: '#19b3b1', tag: 'New' },
       tool2: { href: 'pellet-critical.html', b: 'Pellet plant critical decisions · 3D', s: '49 critical situations in 12 plant areas: severity (A minutes, B shift, C days), why it matters and what to do, with the affected part of the plant lit up in 3D.', ic: 'warn', c: '#ff5a4a', tag: 'New' },
       tool: { href: 'pellet-predict.html', b: 'Pellet quality prediction', s: 'Predict green and fired pellet quality (CCS, TI, porosity, RI, swelling, RDI) and chemistry from concentrate, fineness, binder, flux and firing; compare with lab results, calibrate and get corrective actions.', ic: 'gauge', c: '#ff7a1a', tag: 'New' },
-      soon: ['Process overview: grinding, balling, travelling grate, rotary kiln and annular cooler', 'Pellet quality KPIs: CCS, tumbler index, porosity, reducibility and swelling', 'Shift checklists'] }
+      soon: [] },
+    oxygen: { img: 'oxygen', eb: 'Section 06', t: 'Oxygen plant',
+      lead: 'Air is compressed, cleaned and cooled to about −180 °C in the cold box, where distillation splits it into oxygen for blast furnace enrichment and LD converters, nitrogen for purging, PCI and inerting, and argon for ladles.',
+      tool4: { href: 'oxy-improve.html', b: 'Improvement plan · 3D', s: '10 oxygen plant improvement projects: power, recovery, venting, argon and backup, with benefit in Rs Cr/yr, capex, payback, NPV, ranking, 48-month roadmap and product and plant targets, each located on the plant in 3D.', ic: 'trend', c: '#27d07c', tag: 'New' },
+      tool3: { href: 'oxy-how.html', b: 'How oxygen and nitrogen are made · 3D animation', s: 'Air to oxygen, nitrogen and argon, step by step: intake, main air compressor, aftercooler, molecular sieve, booster, expansion turbine, heat exchanger, HP and LP columns, argon column, storage and supply to BF and SMS.', ic: 'play', c: '#19b3b1', tag: 'New' },
+      tool2: { href: 'oxy-critical.html', b: 'Oxygen plant critical decisions · 3D', s: '48 critical situations in 12 plant areas, including hydrocarbons in liquid oxygen, compressor surge, CO₂ breakthrough and nitrogen asphyxiation: severity (A minutes, B shift, C days), why it matters and what to do, lit up in 3D.', ic: 'warn', c: '#ff5a4a', tag: 'New' },
+      tool: { href: 'oxy-predict.html', b: 'Oxygen and nitrogen production prediction', s: 'Predict oxygen, nitrogen, argon and liquid production, recovery, power and specific power from air flow, ambient, compressor and cold box conditions; check supply against BF enrichment and SMS demand; calibrate with plant data.', ic: 'gauge', c: '#5ad1ff', tag: 'New' },
+      soon: [] }
   };
   function show() {
     var k = (location.hash || '#bf').slice(1); var s = S[k] || S.bf; if (!S[k]) k = 'bf';
@@ -108,6 +115,7 @@
     document.getElementById('wipText').textContent = s.tool
       ? 'More information for the ' + s.t.toLowerCase() + ' section is being prepared and will be added in a future update. The ' + s.tool.b + ' tool above is ready to use now.'
       : 'This section is being prepared. Information and tools for the pellet plant will be added in a future update.';
+    document.querySelector('.wipm').hidden = !s.soon.length;
     document.getElementById('soon').innerHTML = s.soon.map(function (x) { return '<li><b>Coming:</b> ' + x + '</li>'; }).join('');
     document.getElementById('wipN').textContent = s.soon.length + ' more coming';
     window.scrollTo(0, 0);

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How oxygen and nitrogen are made · 3D · Iron Making</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="pellet.css">
+<style>
+.rail{position:absolute;z-index:2;left:max(14px,env(safe-area-inset-left));right:calc(min(400px,38vw) + 30px);bottom:14px;display:flex;flex-direction:column;gap:8px}
+.steps{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
+.steps button{flex:none;font:600 12px var(--fb);color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;white-space:nowrap}
+.steps button[aria-current=true]{color:#1a0d03;background:var(--heat);border-color:var(--heat)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.prog{height:4px;background:#1b2833;border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--heat);transition:width .3s}
+@media (max-width:760px){.rail{right:10px;bottom:calc(46% + 20px)}}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Iron Making"><script src="pwa.js" defer></script></head>
+<body>
+<div class="stage" id="stage"><canvas id="c" aria-label="3D oxygen plant (air separation unit)"></canvas><div class="lbls" id="lbl"></div>
+ <div class="top"><nav class="imnav"><a href="section.html#oxygen">‹ Oxygen plant</a><a class="h" href="index.html">Iron Making home</a></nav>
+  <div><h1>How <span>oxygen and nitrogen</span> are made</h1><div class="sub">Cryogenic air separation plant in 3D · drag to rotate, pinch to zoom · tap a step</div></div></div>
+ <aside class="card" id="card" aria-live="polite"></aside>
+ <div class="rail"><div class="prog"><i id="prog"></i></div><div class="steps" id="steps" role="tablist"></div>
+  <div class="ctl"><button class="btn" id="prev">‹ Back</button><button class="btn pri" id="play" aria-pressed="false">▶ Play tour</button><button class="btn" id="next">Next ›</button><button class="btn" id="all">Whole plant</button></div></div>
+</div>
+<script src="lib/three.min.js"></script><script src="lib/orbit-controls.js"></script><script src="oxy3d.js"></script>
+<script>
+(function(){
+var STEPS=[
+ {z:'intake',t:'Air intake',s:'Clean air in',p:'Atmospheric air is the only raw material. It is drawn through a filter house placed away from stacks, coke oven gas vents and road traffic, so that dust and hydrocarbons stay out of the plant.',
+  d:[['Air composition','78.1 % N₂ · 20.9 % O₂ · 0.93 % Ar'],['Filter pressure drop','under 25 mbar'],['Air per t of O₂','about 4.5 to 5 t']],n:'Hydrocarbons (acetylene especially) that enter here can collect in liquid oxygen. Intake location is a safety decision, not only a civil one.'},
+ {z:'mac',t:'Main air compressor',s:'Biggest power user',p:'A multi-stage centrifugal compressor with intercoolers raises the air to about 5 to 6 bar. It uses most of the electricity of the whole plant.',
+  d:[['Discharge pressure','5 to 6.5 bar(a)'],['Share of plant power','70 to 80 %'],['Isothermal efficiency','70 to 75 %']],n:'Fouled intercoolers or a dirty intake filter quietly add 2 to 4 % to specific power.'},
+ {z:'dcac',t:'Direct contact aftercooler',s:'Cool and wash',p:'The hot compressed air is cooled to about 10 to 15 °C in a direct contact aftercooler. Chilled water from the evaporative cooler (using dry waste nitrogen) gives the last few degrees and washes out soluble impurities.',
+  d:[['Air out','10 to 15 °C'],['Water carry-over','none allowed'],['Chiller','evaporative, uses waste N₂']],n:'Cooler air holds less water, so the molecular sieve lasts longer between regenerations.'},
+ {z:'tsa',t:'Molecular sieve adsorbers',s:'Remove H₂O, CO₂ and hydrocarbons',p:'Two adsorber vessels filled with alumina and molecular sieve take turns: one cleans the air while the other is regenerated with hot waste nitrogen. Any CO₂ or water left would freeze in the cold box.',
+  d:[['CO₂ after sieve','under 1 ppm'],['Cycle time','4 to 8 h per vessel'],['Regeneration gas','150 to 250 °C waste N₂']],n:'CO₂ breakthrough is the classic cold-box killer: it blocks the heat exchanger passages with dry ice.'},
+ {z:'bac',t:'Booster air compressor',s:'Higher pressure for liquid',p:'Part of the clean air is boosted further. This high-pressure stream vaporises pumped liquid oxygen in the heat exchanger, and also feeds the expansion turbine.',
+  d:[['Boosted pressure','30 to 70 bar for LOX pumping'],['Share of air','25 to 40 %']],n:'Internal compression (pumped LOX) avoids a separate oxygen compressor and is safer.'},
+ {z:'turb',t:'Expansion turbine',s:'Make the cold',p:'A small stream of air expands through a turbine and does work. This removes heat and makes the refrigeration that keeps the cold box at about −180 °C and pays for liquid products.',
+  d:[['Inlet / outlet','−110 °C to −175 °C'],['Turbine efficiency','85 to 90 %'],['Braking','generator or booster']],n:'More turbine flow means more liquid product, but it costs separation recovery.'},
+ {z:'mhx',t:'Main heat exchanger',s:'Cool the air to near liquid',p:'Brazed aluminium plate-fin exchangers cool the incoming air against the cold product and waste streams leaving the cold box. Warm end and cold end temperature differences show how well it works.',
+  d:[['Air at cold end','about −172 °C'],['Warm end ΔT','2 to 4 K'],['Material','brazed aluminium']],n:'A growing warm-end ΔT means fouling or imbalance; it costs power and liquid.'},
+ {z:'hp',t:'High pressure column',s:'First separation',p:'Cold air enters the bottom of the HP column at about 5.5 bar. Nitrogen-rich vapour rises and oxygen-rich liquid collects at the bottom (about 35 % O₂). Pure nitrogen leaves the top.',
+  d:[['Pressure','5 to 6 bar(a)'],['Bottom liquid','35 to 40 % O₂'],['Top','almost pure N₂']],n:'This is where pressurised GAN for the plant can be taken directly.'},
+ {z:'lp',t:'LP column and main condenser',s:'Pure oxygen and nitrogen',p:'The main condenser reboiler links the two columns: HP nitrogen condenses while LP oxygen boils. The LP column, at about 1.3 bar, makes pure oxygen at its bottom and pure nitrogen at its top.',
+  d:[['Pressure','1.2 to 1.4 bar(a)'],['O₂ purity','95 to 99.6 %'],['N₂ purity','under 10 ppm O₂'],['Sump liquid','about −180 °C']],n:'The condenser sump must always be flooded. Never let liquid oxygen boil dry there: hydrocarbons concentrate and can ignite.'},
+ {z:'argon',t:'Crude argon column',s:'Third product',p:'A side stream rich in argon (about 8 to 12 %) is drawn from the LP column and separated in the argon column. Pure argon is used in steelmaking ladles and welding.',
+  d:[['Argon in air','0.93 %'],['Argon recovery','60 to 90 %'],['Product','under 2 ppm O₂']],n:'Argon recovery is very sensitive to oxygen purity: a small upset in the LP column empties the argon column.'},
+ {z:'tanks',t:'Liquid storage',s:'LOX, LIN and LAR',p:'Liquid products are stored in vacuum-insulated tanks. They back up gas supply when the cold box trips, and ambient vaporisers turn liquid back to gas quickly.',
+  d:[['Backup time','6 to 24 h of BF demand'],['Boil-off','0.1 to 0.3 % per day']],n:'Size the backup for your longest planned stop plus one unplanned trip.'},
+ {z:'gox',t:'Product supply',s:'To the blast furnace and SMS',p:'Gaseous oxygen goes to the blast furnace cold blast for oxygen enrichment, and at higher pressure to LD converters. Nitrogen goes for purging, BF top seals, coal injection, inerting and the coke oven.',
+  d:[['BF enrichment','2 to 6 % (about 40 to 70 Nm³/tHM)'],['LD oxygen','50 to 60 Nm³/t steel'],['N₂ uses','PCI, bell-less top, purging']],n:'Use BF model to see how oxygen enrichment changes flame temperature, coal rate and productivity.'}
+];
+var P=OX3D.mount(document.getElementById('c'),document.getElementById('lbl'),{});
+var cur=-1,timer=null,steps=document.getElementById('steps');
+steps.innerHTML=STEPS.map(function(s,i){return '<button role="tab" data-i="'+i+'">'+(i+1)+' · '+s.t+'</button>';}).join('');
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function show(i){cur=(i+STEPS.length)%STEPS.length;var s=STEPS[cur];P.focus(s.z,'#ff8a2a',(cur+1)+' · '+s.t);
+ document.getElementById('card').innerHTML='<div class="kick">Step '+(cur+1)+' of '+STEPS.length+' · '+esc(s.s)+'</div><h2>'+esc(s.t)+'</h2><p>'+esc(s.p)+'</p><dl>'+s.d.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl><div class="note">'+esc(s.n)+'</div><p class="mut small" style="margin:0">Typical values for steel-plant air separation units; your plant design decides the exact numbers.</p>';
+ [].forEach.call(steps.children,function(b,k){b.setAttribute('aria-current',k===cur);if(k===cur)b.scrollIntoView({block:'nearest',inline:'center'});});
+ document.getElementById('prog').style.width=((cur+1)/STEPS.length*100)+'%';}
+function play(on){var b=document.getElementById('play');clearInterval(timer);timer=null;b.setAttribute('aria-pressed',on);b.textContent=on?'❚❚ Pause':'▶ Play tour';
+ if(on){show(cur+1);timer=setInterval(function(){show(cur+1);},7000);}}
+steps.addEventListener('click',function(e){var b=e.target.closest('button');if(b){play(false);show(+b.dataset.i);}});
+document.getElementById('prev').onclick=function(){play(false);show(cur-1);};document.getElementById('next').onclick=function(){play(false);show(cur+1);};
+document.getElementById('play').onclick=function(){play(!timer);};
+document.getElementById('all').onclick=function(){play(false);P.clear();document.getElementById('card').innerHTML='<div class="kick">Whole plant</div><h2>Cryogenic air separation unit</h2><p>Air is filtered, compressed, cooled and cleaned, then chilled to about −175 °C in the cold box. Because nitrogen boils at −196 °C and oxygen at −183 °C, distillation in the HP and LP columns splits the air into oxygen, nitrogen and argon. Gas goes to the blast furnace and SMS; liquid is stored as backup.</p><p class="mut small">Tap any step below, or Play tour.</p>';};
+document.getElementById('all').click();
+})();
+</script>
+</body></html>

@@ -1,6 +1,6 @@
 # Iron Making
 
-**Blast furnace, sinter plant, coke oven and pellet plant tools in one app.**
+**Blast furnace, sinter plant, pellet plant, coke oven and oxygen plant tools in one app.**
 Designed & developed by **Niteen Kumar**.
 
 Iron Making is the update of the *BF Model* app. It works offline. Logins, files uploaded in the app, saved inputs and suggestions are backed up online to the app owner's Google Drive.
@@ -9,11 +9,11 @@ Iron Making is the update of the *BF Model* app. It works offline. Logins, files
 
 | Device | How |
 |---|---|
-| **Android phone** | [Google Play](https://play.google.com/store/apps/details?id=com.bfburdenmodel.ironmaking), or [download the APK](../../releases/latest) (`IronMaking-6.4.7-v194-PHONE-INSTALL.apk`). The 6.4.7 APK is test-signed with a new key: it installs next to the Google Play app, but not over an earlier APK from this page, so back up your inputs and uninstall the old GitHub app first. Google Play users update through Play. |
+| **Android phone** | [Google Play](https://play.google.com/store/apps/details?id=com.bfburdenmodel.app), or [download the APK](../../releases/latest) (`IronMaking-6.4.9-v196-PHONE-INSTALL.apk`). From 6.4.8 the APK is signed with the permanent app key: if you have an earlier APK from this page (6.4.9 or older), back up your inputs and uninstall it once; later APKs install over it. Google Play users update through Play. |
 | **iPhone / iPad** | Open [the web app](https://varunnifft.github.io/IRON-MAKING-through-sinter-pellet-cokeoven-/www/install.html) in **Safari** → Share → **Add to Home Screen**. Opens full screen and works offline. |
-| **Windows 10 / 11** | [Releases](../../releases/latest) → `IronMaking-6.4.7-Windows-x64.zip`, unzip, open `Iron Making.exe`. Or install from the web app in Edge / Chrome. |
-| **Mac** | [Releases](../../releases/latest) → `IronMaking-6.4.7-Mac-AppleSilicon.zip` (M1–M4) or `-Mac-Intel.zip`, unzip, drag to Applications, right-click → Open the first time. Or Safari → File → Add to Dock. |
-| **Office PC (no install)** | [Releases](../../releases/latest) → `IronMaking-6.4.7-Browser-NoInstall.zip`, unzip, open `Start Iron Making.html` in Edge or Chrome. |
+| **Windows 10 / 11** | [Releases](../../releases/latest) → `IronMaking-6.4.9-Windows-x64.zip`, unzip, open `Iron Making.exe`. Or install from the web app in Edge / Chrome. |
+| **Mac** | [Releases](../../releases/latest) → `IronMaking-6.4.9-Mac-AppleSilicon.zip` (M1–M4) or `-Mac-Intel.zip`, unzip, drag to Applications, right-click → Open the first time. Or Safari → File → Add to Dock. |
+| **Office PC (no install)** | [Releases](../../releases/latest) → `IronMaking-6.4.9-Browser-NoInstall.zip`, unzip, open `Start Iron Making.html` in Edge or Chrome. |
 
 An account is needed: create one in the app or log in with your BF Model account.
 
@@ -30,11 +30,15 @@ An account is needed: create one in the app or log in with your BF Model account
 - Tuyere watch (peephole looks, diagnosis, log, leak checks)
 - Know your water cooling requirement (heat load, flows, pumps, alarm limits)
 
-**Right Coal selection:** coal classifier (coke oven, PCI or power) · CSN lab · coke-oven blend with coke quality and BF effect · PCI coal · property guide
+**Select your coal:** coal classifier (coke oven, PCI or power) · CSN lab · coke-oven blend with coke quality and BF effect · PCI coal · property guide
 
 **Sinter plant:** Sinter Predict (quality prediction from blend and machine settings) · Sinter critical decisions with 3D plant · How sinter is made (3D)
 
-**Coke oven:** Coke Making (CSR, CRI, M40, M10, mass & heat balance) · Coke oven critical decisions with 3D battery · How coke is made (3D)
+**Pellet plant:** quality prediction · critical decisions · improvement plan · How pellets are made (3D)
+
+**Oxygen plant:** oxygen and nitrogen production prediction · critical decisions · improvement plan · 3D air separation tour
+
+**Coke oven:** Coke quality prediction with any number of coals (CSR, CRI, M40, M10, mass & heat balance) · Coal blend optimiser (least cost for your targets) · Coke oven critical decisions with 3D battery · How coke is made (3D)
 
 **Carbon footprint (CBAM):** per-plant direct and indirect CO₂ by mass balance, inputs by hand or from Excel / PDF / CSV.
 
@@ -45,7 +49,7 @@ app/              the app pages (same as inside the Android app), used by the Wi
 www/              hosted web app for iPhone, iPad and computers (GitHub Pages, installable, offline cache in sw.js)
 downloads/        Android APK and the no-install zips
 desktop/, tools/  Windows / Mac shell (Electron) and packaging script
-.github/workflows release.yml builds the Windows and Mac apps and publishes everything as a GitHub release (push a tag v6.4.7)
+.github/workflows release.yml builds the Windows and Mac apps and publishes everything as a GitHub release (push a tag v6.4.9)
 ```
 
 ## Website
@@ -56,6 +60,6 @@ desktop/, tools/  Windows / Mac shell (Electron) and packaging script
 
 ## Note
 
-Values and limits are typical published ranges, not your plant's or OEM's design. Check them against your plant SOP. Plant data is kept on your device and backed up to the app owner's Google Drive.
+Values and limits are typical published ranges, not your plant's or OEM's design. Check them against your plant SOP. Plant data is kept on your device and backed up to the app owner's Google Drive, and reports you create in the app are copied there too (see the privacy policy).
 
 © Niteen Kumar. All rights reserved.

@@ -112,7 +112,7 @@
     ev.preventDefault();
     if (!check(true)) return;
     var d = { name: f.name.value.trim(), company: f.company.value.trim(), topic: f.topic.value, message: f.message.value.trim(),
-      phone: okPhone() ? f.phone.value.trim() : '', email: okMail() ? f.email.value.trim() : '', app: 'Iron Making ' + (window.BF_APP_VERSION || '6.4.7') + (window.Android ? ' Android' : ' web') };
+      phone: okPhone() ? f.phone.value.trim() : '', email: okMail() ? f.email.value.trim() : '', app: 'Iron Making ' + (window.BF_APP_VERSION || '6.4.9') + (window.Android ? ' Android' : ' web') };
     send.disabled = true; send.textContent = 'Sending…'; hint.textContent = '';
     call(d).then(function (r) {
       wr('im.q.contact', { phone: d.phone, email: d.email });

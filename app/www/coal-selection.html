@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="fonts.css">
 <meta name="theme-color" content="#071426">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Right Coal selection</title>
+<title>Select your coal · Coal Selection Lab · Iron Making</title>
 <style>
 :root{--bg:#0e1116;--panel:#161b22;--panel2:#1c232c;--line:#2a323d;--tx:#e6edf3;--mut:#8b98a8;--acc:#ff8a3d;--cy:#4cc9f0;--gn:#4ade80;--rd:#f87171;--am:#fbbf24;color-scheme:dark}
 *{box-sizing:border-box}
@@ -127,8 +127,8 @@ table.ct input[type=number]{width:64px;background:#0d1117;color:var(--tx);border
 footer.fn{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:12px}
 </style>
 
-<header class="imbar"><button class="imbk" id="imBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" class="imic"><path d="M15 5l-7 7 7 7"/></svg></button><img id="nkLogo" src="img/nk-logo.png" alt="Niteen Kumar" title="Designed and developed by Niteen Kumar" draggable="false"><div class="imtt"><small>Iron Making · coal</small><b>Right Coal selection</b></div><a class="imhm" href="index.html" aria-label="Iron Making first page"><svg viewBox="0 0 24 24" aria-hidden="true" class="imic"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg><span>Iron Making</span></a></header>
-<header class="top"><h1>Right Coal selection</h1><p>How a steel plant decides whether a coal goes to the coke ovens, the blast-furnace PCI lance, or the power plant. Move any slider and watch the animation, the outputs and the sensitivity bars react.</p></header>
+<header class="imbar"><button class="imbk" id="imBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" class="imic"><path d="M15 5l-7 7 7 7"/></svg></button><img id="nkLogo" src="img/nk-logo.png" alt="Niteen Kumar" title="Designed and developed by Niteen Kumar" draggable="false"><div class="imtt"><small>Iron Making · coal</small><b>Select your coal</b></div><a class="imhm" href="index.html" aria-label="Iron Making first page"><svg viewBox="0 0 24 24" aria-hidden="true" class="imic"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg><span>Iron Making</span></a></header>
+<header class="top"><h1>Select your coal</h1><p>How a steel plant decides whether a coal goes to the coke ovens, the blast-furnace PCI lance, or the power plant. Move any slider and watch the animation, the outputs and the sensitivity bars react.</p></header>
 <nav class="tabs" id="tabs">
   <button data-tab="classifier" class="on">1 · Coal classifier</button>
   <button data-tab="csn">2 · CSN lab</button>
@@ -196,7 +196,7 @@ footer.fn{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mut);fo
 
 <!-- ============ 3. COKE OVEN ============ -->
 <section class="tab" id="tab-coke">
-  <div class="mhead"><h2>Coke-oven coal blend</h2><p>Mix four coals, tune the oven, and see the coke quality and the blast-furnace consequences. The fronts in the oven animation move in from the heating walls. Plastic-layer thickness follows fluidity, gas release follows VM and the pushing arrows follow CSN.</p></div>
+  <div class="mhead"><h2>Coke-oven coal blend</h2><p>Mix your coals (add as many as your blend has), tune the oven, and see the coke quality and the blast-furnace consequences. The fronts in the oven animation move in from the heating walls. Plastic-layer thickness follows fluidity, gas release follows VM and the pushing arrows follow CSN.</p></div>
   <div class="grid">
     <aside>
       <div class="panel"><h3>Blend shares (auto-balanced to 100 %)</h3><div id="bl-sh"></div>
@@ -566,34 +566,37 @@ const BL_O3=[
  {k:'cokeCost',label:'Coke cost (coal only)',unit:'$/t',dec:0,range:[250,420],good:'down'},
  {k:'fuelCost',label:'Coke cost per t hot metal',unit:'$/thm',dec:1,range:[100,200],good:'down'}];
 const BL_ALL=[...BL_O1,...BL_O2,...BL_O3];
-const BL_SH=COALS.map((c,i)=>({k:'sh'+i,label:c.name,min:0,max:100,step:1,dec:0,unit:' %'}));
+const BLC=()=>STATE.blend.coals, NB=()=>STATE.blend.coals.length;
+const blSh=()=>BLC().map((c,i)=>({k:'sh'+i,label:c.name,min:0,max:100,step:1,dec:0,unit:' %'}));
+const PAL=['#4cc9f0','#f6c453','#fb923c','#a78bfa','#34d399','#f472b6','#60a5fa','#facc15','#f87171','#2dd4bf','#c084fc','#a3e635','#fda4af','#93c5fd','#fdba74','#86efac','#d8b4fe','#fde68a','#67e8f9','#cbd5e1'];
 const BL_OPS=[
  {k:'moist',label:'Charge moisture',min:4,max:14,step:.5,unit:' %'},
  {k:'crush',label:'Crushing: % under 3 mm',min:70,max:95,step:1,dec:0,unit:' %'},
  {k:'flue',label:'Flue (heating wall) temperature',min:1200,max:1350,step:5,dec:0,unit:' °C'}];
 const BL_PRE=[['Base blend',[40,30,15,15]],['Premium (more HCC)',[60,10,10,20]],['Cost-cut (less HCC)',[20,50,20,10]],['High-VM drift',[30,20,45,5]]];
 const cl=inp=>({sh:[...inp.sh],coals:inp.coals,ops:{...inp.ops},off:{...inp.off}});
-function shareDriver(i){return {label:COALS[i].short+' share ±5 pts',ap:(inp,d)=>{const x=cl(inp),tot=x.sh.reduce((a,b)=>a+b,0)||1,sh=x.sh.map(v=>v/tot*100),nv=clamp(sh[i]+d*5,0,100),rest=100-sh[i];
-  x.sh=sh.map((v,j)=>j===i?nv:(rest>0?v*(100-nv)/rest:(100-nv)/3));return x;}};}
+function shareDriver(i){return {label:BLC()[i].short+' share ±5 pts',ap:(inp,d)=>{const x=cl(inp),tot=x.sh.reduce((a,b)=>a+b,0)||1,sh=x.sh.map(v=>v/tot*100),nv=clamp(sh[i]+d*5,0,100),rest=100-sh[i];
+  x.sh=sh.map((v,j)=>j===i?nv:(rest>0?v*(100-nv)/rest:(100-nv)/Math.max(1,sh.length-1)));return x;}};}
 const opD=(label,k,st)=>({label,ap:(inp,d)=>{const x=cl(inp);x.ops[k]+=d*st;return x;}});
 const offD=(label,k,st)=>({label,ap:(inp,d)=>{const x=cl(inp);x.off[k]=(x.off[k]||0)+d*st;return x;}});
-const BL_DRV=[...COALS.map((c,i)=>shareDriver(i)),opD('Charge moisture ±1 %','moist',1),opD('Crushing ±3 pts','crush',3),opD('Flue temp ±20 °C','flue',20),
+let BL_DRV;const blDrvOther=()=>[opD('Charge moisture ±1 %','moist',1),opD('Crushing ±3 pts','crush',3),opD('Flue temp ±20 °C','flue',20),
  offD('Ash ±1 pt (all coals)','ash',1),offD('VM ±1 pt (all coals)','vm',1),offD('Sulphur ±0.1 (all)','s',.1),offD('CSN ±1 (all coals)','csn',1),offD('Fluidity ±0.3 (all)','mf',.3),offD('Ro ±0.05 (all coals)','ro',.05),offD('Inerts ±3 pts (all)','ti',3)];
+const blDrv=()=>(BL_DRV=[...BLC().map((c,i)=>shareDriver(i)),...blDrvOther()]);blDrv();;
 const BL_T=['csr','cokeAsh','cokeRate','cokeCost','fuelCost','prod'].map(k=>BL_ALL.find(d=>d.k===k));
-const blendInputs=()=>{const I=STATE.blend.in;return {sh:[I.sh0,I.sh1,I.sh2,I.sh3],coals:STATE.blend.coals,ops:{moist:I.moist,crush:I.crush,flue:I.flue},off:{}};};
+const blendInputs=()=>{const I=STATE.blend.in;return {sh:BLC().map((c,i)=>+I['sh'+i]||0),coals:STATE.blend.coals,ops:{moist:I.moist,crush:I.crush,flue:I.flue},off:{}};};
 let blSel='csr';
 function balanceShares(k){
-  const I=STATE.blend.in,i=+k.slice(2),v=I[k],others=[0,1,2,3].filter(j=>j!==i),rest=others.reduce((a,j)=>a+I['sh'+j],0);
-  others.forEach(j=>{I['sh'+j]=rest>0?I['sh'+j]*(100-v)/rest:(100-v)/3;});
+  const I=STATE.blend.in,i=+k.slice(2),v=I[k],others=BLC().map((c,j)=>j).filter(j=>j!==i),rest=others.reduce((a,j)=>a+(+I['sh'+j]||0),0);if(!others.length){I[k]=100;return;}
+  others.forEach(j=>{I['sh'+j]=rest>0?(+I['sh'+j]||0)*(100-v)/rest:(100-v)/others.length;});
   others.forEach(j=>I['sh'+j]=Math.round(I['sh'+j]));
-  const sum=[0,1,2,3].reduce((a,j)=>a+I['sh'+j],0);I['sh'+others[0]]+=100-sum;
+  const sum=BLC().reduce((a,c,j)=>a+I['sh'+j],0);I['sh'+others[0]]+=100-sum;
   I['sh'+others[0]]=Math.max(0,I['sh'+others[0]]);
 }
 function renderBlend(){
   const inp=blendInputs(),out=cokeModel(inp),base=STATE.base.blend;
   updateOutputs($('#bl-o1'),BL_O1,out,base);updateOutputs($('#bl-o2'),BL_O2,out,base);updateOutputs($('#bl-o3'),BL_O3,out,base);
   const tot=inp.sh.reduce((a,b)=>a+b,0)||1;
-  $('#bl-stack').innerHTML=COALS.map((c,i)=>`<div style="flex-grow:${Math.max(inp.sh[i]/tot*100,.001)};background:${c.col}">${inp.sh[i]/tot>.07?c.short+' '+Math.round(inp.sh[i]/tot*100)+'%':''}</div>`).join('');
+  $('#bl-stack').innerHTML=BLC().map((c,i)=>`<div style="flex-grow:${Math.max(inp.sh[i]/tot*100,.001)};background:${c.col}">${inp.sh[i]/tot>.07?c.short+' '+Math.round(inp.sh[i]/tot*100)+'%':''}</div>`).join('');
   A.oven={vm:out.vm,mf:out.mf,csn:out.csn,csr:out.csr,flue:inp.ops.flue,ctime:out.ctime,ash:out.cokeAsh};
   drawPores(out);
   const sens=(over,x0,x1,xn)=>x=>cokeModel({...cl(inp),off:over(x)}).csr;
@@ -606,18 +609,25 @@ function renderBlend(){
 }
 function initBlend(){
   const I=STATE.blend.in;
-  buildSliders($('#bl-sh'),BL_SH,I,k=>{balanceShares(k);syncSliders($('#bl-sh'),I);renderBlend();});
+  BLC().forEach((c,i)=>{if(I['sh'+i]==null)I['sh'+i]=0;});
+  buildSliders($('#bl-sh'),blSh(),I,k=>{balanceShares(k);syncSliders($('#bl-sh'),I);renderBlend();});
   buildSliders($('#bl-ops'),BL_OPS,I,renderBlend);
-  $('#bl-leg').innerHTML=COALS.map(c=>`<span><i style="background:${c.col}"></i>${c.name}</span>`).join('');
+  $('#bl-leg').innerHTML=BLC().map(c=>`<span><i style="background:${c.col}"></i>${c.name}</span>`).join('');
   $('#bl-presets').innerHTML=BL_PRE.map((p,i)=>`<button class="pbtn preset" data-i="${i}" type="button">${p[0]}</button>`).join('');
-  $('#bl-presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;BL_PRE[+b.dataset.i][1].forEach((v,j)=>I['sh'+j]=v);syncSliders($('#bl-sh'),I);renderBlend();save();};
+  $('#bl-presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;BLC().forEach((c,j)=>I['sh'+j]=0);BL_PRE[+b.dataset.i][1].forEach((v,j)=>{if(j<NB())I['sh'+j]=v;});syncSliders($('#bl-sh'),I);renderBlend();save();};
   buildOutputs($('#bl-o1'),BL_O1);buildOutputs($('#bl-o2'),BL_O2);buildOutputs($('#bl-o3'),BL_O3);
   const P=[['ash','Ash %',.1],['vm','VM %',.1],['s','S %',.01],['csn','CSN',.5],['mf','log MF',.1],['ro','Ro %',.01],['ti','Inerts %',1],['price','$/t',5]];
-  $('#bl-tbl').innerHTML=`<table class="ct"><tr><th>Coal</th>${P.map(p=>`<th>${p[1]}</th>`).join('')}</tr>${STATE.blend.coals.map((c,i)=>`<tr><td><span class="sw" style="background:${c.col}"></span>${c.name}</td>${P.map(p=>`<td><input type="number" step="${p[2]}" data-i="${i}" data-k="${p[0]}" value="${c[p[0]]}" aria-label="${c.short} ${p[1]}"></td>`).join('')}</tr>`).join('')}</table>`;
-  $('#bl-tbl').oninput=e=>{const t=e.target;if(t.tagName!=='INPUT'||t.value==='')return;STATE.blend.coals[+t.dataset.i][t.dataset.k]=+t.value;renderBlend();save();};
+  $('#bl-tbl').innerHTML=`<table class="ct"><tr><th>Coal</th>${P.map(p=>`<th>${p[1]}</th>`).join('')}</tr>${STATE.blend.coals.map((c,i)=>`<tr><td style="white-space:nowrap"><span class="sw" style="background:${c.col}"></span><input type="text" data-i="${i}" data-k="name" value="${String(c.name).replace(/"/g,'&quot;')}" aria-label="Coal ${i+1} name" style="width:150px;text-align:left">${NB()>1?`<button class="pbtn" type="button" data-rm="${i}" title="Remove this coal" style="margin-left:4px;padding:2px 8px">×</button>`:''}</td>${P.map(p=>`<td><input type="number" step="${p[2]}" data-i="${i}" data-k="${p[0]}" value="${c[p[0]]}" aria-label="${c.short} ${p[1]}"></td>`).join('')}</tr>`).join('')}</table>${NB()<20?'<button class="pbtn" type="button" id="blAdd" style="margin-top:8px">+ Add coal '+(NB()+1)+'</button>':''}`;
+  $('#bl-tbl').onclick=e=>{const a=e.target.closest('#blAdd'),r=e.target.closest('[data-rm]');
+    if(a){const n=NB(),t=BLC().reduce((o,c)=>{for(const k of ['ash','vm','s','csn','mf','ro','ti','price'])o[k]+=c[k]/n;return o;},{ash:0,vm:0,s:0,csn:0,mf:0,ro:0,ti:0,price:0});
+      for(const k in t)t[k]=Math.round(t[k]*100)/100;BLC().push({id:'c'+Date.now(),name:'Coal '+(n+1),short:'C'+(n+1),col:PAL[n%PAL.length],...t});I['sh'+n]=0;blDrv();initBlend();save();return;}
+    if(r){const j=+r.dataset.rm,sh=BLC().map((c,k)=>+I['sh'+k]||0);sh.splice(j,1);BLC().splice(j,1);for(let k=0;k<=sh.length;k++)delete I['sh'+k];
+      const tt=sh.reduce((x,y)=>x+y,0)||1;sh.forEach((v,k)=>I['sh'+k]=Math.round(v/tt*100));if(sh.length)I.sh0+=100-sh.reduce((x,v,k)=>x+I['sh'+k],0);blDrv();initBlend();save();}};
+  $('#bl-tbl').oninput=e=>{const t=e.target;if(t.tagName!=='INPUT'||t.value==='')return;const c=STATE.blend.coals[+t.dataset.i];if(t.dataset.k==='name'){c.name=t.value;c.short=t.value.slice(0,8);$('#bl-leg').innerHTML=BLC().map(c=>`<span><i style="background:${c.col}"></i>${c.name}</span>`).join('');save();return;}c[t.dataset.k]=+t.value;renderBlend();save();};
+  $('#bl-tbl').onchange=e=>{if(e.target.dataset&&e.target.dataset.k==='name'){blDrv();initBlend();}};
   $('#bl-tsel').innerHTML=BL_T.map(d=>`<option value="${d.k}">${d.label}</option>`).join('');
   $('#bl-tsel').onchange=e=>{blSel=e.target.value;renderBlend();};
-  tornadoInit($('#bl-torn'),BL_DRV);
+  blDrv();tornadoInit($('#bl-torn'),BL_DRV);
   if(!STATE.base.blend)STATE.base.blend=cokeModel(blendInputs());
   $('#blSet').onclick=()=>{STATE.base.blend=cokeModel(blendInputs());renderBlend();save();};
   $('#blClr').onclick=()=>{STATE.base.blend=null;renderBlend();save();};

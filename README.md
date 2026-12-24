@@ -9,7 +9,7 @@ Iron Making is the update of the *BF Model* app. It works offline. Logins, files
 
 | Device | How |
 |---|---|
-| **Android phone** | [Google Play](https://play.google.com/store/apps/details?id=com.bfburdenmodel.app), or [download the APK](../../releases/latest) (`IronMaking-6.4.9-v196-PHONE-INSTALL.apk`). From 6.4.8 the APK is signed with the permanent app key: if you have an earlier APK from this page (6.4.9 or older), back up your inputs and uninstall it once; later APKs install over it. Google Play users update through Play. |
+| **Android phone** | [Google Play](https://play.google.com/store/apps/details?id=com.bfburdenmodel.app), or [download the APK](../../releases/latest) (`IronMaking-6.4.9-v196-PHONE-INSTALL.apk`). From 6.4.9 the APK is signed with the permanent app key: if you have an earlier APK from this page (6.4.7 or older), back up your inputs and uninstall it once; later APKs install over it. Google Play users update through Play. |
 | **iPhone / iPad** | Open [the web app](https://varunnifft.github.io/IRON-MAKING-through-sinter-pellet-cokeoven-/www/install.html) in **Safari** → Share → **Add to Home Screen**. Opens full screen and works offline. |
 | **Windows 10 / 11** | [Releases](../../releases/latest) → `IronMaking-6.4.9-Windows-x64.zip`, unzip, open `Iron Making.exe`. Or install from the web app in Edge / Chrome. |
 | **Mac** | [Releases](../../releases/latest) → `IronMaking-6.4.9-Mac-AppleSilicon.zip` (M1–M4) or `-Mac-Intel.zip`, unzip, drag to Applications, right-click → Open the first time. Or Safari → File → Add to Dock. |

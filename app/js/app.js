@@ -79,9 +79,9 @@
 
   // ---------- sinter machine ----------
   // The model's sensitivities were fitted on drive frequency (Hz). The app works in pallet speed (m/min) and converts
-  // with the machine's m/min-per-Hz factor. 0.0656 makes the DPR average (18.76 Hz) equal the pallet speed implied by
-  // the DPR charge rate on a 120 m2, 3 m wide strand at 600 mm bed.
-  var K_DEFAULT = 0.0656;
+  // with the machine's m/min-per-Hz factor. 0.0615 makes the sample plant's 20 Hz equal 1.23 m/min,
+  // a common pallet speed for a 120 m2, 3 m wide strand at 600 mm bed.
+  var K_DEFAULT = 0.0615;
   var MACHINES = [
     { id: 'small', l: 'Small strand (up to 90 m², 2.5 m wide)', area: 60, width: 2.5 },
     { id: 'medium', l: 'Medium strand (90–220 m², 3 m wide)', area: 120, width: 3 },
@@ -226,7 +226,7 @@
   function gapFill() {
     var A = {}, own = !isDemo(), inp = state.inp, a = avgDay(), N = days.length, d0 = defaultInputs();
     MACH.forEach(function (p, j) {
-      var ref = p.k === 'speed' ? hzToMpm(a.mach[0]) : a.mach[j], why = 'plant average of the ' + N + ' reference DPR days, ' + f(ref, p.d) + ' ' + p.u;
+      var ref = p.k === 'speed' ? hzToMpm(a.mach[0]) : a.mach[j], why = 'average of the ' + N + ' sample days, ' + f(ref, p.d) + ' ' + p.u;
       if (blank(inp[p.k]) || (p.k === 'speed' && !(inp[p.k] > 0))) { inp[p.k] = ref; A[p.k] = why; }
       else if (own && !given(p.k) && (near(inp[p.k], ref) || near(inp[p.k], d0[p.k]))) A[p.k] = why;
     });
@@ -506,7 +506,7 @@
       acc('norm', '6. Plant normals & targets', 'advanced', normals) +
       '</div>';
     h += '<button class="btn primary block" id="btnPredict" style="padding:14px;font-size:16px">Review &amp; predict →</button>' +
-      '<p class="muted small" style="text-align:center">Model: Sinter Prediction Module v2 (mass balance + literature sensitivities, calibrated on ' + days.length + ' DPR days)</p>';
+      '<p class="muted small" style="text-align:center">Model: Sinter Prediction Module v2 (mass balance + literature sensitivities, calibrated on ' + days.length + ' sample days)</p>';
     m.innerHTML = h;
     renderChem(ORD[0]);
     bindInputs(m);
@@ -1484,7 +1484,7 @@
         break;
       case 'prod':
         R.push(hi ? 'Higher yield (less return fines) or faster machine than assumed.' : 'Lower yield (more return fines / dust), machine stoppages or slower speed.');
-        A.push('Check machine availability and return-fines balance; the yield factor is ' + f(M[26], 3) + ' from the DPR days.');
+        A.push('Check machine availability and return-fines balance; the yield factor is ' + f(M[26], 3) + ' from the sample days.');
         break;
     }
     R.push('Laboratory sampling / analysis error – repeat the analysis if the deviation is unexpected.');
@@ -1638,12 +1638,12 @@
     h += '<div class="card"><h2>Extra parameters to log</h2><p class="sub">Ranked by accuracy gain (from the module\'s Param_Suggest sheet).</p><div class="tbl-wrap"><table class="t"><tr><th>Pri.</th><th>Parameter</th><th>Improves</th></tr>' +
       SD.paramSuggest.filter(function (x) { return x[1]; }).map(function (x) { return '<tr><td><span class="pill">' + esc(x[0]) + '</span></td><td>' + esc(x[1]) + ' <span class="muted small">' + esc(x[2] || '') + '</span><div class="muted small">' + esc(x[6] || '') + ' · ' + esc(x[7] || '') + '</div></td><td class="small">' + esc(x[5] || '') + '</td></tr>'; }).join('') + '</table></div></div>';
     h += '<div class="card"><h2>How the prediction works</h2><ul class="small" style="padding-left:18px">' +
-      '<li><b>Chemistry</b>: mass balance – wet usage → dry mass (moisture) → burn-off (LOI, fixed C + VM) → oxides / sinter mass, then shifted by the average error vs your DPR actuals.</li>' +
+      '<li><b>Chemistry</b>: mass balance – wet usage → dry mass (moisture) → burn-off (LOI, fixed C + VM) → oxides / sinter mass, then shifted by the average error against the actual analysis of the days loaded.</li>' +
       '<li><b>FeO, TI, size</b>: plant average + sensitivity × (driver − plant average). Drivers: basicity, Al₂O₃, MgO, fuel carbon, fines, speed, BTP, bed height, moisture, ore LOI, lime, coke size, ignition, suction, return fines.</li>' +
       '<li><b>RDI, RI, SI, AI</b>: same method, anchored to lab results (placeholder until you re-anchor on the Lab check page).</li>' +
       '<li><b>Target recipe</b>: the backward raw-mix calculation (Siemens VAI). One material per target is adjusted by Newton steps on this same model until basicity, MgO, FeO, Fe or SiO₂ reach your targets.</li>' +
       '<li><b>Harmonic diameter Dh</b>: 1 / Σ(xᵢ / dᵢ) over the size classes (class sizes 55, 45, 32.5, 17.5, 8 and 3 mm). Fewer fines give a higher Dh and a more permeable blast-furnace burden.</li>' +
-      '<li><b>Production</b>: mass-balance sinter × yield factor ' + f(cal.M[26], 3) + ', or machine basis (DPR production × speed × bed).</li>' +
+      '<li><b>Production</b>: mass-balance sinter × yield factor ' + f(cal.M[26], 3) + ', or machine basis (production × speed × bed of the days loaded).</li>' +
       '<li><b>Test standards</b>: ISO 3271 (TI), ISO 4696-1 (RDI), ISO 4695 / JIS M8713 (RI), ISO 4700 (SI).</li></ul>' +
       '<p class="muted small">Coefficients are literature values, not fitted to your plant. Once 20–30 days of RDI/RI are logged, re-fit them in the Excel module.</p></div>';
     h += '<div class="card"><h2>Reset</h2><p class="sub">Clear all inputs, lab results, chemistry edits and anchors.</p><button class="btn ghost" id="resetAll">Reset app data</button></div>';
@@ -1682,7 +1682,7 @@
         L.rows.map(function (x) { var A = ANCH.find(function (y) { return y.k === x.k; }); return '<tr><td><b>' + A.l + '</b></td><td class="n">' + f(x.oldA, 1) + '→<b>' + f(x.newA, 1) + '</b></td><td class="n">' + f(x.before, 1) + '</td><td class="n"><b>' + f(x.after, 1) + '</b></td>' + (L.rows.some(function (y) { return y.lab != null; }) ? '<td class="n">' + (x.lab == null ? '–' : f(x.lab, 1)) + '</td>' : '') + '</tr>'; }).join('') +
         '</table></div>' + (hasRes ? '<div class="row wrap" style="margin-top:8px"><button class="btn" data-go="results">See all results →</button><button class="btn" data-go="lab">Lab check →</button></div>' : '') + '</div>';
     }
-    h += '<div class="card"><h2>Re-anchor RDI / RI / SI / AI</h2><p class="sub">The module\'s DPR has no RDI, RI, SI or AI data, so the model starts from placeholder plant averages. Enter your plant\'s typical value (for example last month\'s average), or use the value worked out from your latest lab result, then tap Re-anchor. Leave a box empty to keep it as it is.</p>' +
+    h += '<div class="card"><h2>Re-anchor RDI / RI / SI / AI</h2><p class="sub">The sample days have no RDI, RI, SI or AI data, so the model starts from placeholder plant averages. Enter your plant\'s typical value (for example last month\'s average), or use the value worked out from your latest lab result, then tap Re-anchor. Leave a box empty to keep it as it is.</p>' +
       '<div class="tbl-wrap"><table class="t"><tr><th></th><th class="n">Model now</th><th class="n">From lab</th><th>Your plant</th></tr>' +
       ANCH.map(function (x) {
         var fl = labFor(x), cur = cal.M[x.a], anch = isFinite(state.anchors[x.k]);
@@ -1698,7 +1698,7 @@
       '<div class="row wrap" style="gap:10px"><label class="af" style="flex:1;min-width:120px"><span>Suction area (m²)</span><input id="mcArea" inputmode="decimal" value="' + tvn(mc.area) + '"></label>' +
       '<label class="af" style="flex:1;min-width:120px"><span>Pallet width (m)</span><input id="mcWidth" inputmode="decimal" value="' + tvn(mc.width) + '"></label></div>' +
       '<label class="af"><span>Speed factor (m/min per Hz of drive)</span><input id="mcK" inputmode="decimal" value="' + tvn(mc.k) + '"></label>' +
-      '<p class="muted small">Machine speed is entered in m/min. The model was fitted on the drive frequency in the DPR (Hz), so it needs your factor = pallet speed ÷ drive frequency. Work it out:</p>' +
+      '<p class="muted small">Machine speed is entered in m/min. The model was fitted on the drive frequency (Hz), so it needs your factor = pallet speed ÷ drive frequency. Work it out:</p>' +
       '<div class="row wrap" style="gap:8px;align-items:flex-end"><label class="af" style="flex:1;min-width:100px"><span>Pallet speed (m/min)</span><input id="mcV" inputmode="decimal"></label><label class="af" style="flex:1;min-width:100px"><span>at drive (Hz)</span><input id="mcHz" inputmode="decimal"></label><button class="btn small" id="mcCalc">Work out</button></div>' +
       '<div class="row wrap" style="margin-top:8px"><button class="btn primary" id="mcSave">Save machine</button><button class="btn ghost" id="mcDef">Module default</button></div></div>';
     m.innerHTML = h;
@@ -1743,7 +1743,7 @@
       '<div class="card"><h2>Account server</h2><p class="sub">Web app URL of the Google Apps Script backend (ends in /exec). When it is set, every user must register with an e-mail OTP.</p>' +
       '<label class="af"><span>Server URL</span><input id="adUrl" value="' + esc(A.backend()) + '" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="none"></label>' +
       '<div class="row wrap"><button class="btn primary" id="adUrlSave">Save URL</button><button class="btn" id="adUrlTest">Test connection</button></div><p class="small" id="adUrlMsg"></p></div>' +
-      '<div class="card"><h2>Published results to Google Drive</h2><p class="sub">Web app URL of the <b>Sinter quality prediction – Results to Drive</b> Apps Script (ends in /exec). Every prediction where at least ' + (window.SP_CONFIG.publishMinUserPct || 95) + ' % of the inputs are the user\'s own data is saved to your Drive, with the Master Sheet of that time. Blank = use the account server URL. Copy it to other devices with Settings backup, or have it built into the app.</p>' +
+      '<div class="card"><h2>Results that users send you</h2><p class="sub">Web app URL of the <b>Sinter quality prediction – Results to Drive</b> Apps Script (ends in /exec). When a user taps "Send this result to the app owner", the result and its Master Sheet are saved to your Drive. Nothing is sent without that tap. Blank = use the account server URL. Copy it to other devices with Settings backup, or have it built into the app.</p>' +
       '<label class="af"><span>Drive web app URL</span><input id="adDrive" value="' + esc(A.setDriveUrl ? (localStorage.getItem('sp.driveUrl') ? JSON.parse(localStorage.getItem('sp.driveUrl')) : '') : '') + '" placeholder="' + esc(A.driveUrl() || 'https://script.google.com/macros/s/…/exec') + '" autocapitalize="none"></label>' +
       '<div class="row wrap"><button class="btn primary" id="adDriveSave">Save</button><button class="btn" id="adDriveTest">Test connection</button></div><p class="small" id="adDriveMsg"></p></div>' +
       '<div class="card"><h2>Guest access</h2><p class="sub">Users can tap “Use the app without login” on the login screen; login and registration stay optional. Turn this off on a device to require login there.</p>' +

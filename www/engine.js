@@ -11,23 +11,23 @@
 
   // name, group, sheet, source filter, key column, title keyword, exclude keyword, ash key, default qty, default chem
   var MATERIALS = [
-    ["PELLET", "Pellet", "Ferrous", "Pellets|Pellet|BF Pellets", "", "FET", "PELLET", "NUT", null, 4049.5, [3.03, 0, 62.48, 0.74, 0.36, 5.32, 3.22, 0.32, 0.06, 0.01, 0.14, 0.08]],
-    ["SINTER", "Sinter", "Ferrous", "Sinter|BF Sinter", "", "FET", "SINTER ANALYSIS", "PRODUCTION", null, 22428, [1.2, 0, 53.74, 11.58, 2.17, 6.24, 2.97, 0.28, 0.01, 0.008, 0.15, 0.183]],
-    ["APHATU", "Iron ore lump 2", "Ferrous", "", "", "FET", "", "", null, 0, [4.13, 0, 64.76, 0.07, 0.04, 2.72, 1.54, 0.38, 0.06, 0.01, 0.115, 0.06]],
-    ["TATA", "Iron ore lump / CLO", "Ferrous", "I Ore Lump (CLO)|Iron Ore|CLO|Ore", "", "FET", "IRON ORE|ORE LUMP|ORE CLO", "", null, 4672.5, [2.09, 0, 64.49, 0.08, 0.04, 2.14, 1.97, 0.07, 0.03, 0.014, 0.17, 0]],
-    ["ACC_COLLER", "Accretion", "Ferrous", "PSB|Accretion", "", "FET", "ACCRETION", "", null, 0, [1.94, 0, 37.33, 0.001, 0.01, 38.56, 4.75, 0.25, 0.06, 0.01, 0.14, 0]],
-    ["PSB_ACC", "Accretion 2", "Ferrous", "", "", "FET", "", "", null, 0, [1.94, 0, 37.33, 1.85, 0.84, 38.56, 4.75, 0.25, 0.06, 0.01, 0.14, 0]],
-    ["LIMESTONE", "Limestone", "Flux", "Limestone|LST", "", "CAO", "LIMESTONE", "", null, 0, [1.5, 0, 0, 52.05, 1.92, 4.96, 1, 0.01, 0.01, 0.07, 0.3, 0]],
-    ["DOLO", "Dolomite", "Flux", "DOLOMITE|Dolo", "", "CAO", "DOLOMITE", "", null, 0, [1.24, 0, 0, 30.26, 21.3, 1.02, 1.12, 0, 0, 0.07, 0.3, 0]],
-    ["MN", "Mn ore", "Flux", "", "", "FET", "", "", null, 0, [0.5, 0, 30, 0, 0, 3, 4.9, 32, 0.01, 0.01, 0.343, 0]],
-    ["QTZ", "Quartzite", "Flux", "QUARTZITE|Quartz|QTZ", "", "SIO2", "QUARTZ", "", null, 420, [2.1, 0, 0.6, 0, 0, 94.58, 0.71, 0, 0, 0.01, 0.086, 0]],
-    ["PYROX", "Pyroxenite", "Flux", "Pyroxinite|Pyroxenite|Pyroxinate", "", "SIO2", "PYROX", "", null, 0, [5.34, 0, 15.64, 0.68, 31.86, 36.27, 2.42, 0, 0, 0, 0, 0]],
-    ["COAL", "PCI coal", "Fuel", "PCI|PCI Coal|Coal|CDI", "", "ASH", "PCI|CDI|COAL ANALYSIS", "COKE", "PCI", 3628.571428571428, [0.55, 84.25, 0, 0.62, 0.29, 6, 4, 0, 0.06, 0.6, 0.176, 0]],
-    ["COKE1", "Coke 1 (main)", "Fuel", "Coke|BF Coke|Coke Report", "SSPL", "ASH", "COKE ANALYSIS|COKE REPORT", "NUT", "COKE1", 4200, [7, 85.41, 1.25, 0.457296, 0.146988, 7.520886, 3.386168, 0, 0.052, 1, 0.38, 0]],
-    ["COKE2", "Coke 2 (yard)", "Fuel", "Coke|BF Coke|Coke Report", "IND", "ASH", "COKE ANALYSIS|COKE REPORT", "NUT", "COKE2", 1800, [7, 84.49, 1.16, 0.52, 0.17, 8.58, 3.85, 0, 0.044, 0.98, 0.38, 0]],
-    ["COKE3", "Coke 3 (special)", "Fuel", "Coke|BF Coke|Coke Report", "NMDC", "ASH", "COKE ANALYSIS|COKE REPORT", "NUT", "COKE3", 0, [8, 84.61, 1.3825, 0.53088, 0.17064, 8.73108, 3.93104, 0, 0.055, 0.67, 0.38, 0]],
-    ["COKE4", "Coke 4", "Fuel", "Coke|BF Coke|Coke Report", "MAHA", "ASH", "COKE ANALYSIS|COKE REPORT", "NUT", "COKE4", 0, [8, 84.25, 1.2763422, 0.461076, 0.167664, 8.272422, 3.636213, 0, 0.06, 0.67, 0.38, 0]],
-    ["NUT", "Nut coke", "Fuel", "Nut Coke|NutCoke|Nut", "", "ASH", "NUT COKE", "", "NUT", 860, [16, 79.55, 0.7, 0.67235, 0.23052, 9.843204, 5.555532, 0, 0.06, 0.6, 0.16, 0]]
+    ["PELLET", "Pellet", "Ferrous", "Pellets|Pellet|BF Pellets", "", "FET", "PELLET", "NUT", null, 4500, [2, 0, 63, 1, 0.5, 4.5, 2.5, 0.2, 0.05, 0.01, 0.1, 0.08]],
+    ["SINTER", "Sinter", "Ferrous", "Sinter|BF Sinter", "", "FET", "SINTER ANALYSIS", "PRODUCTION", null, 21000, [1, 0, 55, 10.5, 2.2, 5.6, 2.6, 0.3, 0.05, 0.01, 0.12, 0.15]],
+    ["ORE2", "Iron ore lump 2", "Ferrous", "", "", "FET", "", "", null, 0, [3, 0, 62, 0.1, 0.1, 3.8, 2.8, 0.2, 0.06, 0.01, 0.1, 0.1]],
+    ["ORE1", "Iron ore lump / CLO", "Ferrous", "I Ore Lump (CLO)|Iron Ore|CLO|Ore", "", "FET", "IRON ORE|ORE LUMP|ORE CLO", "", null, 4500, [3, 0, 63.5, 0.1, 0.1, 3, 2.5, 0.1, 0.05, 0.01, 0.1, 0.1]],
+    ["ACC1", "Accretion", "Ferrous", "Accretion", "", "FET", "ACCRETION", "", null, 0, [2, 0, 40, 1, 0.5, 33, 5, 0.3, 0.06, 0.02, 0.15, 0]],
+    ["ACC2", "Accretion 2", "Ferrous", "", "", "FET", "", "", null, 0, [2, 0, 42, 2, 1, 30, 5, 0.3, 0.06, 0.02, 0.15, 0]],
+    ["LIMESTONE", "Limestone", "Flux", "Limestone|LST", "", "CAO", "LIMESTONE", "", null, 0, [1, 0, 0, 52, 1.5, 3, 0.8, 0, 0.01, 0.05, 0.2, 0]],
+    ["DOLO", "Dolomite", "Flux", "DOLOMITE|Dolo", "", "CAO", "DOLOMITE", "", null, 0, [1, 0, 0, 30, 20, 2, 0.8, 0, 0.01, 0.05, 0.2, 0]],
+    ["MN", "Mn ore", "Flux", "", "", "FET", "", "", null, 0, [2, 0, 20, 0.5, 0.5, 8, 6, 30, 0.1, 0.02, 0.4, 0]],
+    ["QTZ", "Quartzite", "Flux", "QUARTZITE|Quartz|QTZ", "", "SIO2", "QUARTZ", "", null, 300, [1, 0, 0.5, 0, 0, 96, 1, 0, 0, 0.01, 0.1, 0]],
+    ["PYROX", "Pyroxenite", "Flux", "Pyroxinite|Pyroxenite|Pyroxinate", "", "SIO2", "PYROX", "", null, 0, [3, 0, 6, 1, 36, 40, 2, 0.1, 0.01, 0.01, 0.05, 0]],
+    ["COAL", "PCI coal", "Fuel", "PCI|PCI Coal|Coal|CDI", "", "ASH", "PCI|CDI|COAL ANALYSIS", "COKE", "PCI", 2800, [1, 82, 0, 0.5, 0.2, 5, 3, 0, 0.05, 0.5, 0.15, 0]],
+    ["COKE1", "Coke 1 (main)", "Fuel", "Coke|BF Coke|Coke Report", "MAIN", "ASH", "COKE ANALYSIS|COKE REPORT", "NUT", "COKE1", 4500, [5, 86, 0.8, 0.5, 0.2, 6.5, 3.5, 0, 0.05, 0.6, 0.25, 0]],
+    ["COKE2", "Coke 2 (yard)", "Fuel", "Coke|BF Coke|Coke Report", "YARD", "ASH", "COKE ANALYSIS|COKE REPORT", "NUT", "COKE2", 1500, [6, 85, 0.8, 0.5, 0.2, 7, 3.8, 0, 0.05, 0.6, 0.25, 0]],
+    ["COKE3", "Coke 3 (special)", "Fuel", "Coke|BF Coke|Coke Report", "SPECIAL", "ASH", "COKE ANALYSIS|COKE REPORT", "NUT", "COKE3", 0, [5, 87, 0.7, 0.4, 0.2, 6, 3.2, 0, 0.04, 0.6, 0.25, 0]],
+    ["COKE4", "Coke 4", "Fuel", "Coke|BF Coke|Coke Report", "OTHER", "ASH", "COKE ANALYSIS|COKE REPORT", "NUT", "COKE4", 0, [6, 85, 0.8, 0.5, 0.2, 7, 3.8, 0, 0.05, 0.6, 0.25, 0]],
+    ["NUT", "Nut coke", "Fuel", "Nut Coke|NutCoke|Nut", "", "ASH", "NUT COKE", "", "NUT", 800, [10, 83, 0.8, 0.6, 0.2, 7.5, 4, 0, 0.05, 0.6, 0.2, 0]]
   ].map(function (a) {
     return { key: a[0], name: a[1], group: a[2], sheet: a[3], filter: a[4], keyProp: a[5], kw: a[6], excl: a[7], ash: a[8], qty: a[9], chem: a[10] };
   });
@@ -36,12 +36,12 @@
   var ACT_SRC = { sheet: "HM & Slag|HM Slag|Hot Metal", kw: "HOT METAL|HM & SLAG", excl: "" };
 
   // ash composition % of ash: Fe2O3, SiO2, Al2O3, CaO, MgO
-  var ASH_DEFAULT = {
-    COKE1: [6.92, 53.77, 29.4, 3.44, 1.22], COKE2: [6.44, 53.4, 32.11, 2.74, 0.77], COKE3: [6.44, 53.4, 32.11, 2.74, 0.77],
-    COKE4: [6.44, 53.4, 32.11, 2.74, 0.77], NUT: [6.92, 53.77, 29.4, 3.44, 1.22], PCI: [5.923, 52.127, 31.538, 3.677, 1.31]
+  var ASH_DEFAULT = {   // typical ash, % of ash
+    COKE1: [7, 52, 29, 4, 1.5], COKE2: [7, 52, 29, 4, 1.5], COKE3: [7, 52, 29, 4, 1.5],
+    COKE4: [7, 52, 29, 4, 1.5], NUT: [7, 52, 29, 4, 1.5], PCI: [6, 52, 30, 4, 1.5]
   };
-  var PARAMS_DEFAULT = { basis: "WET", si: 0.6, feRec: 98, feHM: 94.6, mnRec: 65, pRec: 70, minor: 3, boshAsh: 0.3, charges: 159,
-    chPerHour: 5.5, blastVol: 2000, o2Flow: 5000, o2Purity: 99.5, blastMoist: 15, dri: 35, hmC: 4.5 };
+  var PARAMS_DEFAULT = { basis: "WET", si: 0.6, feRec: 98, feHM: 94.6, mnRec: 65, pRec: 70, minor: 3, boshAsh: 0.3, charges: 144,
+    chPerHour: 6, blastVol: 2000, o2Flow: 5000, o2Purity: 99.5, blastMoist: 15, dri: 35, hmC: 4.5 };
   // No longer inputs: fixed standard values (Mn and P to hot metal, minor slag constituents, fuel ash reaching the bosh slag)
   var PARAMS_FIXED = { mnRec: 65, pRec: 70, minor: 3, boshAsh: 0.3 };
   function params(state) { return Object.assign({}, PARAMS_DEFAULT, state.params, PARAMS_FIXED); }
@@ -157,6 +157,13 @@
     r.last = s.length ? s[s.length - 1].d : null;
     return r;
   }
+  /* Source column of a coke report: names are taken in order of how often they appear (COKE1 = most samples). */
+  function sourceName(ws, hdr, col, last, key) {
+    var n = {}, order = [], r;
+    for (r = hdr + 1; r <= last; r++) { var v = cell(ws, r, col), s = String(v === null ? "" : v).trim().toUpperCase(); if (!s || num(s) !== null) continue; if (!n[s]) { n[s] = 0; order.push(s); } n[s]++; }
+    order.sort(function (a, b) { return n[b] - n[a]; });
+    return order[(+String(key).slice(-1) || 1) - 1] || "";
+  }
   function readMaterialSheet(ws, src, opt) {
     var size = range(ws), hdr = 0, r, c;
     for (r = 1; r <= 30 && !hdr; r++) for (c = 1; c <= 60; c++) { var h = norm(cell(ws, r, c)); if (DATE_HDR.indexOf(h) >= 0) { hdr = r; break; } }
@@ -168,15 +175,16 @@
       PROPS.forEach(function (p) { if (SYN[p].indexOf(hh) >= 0) cols[p].push(c); });
       if (hh === "SOURCE" && !srcCol) srcCol = c;
     }
-    var samples = [], last = null;
+    var samples = [], last = null, wanted = null;
     for (r = hdr + 1; r <= size.r; r++) {
       var lab = norm(cell(ws, r, 3));
       if (lab === "MAXIMUM" || lab === "MINIMUM" || lab === "AVERAGE") break;
       var d = dateCell(ws, r, 2); if (d) last = d;
       if (src.filter) {
         if (!srcCol) continue;
+        if (wanted === null) wanted = sourceName(ws, hdr, srcCol, size.r, src.key);
         var sv = cell(ws, r, srcCol);
-        if (String(sv === null ? "" : sv).trim().toUpperCase() !== src.filter.toUpperCase()) continue;
+        if (!wanted || String(sv === null ? "" : sv).trim().toUpperCase() !== wanted) continue;
       }
       var v = {};
       PROPS.forEach(function (p) {
@@ -230,7 +238,7 @@
     ["NUT", ["NUTCOKE", "NUTCOCK", "NUT"]],
     ["PELLET", ["PELLET", "PELLETS", "PELET"]],
     ["SINTER", ["SINTER"]],
-    ["ACC_COLLER", ["ACCRETION", "ACCERTION", "PSB"]],
+    ["ACC1", ["ACCRETION", "ACCERTION"]],
     ["LIMESTONE", ["LIMESTONE", "LIMESTN", "LST"]],
     ["DOLO", ["DOLOMITE", "DOLOMITIC", "DOLO"]],
     ["QTZ", ["QUARTZITE", "QUARTZ", "QTZ", "SILICASAND"]],
@@ -238,9 +246,9 @@
     ["MN", ["MNORE", "MANGANESEORE", "MANGANESE"]],
     ["COAL", ["PCICOAL", "PCI", "CDI", "PULVERISEDCOAL", "PULVERIZEDCOAL", "COAL"]],
     ["COKE1", ["COKE", "COCK"]],
-    ["TATA", ["IRONORELUMP", "IRONORE", "ORELUMP", "LUMPORE", "CLO", "IOLUMP", "ORE"]]
+    ["ORE1", ["IRONORELUMP", "IRONORE", "ORELUMP", "LUMPORE", "CLO", "IOLUMP", "ORE"]]
   ];
-  var COKE_SRC = { SSPL: "COKE1", ONLINE: "COKE1", IND: "COKE2", YARD: "COKE2", NMDC: "COKE3", SPECIAL: "COKE3", MAHA: "COKE4" };
+  var COKE_SRC = { MAIN: "COKE1", ONLINE: "COKE1", YARD: "COKE2", SPECIAL: "COKE3", OTHER: "COKE4" };
   function matchMaterial(txt) {
     var n = norm(txt);
     if (!n || n.length < 3) return null;
@@ -659,19 +667,19 @@
   }
   // ---------------------------------------------------------------- charge mix (operator input by %)
   var IDX = {}; MATERIALS.forEach(function (m, i) { IDX[m.key] = i; });
-  var AGGLO = [["PELLET", "Pellet %", "PELLET"], ["SINTER", "Sinter %", "SINTER"], ["ORE", "Ore %", "TATA"], ["ACC", "Accretion %", "ACC_COLLER"]];
+  var AGGLO = [["PELLET", "Pellet %", "PELLET"], ["SINTER", "Sinter %", "SINTER"], ["ORE", "Ore %", "ORE1"], ["ACC", "Accretion %", "ACC1"]];
   var FLUXES = [["LIMESTONE", "Limestone"], ["DOLO", "Dolomite"], ["QTZ", "Quartzite"], ["PYROX", "Pyroxenite"], ["MN", "Mn ore"]];
   var COKES = [["ONLINE", "Online coke %", "COKE1"], ["YARD", "Yard coke %", "COKE2"], ["SPECIAL", "Special coke %", "COKE3"]];
   function chargeDefault() {
     var q = MATERIALS.map(function (m) { return m.qty; });
-    var ore = q[IDX.PELLET] + q[IDX.SINTER] + q[IDX.TATA] + q[IDX.APHATU] + q[IDX.ACC_COLLER] + q[IDX.PSB_ACC];
+    var ore = q[IDX.PELLET] + q[IDX.SINTER] + q[IDX.ORE1] + q[IDX.ORE2] + q[IDX.ACC1] + q[IDX.ACC2];
     var coke = q[IDX.COKE1] + q[IDX.COKE2] + q[IDX.COKE3] + q[IDX.COKE4];
     var pc = function (x) { return ore > 0 ? +(x / ore * 100).toFixed(2) : 0; };
     var cc = function (x) { return coke > 0 ? +(x / coke * 100).toFixed(2) : 0; };
     return {
-      on: false, oreKey: "TATA", accKey: "ACC_COLLER",
+      on: false, oreKey: "ORE1", accKey: "ACC1",
       oreTotal: Math.round(ore),
-      pct: { PELLET: pc(q[IDX.PELLET]), SINTER: pc(q[IDX.SINTER]), ORE: pc(q[IDX.TATA] + q[IDX.APHATU]), ACC: pc(q[IDX.ACC_COLLER] + q[IDX.PSB_ACC]) },
+      pct: { PELLET: pc(q[IDX.PELLET]), SINTER: pc(q[IDX.SINTER]), ORE: pc(q[IDX.ORE1] + q[IDX.ORE2]), ACC: pc(q[IDX.ACC1] + q[IDX.ACC2]) },
       flux: { LIMESTONE: q[IDX.LIMESTONE], DOLO: q[IDX.DOLO], QTZ: q[IDX.QTZ], PYROX: q[IDX.PYROX], MN: q[IDX.MN] },
       cokeTotal: Math.round(coke),
       cokePct: { ONLINE: cc(q[IDX.COKE1]), YARD: cc(q[IDX.COKE2]), SPECIAL: cc(q[IDX.COKE3]) },
@@ -687,13 +695,13 @@
   /** rebuild the mix from the kg now entered, so switching modes keeps the same burden */
   function chargeFromQty(state) {
     var q = state.qty, c = Object.assign({}, state.charge || chargeDefault());
-    var oreKeys = [IDX.PELLET, IDX.SINTER, IDX.TATA, IDX.APHATU, IDX.ACC_COLLER, IDX.PSB_ACC];
+    var oreKeys = [IDX.PELLET, IDX.SINTER, IDX.ORE1, IDX.ORE2, IDX.ACC1, IDX.ACC2];
     var ore = oreKeys.reduce(function (a, i) { return a + (+q[i] || 0); }, 0);
     var coke = [IDX.COKE1, IDX.COKE2, IDX.COKE3, IDX.COKE4].reduce(function (a, i) { return a + (+q[i] || 0); }, 0);
     c.oreTotal = +ore.toFixed(1); c.cokeTotal = +coke.toFixed(1);
     c.pct = { PELLET: ore ? +((+q[IDX.PELLET] || 0) / ore * 100).toFixed(2) : 0, SINTER: ore ? +((+q[IDX.SINTER] || 0) / ore * 100).toFixed(2) : 0,
-      ORE: ore ? +(((+q[IDX.TATA] || 0) + (+q[IDX.APHATU] || 0)) / ore * 100).toFixed(2) : 0,
-      ACC: ore ? +(((+q[IDX.ACC_COLLER] || 0) + (+q[IDX.PSB_ACC] || 0)) / ore * 100).toFixed(2) : 0 };
+      ORE: ore ? +(((+q[IDX.ORE1] || 0) + (+q[IDX.ORE2] || 0)) / ore * 100).toFixed(2) : 0,
+      ACC: ore ? +(((+q[IDX.ACC1] || 0) + (+q[IDX.ACC2] || 0)) / ore * 100).toFixed(2) : 0 };
     c.flux = { LIMESTONE: +q[IDX.LIMESTONE] || 0, DOLO: +q[IDX.DOLO] || 0, QTZ: +q[IDX.QTZ] || 0, PYROX: +q[IDX.PYROX] || 0, MN: +q[IDX.MN] || 0 };
     c.cokePct = { ONLINE: coke ? +((+q[IDX.COKE1] || 0) / coke * 100).toFixed(2) : 0, YARD: coke ? +((+q[IDX.COKE2] || 0) / coke * 100).toFixed(2) : 0,
       SPECIAL: coke ? +((+q[IDX.COKE3] || 0) / coke * 100).toFixed(2) : 0 };
@@ -707,11 +715,11 @@
     var c = state.charge;
     if (!c || !c.on) return state;
     var q = state.qty.slice(), tot = +c.oreTotal || 0, p = c.pct || {}, cp = c.cokePct || {}, ck = +c.cokeTotal || 0;
-    [IDX.PELLET, IDX.SINTER, IDX.TATA, IDX.APHATU, IDX.ACC_COLLER, IDX.PSB_ACC, IDX.COKE1, IDX.COKE2, IDX.COKE3, IDX.COKE4].forEach(function (i) { q[i] = 0; });
+    [IDX.PELLET, IDX.SINTER, IDX.ORE1, IDX.ORE2, IDX.ACC1, IDX.ACC2, IDX.COKE1, IDX.COKE2, IDX.COKE3, IDX.COKE4].forEach(function (i) { q[i] = 0; });
     q[IDX.PELLET] = tot * (+p.PELLET || 0) / 100;
     q[IDX.SINTER] = tot * (+p.SINTER || 0) / 100;
-    q[IDX[c.oreKey || "TATA"]] = tot * (+p.ORE || 0) / 100;
-    q[IDX[c.accKey || "ACC_COLLER"]] = tot * (+p.ACC || 0) / 100;
+    q[IDX[c.oreKey || "ORE1"]] = tot * (+p.ORE || 0) / 100;
+    q[IDX[c.accKey || "ACC1"]] = tot * (+p.ACC || 0) / 100;
     FLUXES.forEach(function (fx) { q[IDX[fx[0]]] = +(c.flux || {})[fx[0]] || 0; });
     COKES.forEach(function (ckx) { q[IDX[ckx[2]]] = ck * (+cp[ckx[0]] || 0) / 100; });
     q[IDX.NUT] = +c.nut || 0;

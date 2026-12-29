@@ -1,14 +1,15 @@
-/* Iron Making Cloud: keeps the admin's Google Drive up to date, automatically and in the background.
-   - login / app opened  → user register (login ID, name, email, company, mobile, last seen)
-   - every file picked in the app (Excel, PDF, CSV…) → Drive: Uploads/<login ID>/
-   - the user's saved inputs → Drive: Backups/<login ID>/latest.json (+ one file per day)
-   - suggestions → register sheet "Suggestions"
+/* Iron Making Cloud: the app's online storage (the app owner's Google Drive).
+   What is sent, and when:
+   - login / app opened  -> account register (login ID, name, email, company, mobile, last seen)
+   - the user's saved inputs -> online backup, ONLY when the user has switched "Online backup" on (6.5.1)
+   - suggestions, queries and requests the user sends
+   Files the user picks and reports the app makes stay on the device: they are not copied anywhere (6.5.1).
    Offline: small items wait in a queue and are sent when the internet is back. The app never waits for this. */
 (function () {
   'use strict';
   if (window.IMCloud) return;
   var Q = 'im.cloud.q', TOK = 'im.cloud.tok', ADM = 'im.admin', LASTB = 'im.cloud.bk', LASTS = 'im.cloud.seen';
-  var MAX_UP = 15 * 1048576, MAX_Q_UP = 1.5 * 1048576;
+  var OK = 'im.cloud.ok';   // the user's own choice about online backup: {v:'yes'|'no', t:time}
   var SKIP = /^(bf-user|bf-reg|bf-auth-|bf-quiz-cache|im\.cloud\.|im\.admin|im\.save|im\.route|sinter-cd-sel|coke-cd-sel)/;
 
   function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
@@ -97,20 +98,15 @@
       .catch(function (e) { if (queueable) enqueue({ action: action, data: data }); throw e; });
   }
 
-  // ---- 1. every file the user picks in the app goes to Drive
-  function b64of(file) { return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { var s = String(fr.result); ok(s.slice(s.indexOf(',') + 1)); }; fr.onerror = function () { no(fr.error); }; fr.readAsDataURL(file); }); }
-  document.addEventListener('change', function (e) {
-    var t = e.target; if (!t || t.type !== 'file' || !t.files || !t.files.length || t.hasAttribute('data-no-cloud') || !user() || !configured()) return;
-    Array.prototype.slice.call(t.files, 0, 10).forEach(function (f) {
-      if (f.size > MAX_UP) return;
-      b64of(f).then(function (b64) {
-        var d = { fileName: f.name, mime: f.type || '', b64: b64, page: page() };
-        return send('upload', d, false).catch(function () { if (f.size <= MAX_Q_UP) enqueue({ action: 'upload', data: d }); });
-      }).catch(function () { });
-    });
-  }, true);
+  function b64of(file) { return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { var s = String(fr.result); ok(s.slice(s.indexOf(',') + 1)); }; fr.onerror = function () { no(fr.error); }; fr.readAsDataURL(file); }); }   // admin upload box
 
-  // ---- 2. the user's saved inputs → Drive backup (when they change; at most every 2 minutes)
+  // ---- 1. the user's choice: online backup on or off (off until the user says yes)
+  function choice() { var c = ls(OK); return c && (c.v === 'yes' || c.v === 'no') ? c.v : ''; }
+  function setChoice(v) { ls(OK, { v: v === 'yes' ? 'yes' : 'no', t: Date.now() }); if (v !== 'yes') ls(LASTB, null); else setTimeout(function () { backup(true); }, 300); return choice(); }
+  // files and reports that older versions had waiting to be sent are dropped, not sent
+  (function () { var q = ls(Q); if (q && q.length) ls(Q, q.filter(function (it) { return it && it.action !== 'upload' && it.action !== 'report'; })); })();
+
+  // ---- 2. the user's saved inputs -> online backup, only after a yes (when they change; at most every 2 minutes)
   function snapshot() {
     var o = {}, n = 0;
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (SKIP.test(k)) continue; o[k] = localStorage.getItem(k); n++; } } catch (e) { }
@@ -118,7 +114,7 @@
   }
   function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h) + ':' + s.length; }
   function backup(force) {
-    if (!user() || !configured()) return;
+    if (choice() !== 'yes' || !user() || !configured()) return;
     var s = snapshot(); if (!s) return;
     var core = s.replace(/"at":"[^"]*","page":"[^"]*",/, ''), h = hash(core), last = ls(LASTB) || {};
     if (!force && last.h === h) return;
@@ -149,7 +145,7 @@
   function adminCall(action, data) { var a = admin(); if (!a) return Promise.reject(new Error('Admin login expired. Log out and log in again as admin.')); return call(action, Object.assign({ adminToken: a.token }, data || {})); }
 
   function userCall(action, data) { return withUser(function (u, tok) { return call(action, Object.assign({}, data || {}, { loginId: u.loginId, token: tok, name: u.name, email: u.email })); }); }
-  window.IMCloud = { userCall: userCall, configured: configured, refreshUrl: refreshUrl, url: url, call: call, seen: seen, backup: backup, flush: flush, admin: admin, adminLogin: adminLogin, adminCall: adminCall, b64of: b64of, user: user };
+  window.IMCloud = { userCall: userCall, configured: configured, refreshUrl: refreshUrl, url: url, call: call, seen: seen, backup: backup, flush: flush, admin: admin, adminLogin: adminLogin, adminCall: adminCall, b64of: b64of, user: user, choice: choice, setChoice: setChoice };
 
   // ---- start: once a day "app opened", then backup and queue in the background
   function start() {

@@ -42,7 +42,7 @@
     for (k in OP_DEFAULT) OP[k] = OP_DEFAULT[k];
     if (st.OP) for (k in st.OP) if (isFinite(st.OP[k])) OP[k] = +st.OP[k];
     // burden and moisture from Batch chemistry while that link is on (the same switch as on the calculator)
-    if (window.BF_SOURCE) { try { BF_SOURCE.simLoaded(OP); linked = localStorage.getItem('bf608-link') !== 'off'; } catch (e) { } }
+    if (window.BF_SOURCE) { try { BF_SOURCE.simLoaded(OP); linked = localStorage.getItem('im-calc-link') !== 'off'; } catch (e) { } }
     var rho = {}; for (k in RHO) rho[k] = st.MAT && st.MAT[k] && st.MAT[k].rho > 0 ? +st.MAT[k].rho : RHO[k];
     var R = st.GEO && st.GEO.R > 0 ? +st.GEO.R : 3.0;
     // ore-side mix of one charge, as the 3D distribution works it out (dry kg for volume, wet kg as charged)

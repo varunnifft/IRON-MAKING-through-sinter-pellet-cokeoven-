@@ -6,7 +6,7 @@
   'use strict';
   var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   var inWww = /\/www\//.test(location.pathname) || /\/www$/.test(location.pathname.replace(/\/[^/]*$/, ''));
-  if ((inWww && /^(index\.html)?$/.test(page) && !/\/training\//.test(location.pathname)) || /^(auth|query|how-to-use|install|start|licence|store|google-login|iz-save)\.html$/.test(page) || window.top !== window) return;
+  if ((inWww && /^(index\.html)?$/.test(page) && !/\/training\//.test(location.pathname)) || /^(auth|privacy|open-source|quiz|quiz-admin|query|how-to-use|install|start|licence|store|google-login|iz-save)\.html$/.test(page) || window.top !== window) return;
   if (window.__imReport) return; window.__imReport = 1;
 
   function pad(n) { return ('0' + n).slice(-2); }
@@ -72,7 +72,7 @@
   function reportHtml() {
     var u = user(), d = new Date(), t = title();
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(t) + ' · Iron Making report</title><style>' + RCSS + '</style></head><body><main>' +
-      '<div class="imr-head"><div class="k">Iron Making · report</div><h1>' + esc(t) + '</h1><p>' + esc(d.toLocaleString('en-IN')) + (u.name ? ' · ' + esc(u.name) : '') + (u.company ? ' · ' + esc(u.company) : '') + ' · app ' + esc(window.BF_APP_VERSION || '6.4.9') + '</p></div>' +
+      '<div class="imr-head"><div class="k">Iron Making · report</div><h1>' + esc(t) + '</h1><p>' + esc(d.toLocaleString('en-IN')) + (u.name ? ' · ' + esc(u.name) : '') + (u.company ? ' · ' + esc(u.company) : '') + ' · app ' + esc(window.BF_APP_VERSION || '6.5.2') + '</p></div>' +
       snapshot() +
       '<div class="imr-foot">Made with the Iron Making app by Niteen Kumar. Results are engineering guidance based on the inputs shown; check them against plant procedures before acting.</div></main></body></html>';
   }
@@ -132,6 +132,7 @@
     s.hidden = false;
   }
   function place(b) {
+    var lg = document.getElementById('nkLogo'); b.style.left = lg && getComputedStyle(lg).position === 'fixed' && lg.getBoundingClientRect().width ? '58px' : '';   // clear of the round logo
     var bottom = 16;
     Array.prototype.forEach.call(document.querySelectorAll('nav, .bn, footer'), function (el) { var cs = getComputedStyle(el); if (cs.position === 'fixed' && el.offsetHeight && el.getBoundingClientRect().bottom >= innerHeight - 2) bottom = Math.max(bottom, el.offsetHeight + 12); });
     b.style.bottom = 'calc(' + bottom + 'px + env(safe-area-inset-bottom, 0px))';
@@ -143,7 +144,7 @@
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Report';
     b.onclick = open; document.body.appendChild(b); place(b);
     addEventListener('resize', function () { place(b); });
-    setTimeout(function () { place(b); }, 1200);
+    [300, 1200, 3000].forEach(function (ms) { setTimeout(function () { place(b); }, ms); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -3,7 +3,7 @@
    sizes. Six lumps: the combined effect of all settings, and one lump per single factor. Indicative, not plant-calibrated. */
 (function () {
   'use strict';
-  var E = window.BurdenEngine, KEY = 'sspl_bf_burden_v1', CALC = 'bfbm-calculator-v1';
+  var E = window.BurdenEngine, KEY = 'im_bf_burden_v1', CALC = 'bfbm-calculator-v1';
   var $ = function (id) { return document.getElementById(id); };
   var cl = function (v, a, b) { return Math.min(b, Math.max(a, v)); }, F = function (v, d) { return isFinite(v) ? v.toFixed(d === undefined ? 1 : d) : '–'; };
   var isNum = function (x) { return typeof x === 'number' && isFinite(x); };
@@ -34,7 +34,7 @@
     if (st.charge && st.charge.on) E.applyCharge(st);
     var rv = E.review(st), I = E.IDX, q = st.qty;
     var kg = function (k) { return +q[I[k]] || 0; }, u = function (k) { return rv[I[k]].used; };
-    var fe = kg('SINTER') + kg('PELLET') + kg('TATA') + kg('APHATU') + kg('ACC_COLLER') + kg('PSB_ACC');
+    var fe = kg('SINTER') + kg('PELLET') + kg('ORE1') + kg('ORE2') + kg('ACC1') + kg('ACC2');
     var calc = null; try { calc = JSON.parse(localStorage.getItem(CALC) || 'null'); } catch (e) { }
     var mps = (calc && calc.mps) || {};
     return { S: st, kg: kg, u: u, fe: fe, coke: kg('COKE1') + kg('COKE2') + kg('COKE3') + kg('COKE4'), mps: mps, fresh: !(st.lab.uploads || []).length };
@@ -104,9 +104,9 @@
     u = PL.u('COKE1'); set('coke', 'ash', u[1] > 0 ? 100 - u[1] - 1 : null, 'from fixed carbon'); set('coke', 'alk', u[10], 'from analysis'); set('coke', 'size', PL.mps.mainCoke, 'calculator MPS');
     u = PL.u('SINTER'); set('sinter', 'bas', u[5] > 0 ? u[3] / u[5] : null, 'from CaO/SiO₂'); set('sinter', 'alu', u[6], 'from analysis');
     u = PL.u('PELLET'); set('pellet', 'sil', u[5], 'from analysis'); set('pellet', 'size', PL.mps.pellet, 'calculator MPS');
-    u = PL.u('TATA'); set('ore', 'alu', u[6], 'from analysis'); set('ore', 'size', PL.mps.ore, 'calculator MPS');
+    u = PL.u('ORE1'); set('ore', 'alu', u[6], 'from analysis'); set('ore', 'size', PL.mps.ore, 'calculator MPS');
   })();
-  var MKEY = { coke: ['COKE1', 'COKE2', 'COKE3', 'COKE4'], sinter: ['SINTER'], pellet: ['PELLET'], ore: ['TATA', 'APHATU'] };
+  var MKEY = { coke: ['COKE1', 'COKE2', 'COKE3', 'COKE4'], sinter: ['SINTER'], pellet: ['PELLET'], ore: ['ORE1', 'ORE2'] };
   function share(k) { var w = MKEY[k].reduce(function (a, x) { return a + PL.kg(x); }, 0); return { kg: w, pct: k === 'coke' ? null : (PL.fe ? w / PL.fe * 100 : 0) }; }
   function mine(k) {
     var key = MKEY[k][0], u = PL.u(key), sh = share(k), items = [];

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<title>Privacy and your data · Iron Making</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="im.css">
+<link rel="stylesheet" href="legal.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html" id="up" aria-label="Back">‹</a><div><small>Iron Making</small><h1>Privacy and your data</h1></div></div>
+  <nav class="toc" aria-label="On this page"><a href="#choices">Your choices</a><a href="#delete">Delete account</a><a href="#policy">Privacy policy</a><a href="#terms">Terms</a><a href="open-source.html">Open-source licences</a></nav>
+
+  <section class="box" id="choices">
+    <h2>Your choices</h2>
+    <p>Your work, the files you pick and your reports stay on this device. You can also keep an online backup of your saved inputs, in case you change your phone or computer.</p>
+    <div class="sw" id="bk"><div><b id="bkT">Online backup is off</b><span id="bkS">Saved inputs stay only on this device.</span></div><button type="button" id="bkB" aria-pressed="false">Turn on</button></div>
+    <p>With backup on, your saved inputs, your name, your login ID and your email go to the app owner's Google Drive, and the app owner can see them. Do not back up your company's confidential data unless your company allows it.</p>
+    <div class="row"><button type="button" class="b2" id="delBk">Delete my online copies</button></div>
+    <p class="say" id="bkMsg" role="status"></p>
+  </section>
+
+  <section class="box" id="delete">
+    <h2>Delete my account</h2>
+    <form id="delF" novalidate>
+      <p id="delWho"></p>
+      <p>This deletes your login and profile, and your online backup, files, reports and messages. It cannot be undone. What is saved on this device stays until you erase it.</p>
+      <label id="lId">Your login ID or email<input type="text" name="id" autocomplete="username" autocapitalize="off" maxlength="120"></label>
+      <label>Password<input type="password" name="pw" autocomplete="current-password" maxlength="128"></label>
+      <p style="font-size:14px">Leave the password empty if you log in with Google or with a code sent to your email.</p>
+      <label class="ck"><input type="checkbox" name="ok"><span>I want to delete my account and everything kept online for it.</span></label>
+      <div class="row"><button type="submit" class="bx" id="delB" disabled>Delete my account</button></div>
+      <p class="say" id="delMsg" role="status"></p>
+    </form>
+    <div id="delDone" hidden>
+      <p><b id="ddT">Your account is being deleted.</b></p>
+      <p id="ddS"></p>
+      <div class="row"><button type="button" class="b1" id="ddErase">Erase this device's data and log out</button><button type="button" class="b2" id="ddKeep">Log out, keep my work here</button></div>
+    </div>
+  </section>
+
+  <section class="box" id="policy"><h2>Privacy policy</h2>
+<p>Last updated: 28 December 2026. Applies from version 6.5.2.</p>
+<p>This policy covers the Iron Making app (earlier called BF Model) by Niteen Kumar: the Android app (<b>com.bfburdenmodel.app</b> on Google Play and <b>com.bfburdenmodel.ironmaking</b> for the direct APK), the Windows, Mac and browser versions, and the website. Niteen Kumar decides how this information is used. Contact: <a href="mailto:varunnifft@gmail.com">varunnifft@gmail.com</a>.</p>
+
+<h3>1. What stays on your device</h3>
+<ul>
+<li>The furnace, sinter, coke, pellet and TPM data you type, and the machine records the app reads from your files.</li>
+<li>The files you pick in the app (Excel, PDF, CSV, Word, photos, drawings). They are read on your device and are not sent to us, unless you attach one to a query yourself.</li>
+<li>The reports you make. They go only where you put them: Downloads, the printer or the app you share them with.</li>
+</ul>
+
+<h3>2. What is sent to us</h3>
+<ul>
+<li><b>Your account:</b> name, email, mobile number, company, login ID and password. The password is kept only as a secure hash. If you use Google sign-in where it is offered, Google gives us your name, email address and profile picture. We never get your Google password.</li>
+<li><b>Use of the app:</b> when you log in, and about once a day when you open the app, we record your login ID, the time, the number of visits, the app version and the type of device.</li>
+<li><b>Online backup, only if you switch it on:</b> the inputs and settings saved in the app. It is off until you say yes, and you can switch it off at any time.</li>
+<li><b>Daily quiz, only if you answer it:</b> your login ID, name, answers, score and the time, and any quiz feedback you write. The app owner sees them in an answer sheet in his Google Drive. Other users see only how many people answered and how many got each question right.</li>
+<li><b>What you choose to send:</b> queries, feedback, suggestions, and a sinter result if you tap "Send this result to the app owner".</li>
+<li><b>Computer copies:</b> the Windows and Mac versions send a device number and the computer's name to check the licence.</li>
+<li><b>Payments, if you ever buy something:</b> these are handled by Google Play or Razorpay. We see the order number, your name and email and whether it was paid. We never see your card or bank details.</li>
+</ul>
+<p>Some quizzes open another website, such as Google Forms. What you enter there goes to that website and follows its own privacy policy.</p>
+<p>We do not collect your location, contacts, call logs, messages or advertising ID. The app has no advertising from other companies and no tracking or analytics tools.</p>
+
+<h3>3. Why we use it</h3>
+<ul>
+<li>To create your login, sign you in and keep accounts secure.</li>
+<li>To give or stop access to the app and its computer versions.</li>
+<li>To keep your backup, if you asked for one.</li>
+<li>To answer your messages and fix problems.</li>
+<li>To tell you about app updates, quizzes and exams.</li>
+</ul>
+<p>We do not sell your information, use it for advertising, or use it to train AI models. Use of information from Google sign-in follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use rules.</p>
+
+<h3>4. Where it is kept and who can see it</h3>
+<p>It is kept in the app owner's Google account (Google Sheets and Google Drive), and is sent over an encrypted connection (HTTPS). The app owner can see it. Google stores it for us, and its servers may be outside India. We give it to nobody else, unless the law requires it.</p>
+<p>To check for a new version and for the server address, the app also opens a Google Play page and a GitHub page. As with any web page, Google and GitHub can see your internet address when this happens.</p>
+
+<h3>5. How long we keep it</h3>
+<p>We keep your account while you use the app. When you ask us to delete your account or your backup, we delete it within 30 days. We may delete an account that has not been used for 3 years. Quiz answers and quiz feedback stay until you ask us to delete them, and they go when your account is deleted.</p>
+
+<h3>6. Copies made by older versions</h3>
+<p>Before version 6.5.1, the app also copied the files users picked, the reports they made and their saved inputs to the app owner's Google Drive. Version 6.5.1 stopped this. To have your old copies deleted, use the delete options <a href="#delete">on this page</a> or write to us. If you still have an older version, please update the app.</p>
+
+<h3>7. Your choices and rights</h3>
+<ul>
+<li>Switch online backup on or off at any time in the app: first page, "Privacy and your data".</li>
+<li>Delete your backup or your whole account <a href="#delete">on this page</a>, or by email from the address on your account.</li>
+<li>Ask us what we hold about you, ask us to correct it, or take back your consent.</li>
+<li>Turn off notifications in your phone settings.</li>
+<li>Uninstalling the app removes what it saved on your phone. It does not delete your account.</li>
+</ul>
+<p>For any complaint about your data, write to Niteen Kumar at <a href="mailto:varunnifft@gmail.com">varunnifft@gmail.com</a>. We answer within 30 days. If you are in India and are not satisfied, India's data protection law lets you complain to the Data Protection Board of India.</p>
+
+<h3>8. Permissions on the phone</h3>
+<p>The app uses the internet for the points above, can show notifications if you allow it, and can open only the files you pick yourself. On Android 9 and older it needs the storage permission to save a report to Downloads.</p>
+<p>To tell you about a new quiz or a new version, the Android app asks our server about once an hour, also after the phone restarts. This request holds the app version only, not your name or login.</p>
+<p>If backup is on in your phone's own settings, Android may keep a copy of the app's data in your own Google account. We cannot see that copy.</p>
+
+<h3>9. Age</h3>
+<p>Iron Making is a professional tool for adults. It is not meant for anyone under 18, and we do not knowingly keep information about them.</p>
+
+<h3>10. Changes</h3>
+<p>If this policy changes, the new version appears here with a new date. If a change needs your consent, the app asks you first.</p>
+
+    <p>The same policy is on the web: <a href="https://varunnifft.github.io/IRON-MAKING-through-sinter-pellet-cokeoven-/privacy.html">privacy policy</a>.</p></section>
+  <section class="box" id="terms"><h2>Terms of use</h2>
+<p>Last updated: 28 December 2026</p>
+<p>By using Iron Making you agree to these terms.</p>
+<h3>What the app is for</h3>
+<p>Iron Making gives calculations, predictions, planners and training for blast furnace, sinter, coke oven, pellet and oxygen plants. It supports trained people. It does not replace them.</p>
+<h3>Check every result</h3>
+<p>Results, suggestions and training content are general guidance based on what you enter. They do not replace your plant's procedures, interlocks, alarm limits, safety rules, equipment makers' manuals or the judgement of qualified engineers. Always check before you act. As far as the law allows, the developer is not responsible for loss, damage or injury from using the results.</p>
+<h3>Sample data</h3>
+<p>The numbers the app opens with are examples made up for the app or typical values from published books and papers. They do not describe any real plant. Replace them with your own.</p>
+<h3>Your company's data</h3>
+<p>Enter, back up or share your company's confidential data only if your company allows it. You are responsible for having that permission. You keep ownership of the data you enter.</p>
+<h3>Your account</h3>
+<ul><li>Give true details when you sign up, and keep your login private.</li>
+<li>The app owner may approve, limit or block access.</li>
+<li>You can delete your account at any time.</li></ul>
+<h3>Fair use</h3>
+<p>Do not misuse the app, try to break its security, or copy or resell its content.</p>
+<h3>Ownership and names</h3>
+<p>The app and its original content belong to Niteen Kumar. Fonts and software libraries by others are used under their own licences. Company and product names belong to their owners and are mentioned only as published references. No company has sponsored, approved or endorsed this app.</p>
+<h3>Changes</h3>
+<p>Features may change and the service may stop for updates. New terms are posted here with a new date.</p>
+<h3>Contact</h3>
+<p><a href="mailto:varunnifft@gmail.com">varunnifft@gmail.com</a></p>
+</section>
+</div>
+<script src="auth-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="cloud-config.js"></script>
+<script src="im-cloud.js"></script>
+<script src="im-out.js"></script>
+<script src="privacy.js"></script>
+</body>
+</html>

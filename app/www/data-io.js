@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var E = window.BurdenEngine, M = window.BFInside, CD = window.BF_CALC_DEF;
-  var CHEMK = 'sspl_bf_burden_v1', CALCK = 'bfbm-calculator-v1', INK = 'bf-inside-v1', LINK = 'bf608-link';
+  var CHEMK = 'im_bf_burden_v1', CALCK = 'bfbm-calculator-v1', INK = 'bf-inside-v1', LINK = 'im-calc-link';
   var isNum = function (x) { return typeof x === 'number' && isFinite(x); };
   function rd(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }

@@ -76,7 +76,7 @@
   function keyOfCell(id) { var p = id.split('.'); if (p[0] === 'blend' && /^(use|pct|kgt)$/.test(p[1])) return p[1] + '.' + p[2]; if (p[0] === 'mach') return p[1]; if (p[0] === 'lab') return id; if (id === 'blend.totCharge' || id === 'blend.sinterProd') return p[1]; return null; }
 
   // ---------- unit conversion (on import, to the template unit) ----------
-  function spdK() { var m = cx().state.machine; return m && +m.k > 0 ? +m.k : 0.0656; }
+  function spdK() { var m = cx().state.machine; return m && +m.k > 0 ? +m.k : 0.0615; }
   function convertUnit(id, v, u) {
     var n = toNum(v), how = '', m = META[id]; u = String(u || '').toLowerCase().replace(/\s+/g, '');
     if (n == null || !m) return { v: v, how: '' };
@@ -388,7 +388,7 @@
       '<div class="mb-drop" id="mbDrop" tabindex="0" role="button">' + ic('upload') + '<b>Drop any files here or click to browse</b><small>.xlsx .xls .xlsm .csv .pdf .jpg .png .docx .txt · your filled master template works too</small></div>' +
       '<div class="mb-link"><input id="mbLink" type="url" inputmode="url" placeholder="Paste a link (Google Sheets / Drive, OneDrive, web page, PDF URL)"><button class="btn" id="mbLinkAdd">' + ic('link') + ' Add</button></div>' +
       '<div id="mbList">' + listHtml() + '</div>' +
-      '<div class="mb-two"><label class="mb-f"><span>Plant name <small>optional · saves and reuses your label mapping</small></span><input id="mbPlant" list="mbPlants" value="' + esc(B.plant) + '" placeholder="e.g. SP-02 Raipur"><datalist id="mbPlants">' + plants.map(function (p) { return '<option value="' + esc(maps()[p].name || p) + '">'; }).join('') + '</datalist></label>' +
+      '<div class="mb-two"><label class="mb-f"><span>Plant name <small>optional · saves and reuses your label mapping</small></span><input id="mbPlant" list="mbPlants" value="' + esc(B.plant) + '" placeholder="e.g. Sinter plant 1"><datalist id="mbPlants">' + plants.map(function (p) { return '<option value="' + esc(maps()[p].name || p) + '">'; }).join('') + '</datalist></label>' +
       '<label class="mb-f"><span>Notes <small>optional · extra information in plain words</small></span><textarea id="mbNotes" rows="3" placeholder="e.g. bed height 600 mm, speed 2.1 m/min, suction 1250 mmWC">' + esc(B.notes) + '</textarea></label></div>' +
       '<details class="mb-opt"><summary>Reading options</summary><p class="sub">When a file has more than one analysis per material, use:</p><div class="seg2" id="mbAvg"><button data-ca="last" class="' + (B.chemAvg !== 'avg2' ? 'on' : '') + '">Current analysis only</button><button data-ca="avg2" class="' + (B.chemAvg === 'avg2' ? 'on' : '') + '">Average of last two</button></div></details>' +
       '<button class="btn primary block mb-gen" id="mbGen">' + ic('sparkles') + (ready ? ' Generate Master Sheet' : ' Start with master defaults') + '</button>' +
@@ -787,22 +787,23 @@
     return { name: 'Mapping_Log_' + fileName().replace(/^Sinter_Master_Sheet_/, ''), u8: new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' })) };
   }
 
-  // ---------- publish results with >= 95 % user inputs to the admin's Google Drive ----------
+  // ---------- share a result with the app owner: only when the user taps the button (6.5.1) ----------
   var PUBQ = 'sp.pubQueue', XL = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   function minPct() { var v = +((window.SP_CONFIG || {}).publishMinUserPct); return v > 0 ? v : 95; }
   function userPct(Q) { var n = Q.n, t = n.file + n.typed + n.def; return t ? (n.file + n.typed) / t * 100 : 0; }
   function queue(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(PUBQ) || '[]') || []; localStorage.setItem(PUBQ, JSON.stringify(v.slice(-5))); } catch (e) { return []; } }
   function A() { return window.SinterAuth; }
-  function publish() {
+  function publish(yes) {
     var R = B.ran; if (!R) return;
     var pct = userPct(R.q); R.userPct = pct;
     if (pct < minPct()) { R.pub = { st: 'below', pct: pct }; save(); return; }
+    if (yes !== true) { R.pub = { st: 'ask', pct: pct }; save(); return; }
     var x = cx(), st = x.state, r = st.result || {}, ses = (A() && A().session()) || {}, pr = ses.profile || {};
     var master = buildMaster(), rep = x.reportBytes(), log = logBytes(), b = x.b64;
     var KEYS = ['fe', 'feo', 'sio2', 'al2o3', 'cao', 'mgo', 'b2', 'ti', 'rdi', 'ri', 'mps', 'm6', 'prod', 'fuel'], sum = {};
     KEYS.forEach(function (k) { if (isNum(r[k])) sum[k] = +r[k].toFixed(3); });
     var item = {
-      id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), plant: B.plant || '', userPct: +pct.toFixed(1),
+      yes: 1, id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), plant: B.plant || '', userPct: +pct.toFixed(1),
       counts: { file: R.q.n.file, typed: R.q.n.typed, def: R.q.n.def }, user: { name: pr.name || (ses.admin ? 'Admin' : 'Guest'), email: pr.email || '', loginId: pr.loginId || '', company: pr.company || '', mobile: pr.mobile || '' },
       summary: sum, extra: (R.xtra || []).length,
       files: [{ name: (B.formed && B.formed.name) || fileName(), mime: XL, b64: b(master) }, { name: rep.name, mime: XL, b64: b(rep.u8) }, { name: log.name, mime: XL, b64: b(log.u8) }]
@@ -814,6 +815,7 @@
   var flushing = false;
   function flushPublish() {
     if (flushing || !A()) return Promise.resolve();
+    if (queue().some(function (x) { return !x.yes; })) queue(queue().filter(function (x) { return x.yes; }));   // results older versions queued by themselves are dropped, not sent
     var q = queue(), url = A().driveUrl(); if (!q.length) return Promise.resolve();
     if (!url) { if (B.ran && B.ran.pub && B.ran.pub.st === 'sending') { B.ran.pub.st = 'noserver'; save(); repaintPub(); } return Promise.resolve(); }
     flushing = true;
@@ -831,13 +833,15 @@
     var R = B.ran; if (!R) return ''; var P = R.pub || {}, pct = isNum(R.userPct) ? R.userPct : userPct(R.q), need = minPct();
     var bar = '<div class="pub-meter"><i style="width:' + Math.min(100, pct).toFixed(1) + '%"></i><b style="left:' + need + '%"></b></div>';
     var t;
-    if (P.st === 'sent') t = '<div class="note ok-n">' + ic('check') + ' <b>Published.</b> ' + fmt(pct, 1) + ' % of the inputs are your own data, so this result and its Master Sheet were stored in the plant results library' + (P.at ? ' (' + esc(P.at) + ')' : '') + '.</div>';
-    else if (P.st === 'sending') t = '<div class="note">' + ic('loader') + ' Publishing this result (' + fmt(pct, 1) + ' % your data) …</div>';
-    else if (P.st === 'queued' || P.st === 'noserver') t = '<div class="note warn"><b>Ready to publish</b> (' + fmt(pct, 1) + ' % your data). ' + (P.st === 'noserver' ? 'The results library is not connected on this device yet; it is kept and sent automatically once it is.' : 'No connection right now; it will be sent automatically next time the app is online.') + '</div>';
-    else t = '<div class="note dflt-n"><b>Not published: ' + fmt(pct, 1) + ' % of the inputs are your own data</b> (needs ' + need + ' %). Fill the red cells of your Master Sheet with your plant data and run it again to publish the result.</div>';
-    return '<div id="mbPub"><p class="sub" style="margin:10px 0 4px">Your own data in this prediction: <b>' + fmt(pct, 1) + ' %</b> · publishing needs ' + need + ' %</p>' + bar + t + '</div>';
+    if (P.st === 'sent') t = '<div class="note ok-n">' + ic('check') + ' <b>Sent.</b> This result, its Master Sheet and the mapping log were sent to the app owner' + (P.at ? ' (' + esc(P.at) + ')' : '') + '.</div>';
+    else if (P.st === 'sending') t = '<div class="note">' + ic('loader') + ' Sending this result …</div>';
+    else if (P.st === 'queued' || P.st === 'noserver') t = '<div class="note warn"><b>Waiting to be sent.</b> ' + (P.st === 'noserver' ? 'The results library is not connected on this device yet.' : 'No connection right now. It is sent when the internet is back.') + '</div>';
+    else if (P.st === 'ask') t = '<div class="note"><b>Nothing has been sent.</b> If you want the app owner to see this result, tap the button. It sends this result, your Master Sheet and the mapping log with your name, e-mail, company and mobile number. Do not send your company\'s confidential data without permission.</div><button class="btn small" id="mbShare">Send this result to the app owner</button>';
+    else t = '<div class="note dflt-n"><b>' + fmt(pct, 1) + ' % of the inputs are your own data.</b> Fill the red cells of your Master Sheet with your plant data and run it again for a result that fits your plant.</div>';
+    return '<div id="mbPub"><p class="sub" style="margin:10px 0 4px">Your own data in this prediction: <b>' + fmt(pct, 1) + ' %</b></p>' + bar + t + '</div>';
   }
   function repaintPub() { var el = $('#mbPub'); if (el) el.outerHTML = pubHtml(); }
+  document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('#mbShare'); if (!b) return; b.disabled = true; try { publish(true); } catch (er) { B.ran.pub = { st: 'queued', err: er.message }; save(); } repaintPub(); });
 
   // ---------- Step 4: run the engine on the confirmed Master Sheet ----------
   function runPrediction() {
@@ -909,7 +913,7 @@
       (Object.keys(st.lab || {}).length ? '<div class="row" style="margin-top:8px"><button class="btn small" data-go="lab">' + ic('test-tube') + ' Lab check</button></div>' : '') + '</div>' +
       '<div class="card advise"><h2>' + ic('sparkles') + ' Make the prediction yours</h2>' +
       '<ol class="adv-steps"><li><b>Download the Master Sheet</b> above.</li><li><b>Fill every red cell</b> with your plant\'s own value (blend, machine data and raw-material analysis). Keep the sheet names, rows and units as they are. Add the green additional parameters too: wind main temperature, ID fan speed, BF gas to ignition and the FeO, +3 mm and mean size of each material.</li><li><b>Upload the filled sheet</b> on Inputs and press Generate Master Sheet, then Run prediction.</li></ol>' +
-      '<p class="sub">When at least ' + minPct() + ' % of the inputs are your own data, the result is published to the plant results library together with the Master Sheet of that run' + (n ? '. Right now ' + n + ' value' + (n > 1 ? 's are' : ' is') + ' still a master default.' : '.') + ' Published results include your name, plant and the files above.</p>' +
+      '<p class="sub">Your data stays on this device' + (n ? '. Right now ' + n + ' value' + (n > 1 ? 's are' : ' is') + ' still a master default.' : '.') + '</p>' +
       '<button class="btn primary" id="mbUpFilled">' + ic('upload') + ' Upload my filled Master Sheet</button></div>';
   }
   function stepperMini() { return '<div class="mb-steps mini">' + STEPS.map(function (l, i) { return '<button data-mbstep="' + (i + 1) + '" class="' + (i === 4 ? 'on' : 'done') + '"><b>' + (i === 4 ? 5 : '✓') + '</b><span>' + l + '</span></button>'; }).join('') + '</div>'; }

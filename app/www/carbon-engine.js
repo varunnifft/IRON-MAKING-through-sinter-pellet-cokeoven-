@@ -153,7 +153,7 @@
   // values from the BF Model pages (Batch chemistry) – per tHM
   function linkBF() {
     var E = root.BurdenEngine, LK = {}, t = null; if (!E) return LK;
-    try { t = localStorage.getItem('sspl_bf_burden_v1'); } catch (e) { } if (!t) return LK;
+    try { t = localStorage.getItem('im_bf_burden_v1'); } catch (e) { } if (!t) return LK;
     try {
       var st = JSON.parse(t, function (k, v) { if (v && typeof v === 'object' && typeof v.__d === 'string') { var p = v.__d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); } return v; });
       if (!st || st.version !== 1) return LK;

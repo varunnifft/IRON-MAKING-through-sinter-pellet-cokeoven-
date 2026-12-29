@@ -84,7 +84,7 @@
   }
 
   function showLogin(prefill, note) {
-    screen(logoHtml() + (guestAllowed() ? '<div class="card center guest-card"><button class="btn primary block" id="toGuest" style="padding:14px;font-size:16px">Use the app without login</button><p class="muted small" style="margin:8px 0 0">No account needed. Your plant data stays on this device. Log in or register any time to send suggestions and keep your name on published results.</p></div>' : '') +
+    screen(logoHtml() + (guestAllowed() ? '<div class="card center guest-card"><button class="btn primary block" id="toGuest" style="padding:14px;font-size:16px">Use the app without login</button><p class="muted small" style="margin:8px 0 0">No account needed. Your plant data stays on this device. Log in or register any time to send suggestions.</p></div>' : '') +
       '<div class="card"><h2>Log in</h2>' + (note ? '<div class="note">' + esc(note) + '</div>' : '') +
       field('liId', 'Login ID or e-mail', 'text', prefill || '', ' autocomplete="username" autocapitalize="none"') +
       field('liPw', 'Password', 'password', '', ' autocomplete="current-password"') +
@@ -245,7 +245,7 @@
       return;
     }
     if (s.offline) {
-      m.innerHTML = '<div class="card"><h2>My profile</h2><p class="sub">You are using the app without an account. Everything works; your plant data stays on this device. Log in or register to send suggestions from the app and to have your name on published results.</p>' +
+      m.innerHTML = '<div class="card"><h2>My profile</h2><p class="sub">You are using the app without an account. Everything works; your plant data stays on this device. Log in or register to send suggestions from the app.</p>' +
         '<div class="row wrap"><button class="btn primary" id="pfOut">Log in or register</button></div></div>';
       $('#pfOut').onclick = function () { logout(''); };
       return;
@@ -341,7 +341,7 @@
   var DRIVEKEY = 'sp.driveUrl';
   function driveUrl() { return ls(DRIVEKEY) || CFG.driveUrl || backend() || ''; }
   function setDriveUrl(u) { u = String(u || '').trim(); ls(DRIVEKEY, u || null); return driveUrl(); }
-  /* POST JSON to any Apps Script web app (used for publishing results to the admin's Google Drive) */
+  /* POST JSON to any Apps Script web app (used when the user taps "Send this result to the app owner") */
   var dpend = {}, dseq = 0, prevOnPost = window.__onPost;
   window.__onPost = function (id, ok, data) {
     var p = dpend[id]; if (!p) return prevOnPost && prevOnPost(id, ok, data); delete dpend[id];

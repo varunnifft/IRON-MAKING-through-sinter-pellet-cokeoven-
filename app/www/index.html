@@ -138,6 +138,11 @@
 .stats b{display:block;font:700 22px/1 var(--f-display);color:#fff;letter-spacing:.02em}.stats b em{font-style:normal;color:#ffb547}
 .stats small{display:block;margin-top:3px;font:600 9.5px/1.15 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .fm.o2 img{border-color:rgba(90,209,255,.6)}.fm.o2 figcaption{color:#9fe6ff}
+.t-quiz{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:72px;border:1.5px solid rgba(60,207,142,.45);background:linear-gradient(135deg,#0d2b2a,#0c1526)}
+.t-quiz .qi{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:14px;background:#1d8f5c}.t-quiz .qi svg{width:32px;height:32px}
+.t-quiz .tt{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.t-quiz b{font-size:18px}.tile.t-quiz .tv{font:500 14px/1.3 var(--f-body);color:#c9e9da}
+.t-quiz .go{flex:none;font:700 13px var(--f-body);color:#04261a;background:#5fe0a8;padding:8px 12px;border-radius:20px;white-space:nowrap}
+.t-quiz.hot{border-color:#5fe0a8;box-shadow:0 0 0 3px rgba(95,224,168,.2)}.t-quiz.hot .tv{color:#fff}
 .t-coal{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:92px;border:1.5px solid rgba(255,170,60,.6);background:radial-gradient(90% 160% at 0% 50%,rgba(255,122,26,.30),transparent 60%),radial-gradient(60% 120% at 100% 0%,rgba(255,194,61,.14),transparent 60%),linear-gradient(135deg,#191c22,#0b1220)}
 .t-coal::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,200,140,.16) 50%,transparent 65%);transform:translateX(-100%);animation:fshine 4.2s ease-in-out 1s infinite;pointer-events:none}
 .t-coal .cl{position:relative;width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:14px;background:radial-gradient(circle at 50% 80%,rgba(255,110,30,.55),#15181d 70%);box-shadow:0 0 18px rgba(255,110,30,.45),inset 0 0 0 1px rgba(255,194,61,.35)}
@@ -147,8 +152,35 @@
 @keyframes spark{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-34px);opacity:0}}
 .t-coal .tt{display:flex;flex-direction:column;gap:3px;min-width:0}.t-coal small{font:700 10px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:#ffb36b}.t-coal b{font-size:18px}.t-coal .tv{color:#e8d6c4}
 .t-coal .go{margin-left:auto;font:700 12px var(--f-mono);color:#1a0d03;background:linear-gradient(90deg,#ffb547,#ff6a1a);padding:6px 10px;border-radius:20px;white-space:nowrap}
-.pick .card.oxy img{object-position:center 45%}
-.pick .card.oxy{border-color:rgba(90,209,255,.45);box-shadow:0 18px 40px -26px #5ad1ff}
+/* 6.5.0 · oxygen plant: small strip */
+.pick .card.oxy{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;gap:11px;min-height:0;padding:7px 12px 7px 7px;border-color:rgba(90,209,255,.4);box-shadow:none}
+.pick .card.oxy img{width:74px;height:48px;flex:none;border-radius:10px;object-fit:cover;object-position:center 45%}
+.pick .card.oxy .t{flex:1;min-width:0;padding:0;background:none;display:block;position:static}.pick .card.oxy .t b{display:block;font-size:17px;line-height:1.1}.pick .card.oxy .t span{display:block;font-size:12px;line-height:1.3;margin-top:2px}
+.pick .card.oxy .go{flex:none;margin:0}
+/* 6.5.0 · TPM & equipment preventive: the big highlighted card */
+.pick .card.tpm{grid-column:1/-1;position:relative;display:block;padding:3px;min-height:0;border:0;border-radius:24px;overflow:hidden;background:#1a1009;color:#fff;isolation:isolate;box-shadow:0 0 0 1px rgba(255,190,90,.35),0 22px 60px -18px rgba(255,110,30,.75),0 0 44px -8px rgba(255,150,50,.45)}
+.tpm .fr{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:conic-gradient(from 0deg,#ff5a1a,#ffd27a 12%,#ff7a1a 24%,#3a1a08 38%,#19b3b1 52%,#9ff3f0 60%,#19b3b1 68%,#3a1a08 82%,#ff5a1a);animation:tpspin 7s linear infinite;z-index:-1}
+@keyframes tpspin{to{transform:rotate(1turn)}}
+.tpm .in{position:relative;display:block;border-radius:21px;padding:14px 16px 16px;overflow:hidden;background:radial-gradient(90% 60% at 26% 26%,rgba(255,122,26,.42),transparent 70%),radial-gradient(70% 60% at 100% 0%,rgba(25,179,177,.30),transparent 65%),linear-gradient(165deg,#1f130b,#0b1a2c 62%,#0a1626)}
+.tpm .in::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,rgba(255,225,170,.20) 50%,transparent 62%);transform:translateX(-110%);animation:fshine 4.6s ease-in-out .8s infinite;pointer-events:none}
+.tpm .tn{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;font:800 12px/1 var(--f-mono);letter-spacing:.1em;color:#2a1200;background:linear-gradient(90deg,#ffd257,#ff8a2a);box-shadow:0 4px 16px rgba(255,140,30,.6)}
+.tpm .tn i{width:8px;height:8px;border-radius:50%;background:#d8000c;animation:tpb 1.1s ease-in-out infinite}@keyframes tpb{50%{opacity:.25;transform:scale(.7)}}
+.tpm .td{float:right;padding:6px 11px;border-radius:99px;font:700 12px/1 var(--f-body);background:#b3261e;color:#fff}
+.tpm .sc{display:block;width:100%;max-width:520px;height:auto;margin:6px auto 2px}
+.tpm .sc text{font:700 8.5px var(--f-display);fill:#14181d}.tpm .sc .z{font-size:12px;letter-spacing:.12em}.tpm .sc .s5{font-size:7px;letter-spacing:.14em}
+.tpm .pl{transform-box:fill-box;transform-origin:50% 100%;animation:tpup .7s cubic-bezier(.2,.9,.3,1.2) var(--d) both}@keyframes tpup{from{transform:scaleY(0)}}
+.tpm .rf{animation:tprf .7s cubic-bezier(.2,.9,.3,1) 1s both}@keyframes tprf{from{transform:translateY(-22px);opacity:0}}
+.tpm .gl{animation:tpgl 2.6s ease-in-out infinite}@keyframes tpgl{50%{opacity:.45}}
+.tpm .gr{animation:tpspin 9s linear infinite}.tpm .gr.b{animation:tpspin 6.700s linear infinite reverse}
+.tpm .ecg0,.tpm .ecg{fill:none;stroke:#72c784;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.tpm .ecg0{opacity:.25}.tpm .ecg{stroke-dasharray:26 100;stroke:#b8ffca;animation:tpecg 2.4s linear infinite}@keyframes tpecg{from{stroke-dashoffset:26}to{stroke-dashoffset:-100}}
+.tpm .in>b{display:block;font:700 30px/1.02 var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:#fff;text-shadow:0 2px 18px rgba(255,140,40,.55)}
+.tpm .in>b em{display:inline-block;font-style:normal;background:linear-gradient(90deg,#ffc23d,#ff8a2a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.tpm .dsc{display:block;margin-top:7px;font-size:14.500px;line-height:1.4;color:#f1e4d6}
+.tpm .nm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.tpm .nm span{padding:9px 6px 8px;border-radius:12px;text-align:center;font:600 11.500px/1.25 var(--f-body);color:#e9d8c6;background:rgba(7,18,32,.72);border:1px solid rgba(255,194,61,.35)}.tpm .nm b{display:block;font:700 27px/1 var(--f-display);color:#ffd27a}
+.tpm .ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}.tpm .ch i{font:600 12px/1 var(--f-body);padding:6px 10px;border-radius:99px;color:#d9fbfa;background:rgba(25,179,177,.16);border:1px solid rgba(83,207,227,.4)}
+.tpm .cta{display:block;margin-top:13px;padding:14px;border-radius:14px;text-align:center;font:800 17px/1 var(--f-body);color:#231000;background:linear-gradient(90deg,#ffd257,#ff8a2a 60%,#ff6a1a);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 22px rgba(255,120,30,.5);animation:tpc 1.9s ease-in-out infinite}@keyframes tpc{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 34px rgba(255,150,50,.95)}}
+@media (min-width:700px){.tpm .in{padding:20px 24px 22px}.tpm .in>b{font-size:40px}.tpm .dsc{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.tpm *,.tpm .in::after{animation:none!important}}
 .rv{opacity:0;transform:translateY(14px) scale(.985);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
 .sec h2{position:relative}.sec h2::after{content:"";position:absolute;left:0;bottom:-5px;width:46px;height:3px;border-radius:2px;background:linear-gradient(90deg,#ff7a1a,#ffc23d)}
 @media (prefers-reduced-motion:reduce){.ihero::before,.ihero h1 .hot,.ihero .rule,.ihero .kick::before,.t-coal::after,.t-coal .cl i{animation:none}.rv{opacity:1;transform:none;transition:none}.ihero canvas.emb{display:none}}
@@ -187,7 +219,7 @@
       <span class="fhm">Hot<br>metal</span>
     </section>
     <div class="stats" aria-label="What is inside">
-      <div><b data-n="6">6</b><small>Plant sections</small></div>
+      <div><b data-n="7">7</b><small>Sections</small></div>
       <div><b><span data-n="40">40</span><em>+</em></b><small>Tools &amp; models</small></div>
       <div><b><span data-n="200">200</span><em>+</em></b><small>Critical situations</small></div>
       <div><b>3D</b><small>Free · no ads</small></div>
@@ -197,7 +229,7 @@
   <nav class="tiles" aria-label="Quick start">
     <a class="tile t-how" href="how-to-use.html" aria-labelledby="howh">
       <span class="howto-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-      <span class="tt"><small>3D tour · voice</small><b id="howh">How to use the app</b></span>
+      <span class="tt"><small>6 easy steps</small><b id="howh">How to use the app</b></span>
     </a>
     <a class="tile t-co2" href="carbon.html" aria-labelledby="co2h">
       <span class="ti" aria-hidden="true">CO<sub>2</sub></span>
@@ -209,6 +241,11 @@
       <span class="ti" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 11l12-5 12 5-12 5z" fill="#fff"/><path d="M9 13.5V19c0 2 3.2 3.6 7 3.6s7-1.6 7-3.6v-5.5L16 16.5z" fill="#e1dbff"/><path d="M27 12v7" stroke="#ffc23d" stroke-width="2" stroke-linecap="round"/></svg></span>
       <b id="learnh">Training module</b>
       <span class="tv"><i class="smartpill">🧠 Smart</i> · exams</span>
+    </a>
+    <a class="tile t-quiz" href="quiz.html" id="quizTile" aria-labelledby="quizh">
+      <span class="qi" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="5" y="4" width="22" height="24" rx="4" fill="#fff"/><path d="M9.5 11.2l1.8 1.8 3-3.4M9.5 20.2l1.8 1.8 3-3.4" stroke="#1d8f5c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 11.5h6M17.5 20.5h6" stroke="#8aa0b8" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+      <span class="tt"><b id="quizh">Daily quiz</b><span class="tv" id="quizLine">Answers come the next day</span></span>
+      <span class="go" aria-hidden="true" id="quizGo">Open ›</span>
     </a>
     <a class="tile t-coal" href="coal-selection.html" id="coalCard" aria-labelledby="coalh">
       <span class="cl" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M8 27l6-11 8 3 5-8 6 6-2 12-12 4z" fill="#2a2f38" stroke="#ffc23d" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 16l2 9 6-6M27 11l-1 10 7 2" stroke="#6b7685" stroke-width="1.1" fill="none"/><circle cx="31" cy="9" r="2" fill="#ff7a1a"/></svg><i></i><i></i><i></i></span>
@@ -248,10 +285,31 @@
         <img src="img/process/pellet.webp" alt="" loading="lazy">
         <span class="t"><b>Pellet plant</b><span>Pellet quality prediction, 3D tour, critical decisions, improvement plan</span><span class="go">Open ›</span></span>
       </a>
-      <a class="card wide oxy" style="--c:#5ad1ff" href="section.html#oxygen">
-        <span class="badge new">New · O₂ + N₂</span>
+      <a class="card oxy" style="--c:#5ad1ff" href="section.html#oxygen">
         <img src="img/process/oxygen.webp" alt="" loading="lazy">
-        <span class="t"><b>Oxygen plant</b><span>Oxygen and nitrogen production prediction, BF enrichment check, 3D air separation tour, critical decisions and improvement plan</span><span class="go">Open ›</span></span>
+        <span class="t"><b>Oxygen plant</b><span>O₂ and N₂ prediction, 3D air separation tour</span></span>
+        <span class="go">Open ›</span>
+      </a>
+      <a class="card tpm" href="tpm/index.html" aria-labelledby="tpmh">
+        <span class="fr" aria-hidden="true"></span>
+        <span class="in">
+          <span class="tn"><i></i>NEW SECTION</span><span class="td" id="tpmDue" hidden></span>
+          <svg class="sc" viewBox="0 0 320 138" aria-hidden="true">
+            <defs><linearGradient id="tpr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a1a"/><stop offset=".5" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient><radialGradient id="tpg"><stop offset="0" stop-color="#ffc23d" stop-opacity=".85"/><stop offset="1" stop-color="#ff5a1a" stop-opacity="0"/></radialGradient></defs>
+            <ellipse class="gl" cx="100" cy="104" rx="98" ry="40" fill="url(#tpg)"/>
+            <g class="rf"><path d="M26 48L100 14l74 34z" fill="url(#tpr)"/><text x="100" y="42" text-anchor="middle" class="z">ZERO LOSS</text></g>
+            <g class="pl" style="--d:0.15s"><rect x="33" y="52" width="12.5" height="50" rx="2.5" fill="#46b9d6"/><rect x="34.6" y="52" width="2" height="50" rx="1" fill="#fff" opacity=".35"/><text x="39.3" y="81" text-anchor="middle">1</text></g><g class="pl" style="--d:0.24s"><rect x="50" y="52" width="12.5" height="50" rx="2.5" fill="#e8844f"/><rect x="51.6" y="52" width="2" height="50" rx="1" fill="#fff" opacity=".35"/><text x="56.3" y="81" text-anchor="middle">2</text></g><g class="pl" style="--d:0.33s"><rect x="67" y="52" width="12.5" height="50" rx="2.5" fill="#c8703f"/><rect x="68.6" y="52" width="2" height="50" rx="1" fill="#fff" opacity=".35"/><text x="73.3" y="81" text-anchor="middle">3</text></g><g class="pl" style="--d:0.42s"><rect x="84" y="52" width="12.5" height="50" rx="2.5" fill="#a98be0"/><rect x="85.6" y="52" width="2" height="50" rx="1" fill="#fff" opacity=".35"/><text x="90.3" y="81" text-anchor="middle">4</text></g><g class="pl" style="--d:0.51s"><rect x="101" y="52" width="12.5" height="50" rx="2.5" fill="#6fae8c"/><rect x="102.6" y="52" width="2" height="50" rx="1" fill="#fff" opacity=".35"/><text x="107.3" y="81" text-anchor="middle">5</text></g><g class="pl" style="--d:0.60s"><rect x="118" y="52" width="12.5" height="50" rx="2.5" fill="#ffcf6b"/><rect x="119.6" y="52" width="2" height="50" rx="1" fill="#fff" opacity=".35"/><text x="124.3" y="81" text-anchor="middle">6</text></g><g class="pl" style="--d:0.69s"><rect x="135" y="52" width="12.5" height="50" rx="2.5" fill="#e07a6a"/><rect x="136.6" y="52" width="2" height="50" rx="1" fill="#fff" opacity=".35"/><text x="141.3" y="81" text-anchor="middle">7</text></g><g class="pl" style="--d:0.78s"><rect x="152" y="52" width="12.5" height="50" rx="2.5" fill="#8fb3c9"/><rect x="153.6" y="52" width="2" height="50" rx="1" fill="#fff" opacity=".35"/><text x="158.3" y="81" text-anchor="middle">8</text></g>
+            <rect x="26" y="103" width="148" height="9" rx="2.500" fill="#7cc5b0"/><text x="100" y="110" text-anchor="middle" class="s5">5S FOUNDATION</text>
+            <g transform="translate(236 66)"><g class="gr" fill="#ffb547"><rect x="-4" y="-37" width="8" height="11" rx="1.2" transform="rotate(0)"/><rect x="-4" y="-37" width="8" height="11" rx="1.2" transform="rotate(30)"/><rect x="-4" y="-37" width="8" height="11" rx="1.2" transform="rotate(60)"/><rect x="-4" y="-37" width="8" height="11" rx="1.2" transform="rotate(90)"/><rect x="-4" y="-37" width="8" height="11" rx="1.2" transform="rotate(120)"/><rect x="-4" y="-37" width="8" height="11" rx="1.2" transform="rotate(150)"/><rect x="-4" y="-37" width="8" height="11" rx="1.2" transform="rotate(180)"/><rect x="-4" y="-37" width="8" height="11" rx="1.2" transform="rotate(210)"/><rect x="-4" y="-37" width="8" height="11" rx="1.2" transform="rotate(240)"/><rect x="-4" y="-37" width="8" height="11" rx="1.2" transform="rotate(270)"/><rect x="-4" y="-37" width="8" height="11" rx="1.2" transform="rotate(300)"/><rect x="-4" y="-37" width="8" height="11" rx="1.2" transform="rotate(330)"/><circle r="29"/><circle r="19" fill="#0d1b2c"/><circle r="8"/></g></g>
+            <g transform="translate(286 40)"><g class="gr b" fill="#53cfe3"><rect x="-3.25" y="-22" width="6.5" height="9" rx="1.2" transform="rotate(0)"/><rect x="-3.25" y="-22" width="6.5" height="9" rx="1.2" transform="rotate(40)"/><rect x="-3.25" y="-22" width="6.5" height="9" rx="1.2" transform="rotate(80)"/><rect x="-3.25" y="-22" width="6.5" height="9" rx="1.2" transform="rotate(120)"/><rect x="-3.25" y="-22" width="6.5" height="9" rx="1.2" transform="rotate(160)"/><rect x="-3.25" y="-22" width="6.5" height="9" rx="1.2" transform="rotate(200)"/><rect x="-3.25" y="-22" width="6.5" height="9" rx="1.2" transform="rotate(240)"/><rect x="-3.25" y="-22" width="6.5" height="9" rx="1.2" transform="rotate(280)"/><rect x="-3.25" y="-22" width="6.5" height="9" rx="1.2" transform="rotate(320)"/><circle r="16"/><circle r="9.500" fill="#0d1b2c"/><circle r="4"/></g></g>
+            <path class="ecg0" d="M186 122h30l6-12 9 22 8-30 7 20h16l5-9 6 9h41"/><path class="ecg" pathLength="100" d="M186 122h30l6-12 9 22 8-30 7 20h16l5-9 6 9h41"/>
+          </svg>
+          <b id="tpmh">TPM &amp; equipment preventive <em>(Iron making)</em></b>
+          <span class="dsc">Upload your own machine data and get its failures and fixes. Plan PM and follow health, for every plant from blast furnace to oxygen.</span>
+          <span class="nm"><span><b>150</b>equipment</span><span><b>478</b>failure types</span><span><b>8</b>TPM pillars</span></span>
+          <span class="ch"><i>Your data: Excel, PDF, photo</i><i>PM schedule</i><i>Breakdown &amp; why-why</i><i>Health check</i><i>Spares</i><i>OEE &amp; report</i><i>Drawing check</i></span>
+          <span class="cta">Open TPM section ›</span>
+        </span>
       </a>
       <a class="card plan" style="--c:#ff7a1a" href="bf-blowdown.html">
         <span class="badge new">New · Blow-in</span>
@@ -283,7 +341,7 @@
   </div>
 
   <a class="kyi" id="adminCard" href="admin.html" hidden style="text-decoration:none">
-    <div class="kyi-h"><span class="kyi-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 15a4 4 0 0 1 3-6.5A5.5 5.5 0 0 1 17.6 9 3.8 3.8 0 0 1 19 16.5H7"/><path d="M12 12v8M9 17l3 3 3-3"/></svg></span><div><h2>Admin · Online storage</h2><p>Google Drive link, users, uploaded files, backups, suggestions and the upload box. Admin only.</p></div></div>
+    <div class="kyi-h"><span class="kyi-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 15a4 4 0 0 1 3-6.5A5.5 5.5 0 0 1 17.6 9 3.8 3.8 0 0 1 19 16.5H7"/><path d="M12 12v8M9 17l3 3 3-3"/></svg></span><div><h2>Admin · Online storage</h2><p>Google Drive link, users, online backups, suggestions and the upload box. Admin only.</p></div></div>
   </a>
 
   <footer class="sig">
@@ -300,7 +358,7 @@
     <img src="img/nk-logo.png" alt="" width="56" height="56">
     <small>Designed &amp; developed by</small>
     <span class="sig-n">Niteen Kumar</span>
-    <div class="foot"><span>Iron Making 6.4.9</span><span>Your work is backed up online</span><button type="button" id="logout">Log out</button></div>
+    <div class="foot"><span>Iron Making 6.5.2</span><a href="privacy.html" id="privL" style="display:inline-flex;align-items:center;min-height:44px;font:600 14px/1.2 var(--f-body);letter-spacing:0;text-transform:none;color:#8fd3ff">Privacy and your data</a><button type="button" id="logout">Log out</button></div>
   </footer>
 </div>
 <script src="engine.js"></script>
@@ -319,6 +377,9 @@
 </script>
 <script src="auth-config.js"></script>
 <script src="auth-api.js"></script>
+<script src="privacy-notice.js" defer></script>
+<script src="quiz-core.js"></script>
+<script src="quiz-card.js" defer></script>
 <script>
 (function () {
   var u = window.BFAuth && BFAuth.user();
@@ -407,6 +468,16 @@
 })();
 </script>
 <script>
+/* 6.5.0 · TPM card: open work due today, from the records kept in the TPM section */
+(function () {
+  function due() { try {
+    var v = JSON.parse(localStorage.getItem('epa-due') || 'null'), el = document.getElementById('tpmDue'); if (!v || !el) return;
+    var t = new Date(), d = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+    var n = (v.d || []).filter(function (x) { return x <= d; }).length + (v.o || 0);
+    el.hidden = !n; if (n) el.textContent = n + (n === 1 ? ' item' : ' items') + ' due now';
+  } catch (e) { } }
+  due(); window.addEventListener('pageshow', due);
+})();
 /* 6.4.9 · humble request: share and rate */
 (function () {
   var box = document.getElementById('rateBox'); if (!box) return;

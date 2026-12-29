@@ -192,11 +192,12 @@
 
   <section aria-labelledby="chute" class="photo-sec">
     <h2 class="sec" id="chute"><span>Bell-less top charging</span><em>Tap the picture to open it full size</em></h2>
-    <figure class="photo"><button type="button" id="zoomOpen" aria-label="Open the picture full size"><img src="home-chute.jpg" loading="lazy" alt="Bell-less top charging. Left: simulation of a coke stream from the particle factory through the rotating chute onto the coke bed, with the BF axis marked. Right: the rotating chute with its flow surface with ribs, stiffeners and plain flow surface. Signed Niteen Kumar." width="2524" height="1812"></button></figure>
+    <figure class="photo"><button type="button" id="zoomOpen" aria-label="Open the picture full size"><img src="home-chute.webp" loading="lazy" alt="Section through a bell-less furnace top. Material falls from the hopper through the material gate, the seal valve and the gearbox into a chute tilted 40 degrees, and lands near the wall on the stockline. Dashed lines show where it lands at 10, 20 and 30 degrees. Coke and ore layers lie below." width="1600" height="1808"></button></figure>
+    <p class="note">Drawn for this app. The paths are calculated for a 3.5 m chute, a throat of 8 m and a stream leaving the chute at 5 m/s.</p>
   </section>
 
-  <div class="zoom" id="zoom" role="dialog" aria-label="Picture, full size"><button type="button" class="close" id="zoomClose">Close ✕</button><img src="home-chute.jpg" alt="" width="2524" height="1812" loading="lazy"></div>
-  <div class="foot"><span>BF MODEL 5.0</span><span>FURNACE DATA STAYS ON THIS DEVICE</span><span class="who" id="who"></span><button type="button" class="out" id="logout">Log out</button><button type="button" class="out" id="delacc">Delete account</button></div>
+  <div class="zoom" id="zoom" role="dialog" aria-label="Picture, full size"><button type="button" class="close" id="zoomClose">Close ✕</button><img src="home-chute.webp" alt="" width="1600" height="1808" loading="lazy"></div>
+  <div class="foot"><span>BF MODEL 5.0</span><span>FURNACE DATA STAYS ON THIS DEVICE</span><span class="who" id="who"></span><button type="button" class="out" id="logout">Log out</button><a class="out" href="privacy.html">Privacy and your data</a></div>
 </div>
 <script src="auth-config.js"></script>
 <script src="auth-api.js"></script>
@@ -208,7 +209,6 @@
   if (u && u.guest) {
     document.getElementById('who').textContent = 'USING WITHOUT AN ACCOUNT';
     document.getElementById('logout').textContent = 'Register / log in';
-    var da = document.getElementById('delacc'); if (da) da.hidden = true;
   } else if (u) {
     document.getElementById('who').textContent = 'SIGNED IN: ' + String(u.name || u.loginId).toUpperCase() + (u.company ? ' · ' + String(u.company).toUpperCase() : '');
     var first = String(u.name || u.loginId).split(' ')[0];
@@ -218,15 +218,6 @@
     if (u && u.guest) { BFAuth.signOut(); location.replace('auth.html'); return; }
     if (!confirm('Log out of BF Model on this device? Your saved inputs stay; you need internet to log in again.')) return;
     BFAuth.signOut(); location.replace('auth.html');
-  });
-  document.getElementById('delacc').addEventListener('click', function () {
-    var me = BFAuth.user(); if (!me) return;
-    if (!confirm('Delete your BF Model account? Your login and profile are deleted from the app owner\'s records. This cannot be undone. Furnace data saved on this device stays.')) return;
-    var pw = prompt('Type your password to delete the account ' + me.loginId + ':');
-    if (!pw) return;
-    BFAuth.call('deleteAccount', { loginId: me.loginId, password: pw }).then(function () {
-      alert('Your account is deleted.'); BFAuth.signOut(); location.replace('auth.html');
-    }, function (e) { alert(e.message); });
   });
   BFAuth.dailyCheck();
 })();

@@ -261,7 +261,7 @@
        A different machine is compared by its time on the strand (length / speed), turned into the equivalent
        drive frequency of the calibration plant, and kept within ±30 % of its normal so the literature slopes
        are not stretched far outside the data they came from. */
-    var spd = inp.speed, refMpm = M[11] * (inp.refK || 0.0656), refL = (SD.refin.area || 120) / (inp.refWidth || 3);
+    var spd = inp.speed, refMpm = M[11] * (inp.refK || 0.0615), refL = (SD.refin.area || 120) / (inp.refWidth || 3);
     if (inp.speedMpm > 0 && inp.area > 0 && inp.width > 0 && refMpm > 0) {
       var tRatio = (refL / refMpm) / ((inp.area / inp.width) / inp.speedMpm); // > 1 = less time on the strand than normal
       spd = M[11] * Math.max(0.7, Math.min(1.3, tRatio));

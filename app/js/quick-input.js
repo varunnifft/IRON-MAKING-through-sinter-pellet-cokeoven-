@@ -86,7 +86,7 @@
     var items = [];
     R.mats.forEach(function (m, i) { if (blank(raw.mats[i])) items.push({ id: 'mats.' + i, grp: 'Raw-material usage (wet MT/day)', l: m.l, u: 'MT/day', ref: m.ref, alt: '0 MT/day (material not used)', choice: 'take', hint: m.range }); });
     R.mach.forEach(function (m, i) { if (blank(raw.mach[i])) items.push({ id: 'mach.' + i, grp: 'Sinter machine settings', l: m.l, u: m.u, ref: m.ref, alt: 'plant average ' + fmt(m.avg) + ' ' + m.u + ' (no effect on the prediction)', choice: 'take', hint: m.range }); });
-    R.extra.forEach(function (m, i) { if (blank(raw.extra[i])) items.push({ id: 'extra.' + i, grp: 'Parameters not in the DPR', l: m.l, u: m.u, ref: m.ref, alt: 'plant normal ' + fmt(m.avg) + ' ' + m.u + ' (no effect on the prediction)', choice: 'take', hint: m.range }); });
+    R.extra.forEach(function (m, i) { if (blank(raw.extra[i])) items.push({ id: 'extra.' + i, grp: 'Parameters not in the daily report', l: m.l, u: m.u, ref: m.ref, alt: 'plant normal ' + fmt(m.avg) + ' ' + m.u + ' (no effect on the prediction)', choice: 'take', hint: m.range }); });
     if (blank(raw.bias)) items.push({ id: 'bias', grp: 'Model', l: 'Apply calibration bias to chemistry?', u: 'Yes/No', ref: R.bias, alt: 'No (pure mass balance)', choice: 'take', hint: '' });
     return items;
   }
@@ -184,9 +184,9 @@
     var h = sec('Raw-material usage (wet MT/day)', R.mats.map(function (m, i) { return fld('mats.' + i, m.l, 'MT/day', F.mats[i], m.ref, m.range); }).join('') +
       '<div class="qi-total" id="qiTot"><span>Total wet charge</span><span>' + Math.round(tot).toLocaleString('en-IN') + ' MT/day</span></div>', true, filled(F.mats));
     h += sec('Sinter machine settings', R.mach.map(function (m, i) { return fld('mach.' + i, m.l, m.u, F.mach[i], m.ref, m.range); }).join(''), false, filled(F.mach));
-    h += sec('Parameters not in the DPR', R.extra.map(function (m, i) { return fld('extra.' + i, m.l, m.u, F.extra[i], m.ref, m.range); }).join('') +
+    h += sec('Parameters not in the daily report', R.extra.map(function (m, i) { return fld('extra.' + i, m.l, m.u, F.extra[i], m.ref, m.range); }).join('') +
       fld('prod', 'Production target override', 'MT/day · leave blank to predict', F.prod, '', '') +
-      '<div class="qi-f"><label>Apply calibration bias to chemistry?<small>Yes = shift chemistry by its average error vs DPR</small></label><select data-q="bias"><option' + (F.bias === 'Yes' ? ' selected' : '') + '>Yes</option><option' + (F.bias === 'No' ? ' selected' : '') + '>No</option></select></div>', false, filled(F.extra));
+      '<div class="qi-f"><label>Apply calibration bias to chemistry?<small>Yes = shift chemistry by its average error vs the days loaded</small></label><select data-q="bias"><option' + (F.bias === 'Yes' ? ' selected' : '') + '>Yes</option><option' + (F.bias === 'No' ? ' selected' : '') + '>No</option></select></div>', false, filled(F.extra));
     h += sec('Targets', '<p class="sub" style="margin:6px 0 0">Min / max for each output. Leave empty for no limit.</p>' + R.targets.map(function (t, i) {
       if (!TGT[t.l]) return '';
       return '<div class="qi-f t3"><label>' + esc(t.l) + '<small>' + esc(t.u || '') + '</small></label><input inputmode="decimal" data-q="t.' + i + '.0" value="' + (blank(F.targets[i][0]) ? '' : F.targets[i][0]) + '" placeholder="min"><input inputmode="decimal" data-q="t.' + i + '.1" value="' + (blank(F.targets[i][1]) ? '' : F.targets[i][1]) + '" placeholder="max"></div>';

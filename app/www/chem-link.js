@@ -3,11 +3,11 @@
    matrix and gas inputs stay on the calculator. Loads after engine.js and seed.js, before link.js. */
 (function () {
   'use strict';
-  var E = window.BurdenEngine, KEY = 'sspl_bf_burden_v1', LINK = 'bf608-link';
+  var E = window.BurdenEngine, KEY = 'im_bf_burden_v1', LINK = 'im-calc-link';
   var OP_KEYS = ['cokeBase', 'yardPct', 'oc', 'sinterPct', 'pelletPct', 'cloPct', 'nut', 'lime', 'dolo', 'pyrox', 'quartz', 'mn'];
   // calculator row <- Chemistry materials
   var GROUPS = [['mainCoke', 'Main coke', ['COKE1', 'COKE3', 'COKE4']], ['yardCoke', 'Yard / second coke', ['COKE2']], ['sinter', 'Sinter', ['SINTER']],
-    ['pellet', 'Pellet', ['PELLET']], ['clo', 'Lump CLO', ['TATA']], ['ore', 'Lump ore', ['APHATU', 'ACC_COLLER', 'PSB_ACC']], ['lime', 'Limestone', ['LIMESTONE']],
+    ['pellet', 'Pellet', ['PELLET']], ['clo', 'Lump CLO', ['ORE1']], ['ore', 'Lump ore', ['ORE2', 'ACC1', 'ACC2']], ['lime', 'Limestone', ['LIMESTONE']],
     ['dolo', 'Dolomite', ['DOLO']], ['pyrox', 'Paraxonite', ['PYROX']], ['quartz', 'Quartz', ['QTZ']], ['mn', 'Mn ore', ['MN']], ['nut', 'Nut coke', ['NUT']]];
 
   function on() { try { return localStorage.getItem(LINK) !== 'off'; } catch (e) { return true; } }

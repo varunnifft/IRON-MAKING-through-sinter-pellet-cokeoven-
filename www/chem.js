@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var E = window.BurdenEngine, KEY = "sspl_bf_burden_v1";
+  var E = window.BurdenEngine, KEY = "im_bf_burden_v1";
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var TABS = ["import", "review", "burden", "results"];
   var S, tab = TABS.indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : "import", openMat = {}, revFilter = "used";   // calculator / 3D pages link back with #tab
@@ -274,13 +274,13 @@
     h.push('<label class="f">Total Fe-bearing weight per charge, kg' + cin("oreTotal", c.oreTotal) + "</label>");
     h.push('<div class="qgrid">');
     E.AGGLO.forEach(function (a) {
-      var i = E.IDX[a[0] === "ORE" ? (c.oreKey || "TATA") : a[0] === "ACC" ? (c.accKey || "ACC_COLLER") : a[2]];
+      var i = E.IDX[a[0] === "ORE" ? (c.oreKey || "ORE1") : a[0] === "ACC" ? (c.accKey || "ACC1") : a[2]];
       h.push('<div class="qrow"><span>' + a[1] + "<br>" + kg(i) + "</span>" + cin("pct." + a[0], p[a[0]]) + "</div>");
     });
     h.push("</div>");
     h.push('<p class="tot ' + ok(sAgg) + '">Split total ' + f(sAgg, 2) + " %</p>");
-    h.push('<div class="row"><label class="f">Ore row fed<select data-ch="oreKey" data-t="s"><option value="TATA"' + (c.oreKey === "TATA" ? " selected" : "") + '>Iron ore lump / CLO</option><option value="APHATU"' + (c.oreKey === "APHATU" ? " selected" : "") + ">Iron ore lump 2</option></select></label>");
-    h.push('<label class="f">Accretion row fed<select data-ch="accKey" data-t="s"><option value="ACC_COLLER"' + (c.accKey === "ACC_COLLER" ? " selected" : "") + '>Accretion</option><option value="PSB_ACC"' + (c.accKey === "PSB_ACC" ? " selected" : "") + ">PSB accretion</option></select></label></div></div>");
+    h.push('<div class="row"><label class="f">Ore row fed<select data-ch="oreKey" data-t="s"><option value="ORE1"' + (c.oreKey === "ORE1" ? " selected" : "") + '>Iron ore lump / CLO</option><option value="ORE2"' + (c.oreKey === "ORE2" ? " selected" : "") + ">Iron ore lump 2</option></select></label>");
+    h.push('<label class="f">Accretion row fed<select data-ch="accKey" data-t="s"><option value="ACC1"' + (c.accKey === "ACC1" ? " selected" : "") + '>Accretion</option><option value="ACC2"' + (c.accKey === "ACC2" ? " selected" : "") + ">Accretion 2</option></select></label></div></div>");
     h.push('<h2>Flux, kg per charge</h2><div class="card"><div class="qgrid">');
     E.FLUXES.forEach(function (fx) { h.push('<div class="qrow"><span>' + fx[1] + "<br>" + kg(E.IDX[fx[0]]) + "</span>" + cin("flux." + fx[0], (c.flux || {})[fx[0]]) + "</div>"); });
     h.push("</div></div>");
@@ -386,12 +386,12 @@
       + (isNum(R.driCh) ? ' Check: the same oxygen balance with the hot metal from charges per hour gives ' + f(R.driCh, 1) + ' %.' : "") + ' Hydrogen from blast moisture and PCI also reduces wüstite, so the real degree is usually a few points lower.</p>'
       + '<p class="hint">Inputs are on the Burden tab (Blast and oxygen, C in HM, charges per hour). PCI carbon is taken as its fixed carbon, which slightly understates carbon at the tuyeres. A steady gap between the two methods usually points to blast volume or oxygen metering, the charge weights, or more hydrogen reduction than assumed.</p></details>');
     var q = S.qty, I = E.IDX, tot = function (ks) { return ks.reduce(function (a, k) { return a + (+q[I[k]] || 0); }, 0); };
-    var ore = tot(["PELLET", "SINTER", "TATA", "APHATU", "ACC_COLLER", "PSB_ACC"]), ck = tot(["COKE1", "COKE2", "COKE3", "COKE4"]);
+    var ore = tot(["PELLET", "SINTER", "ORE1", "ORE2", "ACC1", "ACC2"]), ck = tot(["COKE1", "COKE2", "COKE3", "COKE4"]);
     h.push('<h2>Charge mix</h2><div class="card tight scroll"><table><tr><th></th><th class="n">%</th><th class="n">kg/charge</th><th class="n">kg/tHM</th></tr>');
     var pr = function (nm, kgv, base) { h.push("<tr><td>" + nm + '</td><td class="n">' + (base ? f(kgv / base * 100, 2) : "") + '</td><td class="n">' + f(kgv, 0) + '</td><td class="n">' + f(kgv / R.hm * 1000, 1) + "</td></tr>"); };
     h.push('<tr><td colspan="4" class="grp">Fe-bearing ' + f(ore, 0) + " kg</td></tr>");
     pr("Pellet", +q[I.PELLET] || 0, ore); pr("Sinter", +q[I.SINTER] || 0, ore);
-    pr("Ore", (+q[I.TATA] || 0) + (+q[I.APHATU] || 0), ore); pr("Accretion", (+q[I.ACC_COLLER] || 0) + (+q[I.PSB_ACC] || 0), ore);
+    pr("Ore", (+q[I.ORE1] || 0) + (+q[I.ORE2] || 0), ore); pr("Accretion", (+q[I.ACC1] || 0) + (+q[I.ACC2] || 0), ore);
     h.push('<tr><td colspan="4" class="grp">Flux</td></tr>');
     E.FLUXES.forEach(function (fx) { if (+q[I[fx[0]]] > 0) pr(fx[1], +q[I[fx[0]]], 0); });
     h.push('<tr><td colspan="4" class="grp">Coke ' + f(ck, 0) + " kg</td></tr>");
@@ -436,11 +436,11 @@
     L.push("HM/charge " + f(R.hm / 1000, 2) + " t. Production: " + f(R.prodCharges, 0) + " t/day from charges/hour, " + f(R.prodO2, 0) + " t/day from oxygen (" + f(R.o2Total, 0) + " Nm3/h, " + f(R.o2Spec, 0) + " Nm3/tHM), direct reduction degree " + f(R.dri, 1) + "%");
     L.push("");
     var q = S.qty, I = E.IDX;
-    var ore = [I.PELLET, I.SINTER, I.TATA, I.APHATU, I.ACC_COLLER, I.PSB_ACC].reduce(function (a, i) { return a + (+q[i] || 0); }, 0);
+    var ore = [I.PELLET, I.SINTER, I.ORE1, I.ORE2, I.ACC1, I.ACC2].reduce(function (a, i) { return a + (+q[i] || 0); }, 0);
     var ck = [I.COKE1, I.COKE2, I.COKE3, I.COKE4].reduce(function (a, i) { return a + (+q[i] || 0); }, 0);
     var pc = function (x) { return ore ? f(x / ore * 100, 1) : "0"; }, cc = function (x) { return ck ? f(x / ck * 100, 1) : "0"; };
     L.push("MIX (" + f(ore, 0) + " kg Fe-bearing): pellet " + pc(+q[I.PELLET] || 0) + "%, sinter " + pc(+q[I.SINTER] || 0)
-      + "%, ore " + pc((+q[I.TATA] || 0) + (+q[I.APHATU] || 0)) + "%, accretion " + pc((+q[I.ACC_COLLER] || 0) + (+q[I.PSB_ACC] || 0)) + "%");
+      + "%, ore " + pc((+q[I.ORE1] || 0) + (+q[I.ORE2] || 0)) + "%, accretion " + pc((+q[I.ACC1] || 0) + (+q[I.ACC2] || 0)) + "%");
     L.push("Flux kg: " + E.FLUXES.map(function (fx) { return fx[1] + " " + f(+q[I[fx[0]]] || 0, 0); }).join(", "));
     L.push("Coke (" + f(ck, 0) + " kg): online " + cc(+q[I.COKE1] || 0) + "%, yard " + cc(+q[I.COKE2] || 0) + "%, special " + cc(+q[I.COKE3] || 0) + "%");
     L.push("Nut coke " + f(+q[I.NUT] || 0, 0) + " kg, PCI " + f(R.coal, 1) + " kg/tHM");

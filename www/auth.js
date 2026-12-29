@@ -29,7 +29,7 @@
   }
   function enter(user, event) {
     BFAuth.signIn(user); clearReg();
-    // tell the admin's Google Drive register (waits at most 2.5 s; never blocks the login)
+    // tell the account register (waits at most 2.5 s; never blocks the login)
     var done = false, go = function () { if (!done) { done = true; location.replace('index.html'); } };
     if (window.IMCloud && IMCloud.configured() && !user.cloudAdmin) { IMCloud.seen(event || 'login').then(go, go); setTimeout(go, 2500); } else go();
   }
@@ -56,6 +56,8 @@
     if (!/^\+?\d{10,15}$/.test(d.mobile.replace(/[\s()-]/g, ''))) return say('Please enter a valid mobile number (10 to 15 digits).');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return say('Please enter a valid email address.');
     if (d.company.length < 2) return say('Please enter your company name.');
+    if (!f.elements.agree.checked) return say('Please read and accept the privacy policy and terms to create an account.');
+    try { localStorage.setItem('im.cloud.agreed', JSON.stringify({ t: Date.now(), v: '2026-12-27' })); } catch (er) { }
     busy(f, 'Sending OTP…', function () { return BFAuth.call('signup', d); }).then(function (r) {
       saveReg({ email: r.email, purpose: 'signup', details: d, sentAt: Date.now() });
       openOtp(); say('OTP sent to ' + r.email + '.', true);

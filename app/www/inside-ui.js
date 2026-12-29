@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var M = window.BFInside, E = window.BurdenEngine;
-  var KEY = 'bf-inside-v1', CALC = 'bfbm-calculator-v1', SNAP = 'bf-calc-snapshot', CHEM = 'sspl_bf_burden_v1', OUT = 'bf-inside-snapshot';
+  var KEY = 'bf-inside-v1', CALC = 'bfbm-calculator-v1', SNAP = 'bf-calc-snapshot', CHEM = 'im_bf_burden_v1', OUT = 'bf-inside-snapshot';
   var $ = function (id) { return document.getElementById(id); };
   var isNum = function (x) { return typeof x === 'number' && isFinite(x); };
   var cl = function (v, a, b) { return Math.min(b, Math.max(a, v)); };

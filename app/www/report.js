@@ -4,7 +4,7 @@
    button and the download lock are set in pay-config.js. */
 (function () {
   'use strict';
-  var E = window.BurdenEngine, KEY = 'sspl_bf_burden_v1', SNAP = 'bf-calc-snapshot';
+  var E = window.BurdenEngine, KEY = 'im_bf_burden_v1', SNAP = 'bf-calc-snapshot';
   var VER = window.BF_APP_VERSION || '';
   var $ = function (id) { return document.getElementById(id); };
   var isNum = function (x) { return typeof x === 'number' && isFinite(x); };
@@ -66,10 +66,10 @@
   var COLORS = { SINTER: '#c4622d', PELLET: '#6d4c9f', ORE: '#2f62a8', other: ['#1f8a5b', '#b8860b', '#8a7f76', '#2a9db0'] };
   function ratio(C) {
     var q = C.S.qty, I = E.IDX, kg = function (k) { return +q[I[k]] || 0; }, name = function (k) { return E.MATERIALS[I[k]].name; };
-    var parts = [{ key: 'SINTER', name: 'Sinter', kg: kg('SINTER') }, { key: 'PELLET', name: 'Pellet', kg: kg('PELLET') }, { key: 'ORE', name: 'Ore', kg: kg('TATA') + kg('APHATU'), sub: [name('TATA'), name('APHATU')] }];
+    var parts = [{ key: 'SINTER', name: 'Sinter', kg: kg('SINTER') }, { key: 'PELLET', name: 'Pellet', kg: kg('PELLET') }, { key: 'ORE', name: 'Ore', kg: kg('ORE1') + kg('ORE2'), sub: [name('ORE1'), name('ORE2')] }];
     var oi = 0;
     E.MATERIALS.forEach(function (m) {
-      if (m.group !== 'Ferrous' || ['SINTER', 'PELLET', 'TATA', 'APHATU'].indexOf(m.key) >= 0) return;
+      if (m.group !== 'Ferrous' || ['SINTER', 'PELLET', 'ORE1', 'ORE2'].indexOf(m.key) >= 0) return;
       if (kg(m.key) > 0) parts.push({ key: m.key, name: m.name, kg: kg(m.key), other: true, color: COLORS.other[oi++ % 4] });
     });
     var tot = parts.reduce(function (s, p) { return s + p.kg; }, 0);
@@ -189,7 +189,7 @@
     var q = S.qty, I = E.IDX, kg = function (k) { return +q[I[k]] || 0; };
     var big = rt.parts.map(function (p) { return '<span style="color:' + p.color + '">' + esc(p.name) + ' ' + f(p.pct, 1) + '</span>'; }).join('<em>:</em>');
     var rows = [tr(['Fe-bearing burden', '', f(rt.tot, 0), f(rt.tot / R.hm * 1000, 1)], 'grp')];
-    rt.parts.forEach(function (p) { rows.push(tr(['<i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + p.color + ';margin-right:6px"></i>' + esc(p.name) + (p.sub && p.kg > 0 ? '<small>' + p.sub.filter(function (n, i) { return kg(['TATA', 'APHATU'][i]) > 0; }).map(esc).join(', ') + '</small>' : ''), f(p.pct, 2), f(p.kg, 0), f(p.kg / R.hm * 1000, 1)])); });
+    rt.parts.forEach(function (p) { rows.push(tr(['<i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + p.color + ';margin-right:6px"></i>' + esc(p.name) + (p.sub && p.kg > 0 ? '<small>' + p.sub.filter(function (n, i) { return kg(['ORE1', 'ORE2'][i]) > 0; }).map(esc).join(', ') + '</small>' : ''), f(p.pct, 2), f(p.kg, 0), f(p.kg / R.hm * 1000, 1)])); });
     var flux = E.FLUXES.filter(function (x) { return kg(x[0]) > 0; });
     if (flux.length) { rows.push(tr(['Flux', '', '', ''], 'grp')); flux.forEach(function (x) { rows.push(tr([esc(x[1]), '', f(kg(x[0]), 0), f(kg(x[0]) / R.hm * 1000, 1)])); }); }
     var cokeTot = ['COKE1', 'COKE2', 'COKE3', 'COKE4'].reduce(function (a, k) { return a + kg(k); }, 0);

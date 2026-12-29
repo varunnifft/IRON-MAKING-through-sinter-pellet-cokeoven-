@@ -104,7 +104,7 @@ a.card .go { grid-area: go; justify-self: end; align-self: center; font: 700 12.
 /* ---- user's labelled chute picture: shown whole, never covered */
 figure.photo { margin: 0; padding: 12px; border-radius: 18px; background: linear-gradient(160deg, #13283f, #0a1726); border: 1px solid var(--line) }
 figure.photo button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in }
-figure.photo img { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff }
+figure.photo img { display: block; width: 100%; max-width: 620px; margin: 0 auto; height: auto; border-radius: 10px; background: #fff }
 .zoom { position: fixed; inset: 0; z-index: 50; background: rgba(4,9,16,.96); overflow: auto; -webkit-overflow-scrolling: touch; display: none }
 .zoom.on { display: block }
 .zoom img { display: block; width: max(100vw, 1150px); max-width: none; height: auto; background: #fff }

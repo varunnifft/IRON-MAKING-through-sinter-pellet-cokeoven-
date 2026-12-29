@@ -1,9 +1,9 @@
 /* Iron Making: one place for everything the app hands out (Share, Print, Export, Download, Log sheets, Master Excel),
    and a Back button on every inner page.
-   - Every report or file the app makes is also saved to the online storage (Google Drive › Iron Making Cloud › Reports ›
-     <login ID>) and the user gets an "Open" link to it, on the phone, the computer and the office PC alike.
-   - On the phone, files the phone cannot save by itself are opened from Google Drive instead.
-   - Share falls back to: copy the text + save it to Drive, where the device has no share screen.
+   - Files and reports go only where the user puts them: Downloads, the share screen or the printer. Nothing is copied
+     to the online storage (6.5.1).
+   - An old phone screen that cannot save a file asks first, and only then uses the online storage to open it.
+   - Share falls back to "copy the text" where the device has no share screen.
    - Print shows what to choose; a Back button takes the user to the page they came from. */
 (function () {
   'use strict';
@@ -71,14 +71,10 @@
     }, function (e) { if (!quiet) toast('Could not save online: ' + e.message + ' It is kept on this device.'); throw e; });
   }
   function blobBytes(href) { return fetch(href).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return new Uint8Array(b); }); }
-  /* 6.4.9: a quiet copy of the screen being printed (PDF) for the admin's reports folder */
-  function printCopy(name) {
-    try { if (window.IMReport && IMReport.html) save(clean(name || IMReport.title()) + '.html', 'text/html', IMReport.html(), 'PDF', true).then(function () { }, function () { }); } catch (e) { }
-  }
   function clean(t) { return String(t || 'Report').replace(/[\\\/:*?"<>|]+/g, '_').slice(0, 80); }
 
   // ---------------------------------------------------------------- Share / copy sheet (when the device has no share screen)
-  function sheet(title, text, driveP) {
+  function sheet(title, text) {
     css(); var old = document.getElementById('im-sheet'); if (old) old.remove();
     var w = document.createElement('div'); w.id = 'im-sheet';
     w.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Share"><b style="font:700 20px Barlow Condensed,Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase"></b>' +
@@ -93,14 +89,9 @@
       if (a === 'open' && url) openLink(url);
       if (a === 'copy') { var ta = w.querySelector('textarea'); (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { e.target.textContent = 'Copied'; }, function () { ta.focus(); ta.select(); try { document.execCommand('copy'); e.target.textContent = 'Copied'; } catch (x) { } }); }
     });
-    driveP.then(function () { }, function () { });   // 6.4.9: the admin's copy is saved quietly
-  }
-  function shareText(title, text) {
-    var p = save(clean(title) + '.txt', 'text/plain', String(text), 'Share', true);
-    return p;
   }
 
-  // ---------------------------------------------------------------- wrap the phone's bridges so every share / file also reaches Drive
+  // ---------------------------------------------------------------- the phone's share and print screens, with a fallback and a hint
   function wrapObj(name, methods, hook) {
     var J = window[name]; if (!J) return;
     var W = {};
@@ -110,24 +101,15 @@
   }
   wrapObj('Android', ['askNotify', 'fetchUrl', 'notifyAllowed', 'openUrl', 'post', 'printPdf', 'quizAlerts', 'quizSeen', 'share', 'proBuy', 'proQuery'], function (W, J) {
     if (J.share) W.share = function (title, text) {
-      try { J.share(title, text); } catch (e) { sheet(title, text, shareText(title, text)); return; }
-      shareText(title, text).then(function () { }, function () { });
+      try { J.share(title, text); } catch (e) { sheet(title, text); }
     };
     if (J.printPdf) W.printPdf = function (name) {
       toast('Print screen: choose "Save as PDF" as the printer, then tap the PDF button to save it.', null, null, 8000);
-      printCopy(name);
       try { return J.printPdf(name); } catch (e) { toast('Printing is not available on this phone. Use Share instead.'); }
     };
   });
   wrapObj('AndroidBridge', ['fetchUrl', 'openLink', 'platform', 'postJson', 'printPage', 'saveFile', 'toastMessage'], function (W, J) {
-    if (J.saveFile) W.__imWrapped = true;
-    if (J.saveFile) W.saveFile = function (name, b64, mime) {
-      var r = J.saveFile(name, b64, mime);
-      try { var bin = atob(b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-        save(name, mime, u8, 'Download', true).then(function () { }, function () { }); } catch (e) { }
-      return r;
-    };
-    if (J.printPage) W.printPage = function (name) { printCopy(name); toast('Print screen: choose "Save as PDF" as the printer, then tap the PDF button to save it.', null, null, 8000); return J.printPage(name); };
+    if (J.printPage) W.printPage = function (name) { toast('Print screen: choose "Save as PDF" as the printer, then tap the PDF button to save it.', null, null, 8000); return J.printPage(name); };
   });
 
   // ---------------------------------------------------------------- downloads made by the pages (Excel, CSV, PDF, log sheets)
@@ -143,19 +125,19 @@
         var bin = '', ch = 0x8000; for (var i = 0; i < u8.length; i += ch) bin += String.fromCharCode.apply(null, u8.subarray(i, i + ch));
         var r = String(window.AndroidBridge.saveFile(name, btoa(bin), mime || 'application/octet-stream') || '');
         if (/^ERROR/.test(r)) toast(r.replace(/^ERROR\s*/, 'Not saved: '), null, null, 7000); else toast('Saved to Downloads: ' + name);
-        if (!window.AndroidBridge.__imWrapped) save(name, mime, u8, 'Download', true).then(function () { }, function () { });
       }, function (e) { toast('Could not save "' + name + '": ' + e.message); });
       return;
     }
     if (inAndroidBF) {
-      // this phone screen cannot save files itself: keep it in Google Drive and open it from there
-      blobBytes(href).then(function (u8) { return save(name, mime, u8, 'Download', true, true); })
-        .then(function (r) { if (!r || !r.url) { toast('Could not open "' + name + '" on this screen.'); return; } toast('Ready: ' + name, 'Open / download', function () { openLink(r.url); }); openLink(r.url); },
-              function (e) { toast('Could not save "' + name + '": ' + e.message); });
+      // this old phone screen cannot save files itself: ask first, then open the file through the online storage
+      toast('This phone screen cannot save files. "' + name + '" can be sent to the app\'s online storage (the app owner\'s Google Drive) and opened from there.', 'Send and open', function () {
+        blobBytes(href).then(function (u8) { return save(name, mime, u8, 'Download', true, true); })
+          .then(function (r) { if (!r || !r.url) { toast('Could not open "' + name + '" on this screen.'); return; } toast('Ready: ' + name, 'Open / download', function () { openLink(r.url); }); openLink(r.url); },
+                function (e) { toast('Could not save "' + name + '": ' + e.message); });
+      }, 30000);
       return;
     }
-    origClick.apply(a, arguments);
-    blobBytes(href).then(function (u8) { return save(name, mime, u8, 'Download', true); }).then(function () { }, function () { });
+    return origClick.apply(a, arguments);
   };
 
   // ---------------------------------------------------------------- share where the device has no share screen (computer, office PC)
@@ -163,19 +145,19 @@
     try {
       navigator.share = function (d) {
         d = d || {}; var title = d.title || 'Iron Making', text = (d.text || '') + (d.url ? '\n' + d.url : '');
-        sheet(title, text, shareText(title, text)); return Promise.resolve();
+        sheet(title, text); return Promise.resolve();
       };
     } catch (e) { }
   }
   // print on a computer: say how to make a PDF
   var origPrint = window.print;
-  if (!window.Android && !window.AndroidBridge) window.print = function () { printCopy(); toast('In the print window, choose "Save as PDF" to keep a file.', null, null, 6000); setTimeout(function () { origPrint.call(window); }, 60); };
+  if (!window.Android && !window.AndroidBridge) window.print = function () { toast('In the print window, choose "Save as PDF" to keep a file.', null, null, 6000); setTimeout(function () { origPrint.call(window); }, 60); };
 
   // ---------------------------------------------------------------- Back button on every inner page
   var path = location.pathname, file = (path.split('/').pop() || 'index.html').toLowerCase();
   var inWww = /\/www\/[^\/]*$/.test(path), inXco = /\/xco\/[^\/]*$/.test(path) || /appassets\.androidplatform\.net/.test(location.host);
   var isHome = inWww && (file === 'index.html' || file === '');
-  var noBack = inWww && /^(auth|licence)\.html$/.test(file);
+  var noBack = (inWww && /^(auth|licence)\.html$/.test(file)) || /\/www\/tpm\//.test(path);   // the TPM section has its own back arrow
   function homeUrl() {
     if (/^file:\/\/\/android_asset\//.test(location.href) || /appassets\.androidplatform\.net/.test(location.host)) return 'ironmakingapk://home';
     return wbase + 'index.html';
@@ -241,7 +223,7 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBack); else addBack();
 
-  window.IMOut = { toast: toast, save: save, share: function (t, x) { if (window.Android && window.Android.share) window.Android.share(t, x); else sheet(t, x, shareText(t, x)); }, open: openLink, back: goBack };
+  window.IMOut = { toast: toast, save: save, share: function (t, x) { if (window.Android && window.Android.share) window.Android.share(t, x); else sheet(t, x); }, open: openLink, back: goBack };
 })();
 /* 6.3.9: Download report button on every page */
 (function () { try { var me = document.currentScript && document.currentScript.src, base = me ? me.replace(/[^/]*$/, '') : ''; var s = document.createElement('script'); s.src = base.replace(/xco\/$/, 'www/') + 'im-report.js'; s.defer = true; document.head.appendChild(s); } catch (e) { } })();

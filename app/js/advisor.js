@@ -212,7 +212,7 @@
       var v = null;
       if (p.kind === 'lab') { var lk = k === 'bHi' ? null : (p.lk || k); v = lk === 'prod' ? d.prod : lk ? d.act[lk] : null; }
       if (p.kind === 'inp') { var ix = ctx().MACH.map(function (x) { return x.k; }).indexOf(p.ik); if (ix >= 0) v = p.ik === 'speed' ? ctx().hzToMpm(d.mach[ix]) : d.mach[ix]; }
-      if (fin(v)) pts.push({ at: dprDate(d.date), v: +v, s: 'DPR workbook (ILLUSTRATIVE)', illus: true });
+      if (fin(v)) pts.push({ at: dprDate(d.date), v: +v, s: 'Sample days (ILLUSTRATIVE)', illus: true });
     });
     pts.sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
     return pts.slice(-30);
@@ -266,7 +266,7 @@
     var c = ctx(), esc = c.esc, f = c.f, ev = allEval(), cnt = {};
     ev.forEach(function (o) { cnt[o.state] = (cnt[o.state] || 0) + 1; });
     var nAppr = ev.filter(function (o) { return o.a; }).length, nDraft = Object.keys(A.cfg).filter(function (k) { return A.cfg[k].draft; }).length;
-    var h = tabs('adv') + '<div class="card hero"><h2>Target vs actual</h2><p class="sub">Actual results against your plant-approved targets and limits. ' + nAppr + ' of ' + ev.length + ' parameters have an approved target' + (nDraft ? ', ' + nDraft + ' draft' + (nDraft > 1 ? 's' : '') + ' waiting for approval' : '') + '. No universal targets are assumed.</p>' + (ctx().isDemo() ? '<p style="margin:6px 0"><span class="illus">ILLUSTRATIVE</span> <span class="sub">Calculated and model values come from the built-in demo data until you load your plant data.</span></p>' : '') + (A.set.dpr ? '<p class="sub" style="margin:0">Trends include the DPR workbook days, marked <span class="illus">ILLUSTRATIVE</span> in the history.</p>' : '') +
+    var h = tabs('adv') + '<div class="card hero"><h2>Target vs actual</h2><p class="sub">Actual results against your plant-approved targets and limits. ' + nAppr + ' of ' + ev.length + ' parameters have an approved target' + (nDraft ? ', ' + nDraft + ' draft' + (nDraft > 1 ? 's' : '') + ' waiting for approval' : '') + '. No universal targets are assumed.</p>' + (ctx().isDemo() ? '<p style="margin:6px 0"><span class="illus">ILLUSTRATIVE</span> <span class="sub">Calculated and model values come from the built-in demo data until you load your plant data.</span></p>' : '') + (A.set.dpr ? '<p class="sub" style="margin:0">Trends include the sample days of the workbook, marked <span class="illus">ILLUSTRATIVE</span> in the history.</p>' : '') +
       '<div class="st-sum">' + Object.keys(STL).filter(function (s) { return cnt[s]; }).map(function (s) { return '<button class="st st-' + s + (flt.s === s ? ' sel' : '') + '" data-fs="' + s + '"><i>' + STL[s][1] + '</i>' + STL[s][0] + ' <b>' + cnt[s] + '</b></button>'; }).join('') + (flt.s !== 'all' ? '<button class="st" data-fs="all">Show all</button>' : '') + '</div></div>';
     var groups = P.filter(function (p) { return !p.k; }).map(function (p) { return p[0]; });
     h += '<div class="card"><div class="row wrap" style="gap:8px"><select class="sel" id="advG" style="flex:1;min-width:180px"><option value="all">All groups</option>' + groups.map(function (g) { return '<option' + (flt.g === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' +
@@ -372,7 +372,7 @@
     var c = ctx(), st = c.state;
     c.openSheet('Advisor settings', selRow('sBhi', 'Higher-order basicity used by the plant', '<option value="b4"' + (A.set.bHi === 'b4' ? ' selected' : '') + '>B4 = (CaO+MgO)/(SiO₂+Al₂O₃)</option><option value="b3"' + (A.set.bHi === 'b3' ? ' selected' : '') + '>B3 = (CaO+MgO)/SiO₂</option>') +
       selRow('sBase', 'Compare root-cause evidence with', '<option value="prev"' + (A.set.base === 'prev' ? ' selected' : '') + '>Previous prediction (if any)</option><option value="normal"' + (A.set.base === 'normal' ? ' selected' : '') + '>Plant normal (plant average)</option>') +
-      '<label class="chk"><input type="checkbox" id="sDpr"' + (A.set.dpr ? ' checked' : '') + '><span class="k">Include the DPR workbook days in trends</span></label>' +
+      '<label class="chk"><input type="checkbox" id="sDpr"' + (A.set.dpr ? ' checked' : '') + '><span class="k">Include the workbook\'s sample days in trends</span></label>' +
       (isAdmin() ? '<div class="note">Copy the app\'s current quality targets into drafts, to review and approve one by one.</div><button class="btn small" id="sImp">Copy app targets into drafts</button>' : ''),
       [{ l: 'Close', cls: 'ghost', fn: c.closeSheet }, { l: 'Save', cls: 'primary', fn: function () { A.set.bHi = sv('sBhi'); A.set.base = sv('sBase'); A.set.dpr = $('#sDpr').checked; store(); c.closeSheet(); pageAdv(m); } }]);
     var b = $('#sImp'); if (b) b.onclick = function () {
@@ -553,7 +553,7 @@
       sec(1, 'Actual result', o.act ? '<b>' + f(o.v, d) + ' ' + esc(p.u) + '</b> · ' + esc(o.act.srcL) + (o.act.at ? ' · ' + esc(o.act.at) : '') + (o.note ? '<br>' + esc(o.note) : '') : na) +
       sec(2, 'Plant-approved target and limits', esc(limText(o.a, d)) + (o.a ? ' · effective ' + esc(o.a.eff || '–') + ' · approved by ' + esc(o.a.by || '–') + (o.a.method ? ' · method ' + esc(o.a.method) : '') : ' · set one on the Target vs actual page')) +
       sec(3, 'Deviation', o.dev != null ? devText(o) + (o.dev > 0 ? ' above' : o.dev < 0 ? ' below' : ' on') + ' target' : D.dev != null ? sgn(D.dev, d) + ' beyond the nearest limit' : 'Cannot be calculated without an approved target.') +
-      sec(4, 'Recent trend', spark(tr, o.a) + ' ' + esc(tt.t) + (tr.some(function (x) { return x.illus; }) ? ' <span class="illus">ILLUSTRATIVE</span> includes DPR workbook days (hollow dots).' : '')) +
+      sec(4, 'Recent trend', spark(tr, o.a) + ' ' + esc(tt.t) + (tr.some(function (x) { return x.illus; }) ? ' <span class="illus">ILLUSTRATIVE</span> includes the workbook sample days (hollow dots).' : '')) +
       sec(5, 'Related raw-material chemistry', rmTxt) +
       sec(6, 'Blend recipe and feeder records', (blendTxt ? 'Changes since the ' + esc(D.at.name) + ' (MT/day): ' + blendTxt : 'No feed change against the ' + esc(D.at.name) + '.') + ' · Total wet charge ' + f(st.inp.use.reduce(function (a, b) { return a + (+b || 0); }, 0), 0) + ' MT/day') +
       sec(7, 'Granulation and moisture', mach(['moist', 'perm']) + ' · coke −3 mm ' + f(st.inp.coke3, 1) + ' %') +

@@ -44,7 +44,7 @@
   function rd(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function link() {
     LK = {}; var put = function (a, v, from) { if (v === '' || v == null) return; v = +v; if (num(v) && v > 0 && !LK[a]) LK[a] = { v: +v.toFixed(4), from: from }; };
-    var ST = rd('bf-inside-v1'), TV = (ST && ST.v) || {}, CH = rd('sspl_bf_burden_v1'), P = (CH && CH.params) || {}, T = (CH && CH.targets) || {}, FV = 'Furnace 3D view', BC = 'Batch chemistry';
+    var ST = rd('bf-inside-v1'), TV = (ST && ST.v) || {}, CH = rd('im_bf_burden_v1'), P = (CH && CH.params) || {}, T = (CH && CH.targets) || {}, FV = 'Furnace 3D view', BC = 'Batch chemistry';
     var CL = {}; try { if (window.CarbonEngine) CL = CarbonEngine.linkBF(); } catch (e) { }
     if (CL['bf.coke'] > 0) put('E27', (CL['bf.coke'] || 0) + (CL['bf.nut'] || 0), BC); else if (+TV.coke > 0) put('E27', (+TV.coke || 0) + (+TV.nut || 0), FV);
     if (CL['bf.pci'] > 0) put('E28', CL['bf.pci'], BC); else put('E28', TV.pci, FV);

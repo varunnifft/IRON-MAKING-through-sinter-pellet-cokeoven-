@@ -13,8 +13,8 @@
   /* ---------------- Field definitions: [id, label, hint, default (null = auto), step, min, max] */
   var PLAN = [
     ['vu', 'Working (useful) volume', 'm³ — the one number that drives the plan', 750, 1, 100, 6000],
-    ['prod', 'Productivity', 't/m³/day', 4.1, 0.01, 0.5, 5],
-    ['o2', 'Oxygen enrichment', '% — pure O₂ at the blast main (0 = none)', 5.5, 0.1, 0, 15],
+    ['prod', 'Productivity', 't/m³/day', 3, 0.01, 0.5, 5],
+    ['o2', 'Oxygen enrichment', '% — pure O₂ at the blast main (0 = none)', 3, 0.1, 0, 15],
     ['o2d', 'Specific oxygen demand', 'Nm³ O₂/tHM — 280–320 typical', 300, 1, 200, 400],
     ['hm', 'Hot metal production', 't/day — empty = productivity × volume', null, 10, 50, 20000],
     ['blast', 'Cold blast (air only)', 'Nm³/min — empty = from production and O₂', null, 10, 50, 10000],

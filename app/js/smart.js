@@ -1,5 +1,5 @@
 /* Smart reader for plant laboratory workbooks (bunker feed sheet + material analysis sheets + sinter
-   product sheet), such as the SP-02 bunker file. It finds:
+   product sheet). It finds:
    - a feed table: material per bunker with feed rate (TPH, MT/day or %) -> raw-material blend
    - snapshot chemistry tables: one row per material with Fe, SiO2, CaO ... -> raw-material chemistry
    - history tables: DATE + analysis columns, one row per sample -> the latest valid analysis
@@ -74,7 +74,7 @@
     if (/\brf\d*\b|return fines|ret\.? fines|r\/fines|\br\/f\b/.test(L)) return 'rf';
     if (/sinter|r\/s/.test(L)) return 4;
     if (/met\.? ?waste|metallurgical|sludge|\bcrm\b|pellet|slag|\bipd\b/.test(L)) return 15;
-    if (/ore|\biof\b|fines|premix|blend|nmdc|lloyd|conc|\brom\b|donimalai|bacheli|bachelli|geomin|gimpl|haematite|hematite|magnetite|\bfe\b|grade/.test(L)) {
+    if (/ore|\biof\b|fines|premix|blend|nmdc|conc|\brom\b|donimalai|bacheli|bachelli|haematite|hematite|magnetite|\bfe\b|grade/.test(L)) {
       var g = SD.oreGrade ? SD.oreGrade(name) : -1;
       if (g >= 0) return g;
       if (fe != null) return fe >= 62 ? 2 : fe >= 60 ? 0 : fe >= 58 ? 1 : 16;
@@ -447,7 +447,7 @@
     function snapFor(name) {
       var k = norm(name);
       if (snap[k]) return snap[k][0];
-      // bunker table often shortens names ("PREMIX BLEND COMPOSITE" vs "PREMIX BLEND(LLOYDS ...)")
+      // bunker table often shortens names ("PREMIX BLEND COMPOSITE" vs "PREMIX BLEND (SUPPLIER ...)")
       var words = k.split(' ').filter(function (w) { return w.length >= 3 && !/^(fines?|iron|ore|mix|bf|the|and)$/.test(w); });
       var best = null, bs = 0;
       Object.keys(snap).forEach(function (s) {
@@ -457,7 +457,7 @@
       });
       return best;
     }
-    // history sheet that best names this feed material ("PREMIX BLEND(LLOYDS..." -> sheet "PREMIX BLEND COMPOSITE")
+    // history sheet that best names this feed material ("PREMIX BLEND (SUPPLIER ..." -> sheet "PREMIX BLEND COMPOSITE")
     function histBest(name) {
       var words = norm(name).split(' ').filter(function (w) { return w.length >= 3 && !/^(fines?|iron|ore|mix|the|and|rack|nov|oct)$/.test(w); });
       var best = null, bs = 0, cls = classify(name, null), ore = typeof cls === 'number' && SD.types[cls] === 'Ore';

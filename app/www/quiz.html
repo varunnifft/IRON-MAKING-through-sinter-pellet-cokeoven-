@@ -1,2 +1,27 @@
-<!doctype html><meta charset="utf-8"><title>Feedback and Suggestion · BF Model</title><script>location.replace("feedback.html")</script>
-<script src="nk-logo.js" data-img="img/nk-logo.png" defer></script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<title>Daily quiz · Iron Making</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="im.css">
+<link rel="stylesheet" href="legal.css">
+<link rel="stylesheet" href="quiz.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html" aria-label="Back to the first page">‹</a><div><small>Iron Making</small><h1>Daily quiz</h1></div></div>
+  <p class="lead">Answer 4 or 5 questions. You see right or wrong when you send them. The right answers and the admin's remarks show the next day.</p>
+  <a class="adm" id="adm" href="quiz-admin.html" hidden><span>Admin: make a quiz</span><span aria-hidden="true">›</span></a>
+  <p class="say" id="note" role="status"></p>
+  <div id="list"></div>
+</div>
+<script src="auth-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="quiz-core.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>

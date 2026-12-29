@@ -1,4 +1,6 @@
 /* Phone app update reminder (6.3.6). Loaded on every page by gate.js.
+   - 6.5.0: the phone also reads the version shown on the app's own Google Play page (twice a day). A newer one shows the box
+     without any admin step; and on the admin's phone it publishes the notice to the server, so older phones get the notification.
    - Asks the server (action appUpdate) for the version the admin has published on Google Play.
    - Older app: shows an "Update available" box at once, and again every hour (Remind me in 1 hour) until updated.
    - Android: switches on the app's background check (about hourly, even when the app is closed) with this copy's version
@@ -6,7 +8,7 @@
 (function () {
   'use strict';
   var K = 'im.upd', HOUR = 3600000, CHECK_EVERY = 10 * 60000;
-  var A = window.Android, BUILT = '6.4.9', mine = BUILT;   // BUILT = version of this app build (keep in step with auth-config.js)
+  var A = window.Android, BUILT = '6.5.2', mine = BUILT;   // BUILT = version of this app build (keep in step with auth-config.js)
   function get() { try { return JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { return {}; } }
   function put(o) { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) { } }
   function newer(a, b) { a = String(a || '').split('.'); b = String(b || '').split('.'); for (var i = 0; i < Math.max(a.length, b.length); i++) { var x = +a[i] || 0, y = +b[i] || 0; if (x !== y) return x > y; } return false; }
@@ -25,7 +27,7 @@
     var ok = true; try { ok = A.notifyAllowed(); } catch (e) { }
     if (ok) return;
     s.asked = Date.now(); put(s);
-    sheet('<b>Get update alerts</b><p>Allow notifications so Iron Making can tell you when a new version is ready on Google Play.</p>',
+    sheet('<b>Get quiz and update alerts</b><p>Allow notifications so Iron Making can tell you about a new quiz or a new version.</p>',
       [['Allow notifications', function () { try { A.askNotify(); } catch (e) { } }], ['Not now', null]]);
   }
 
@@ -68,6 +70,41 @@
        ['Remind me in 1 hour', function () { var t = get(); t.remindAt = Date.now() + HOUR; put(t); }]]);
   }
 
+  /* ---------- 6.5.0 · read the live version from the app's Google Play page */
+  var PLAY = 'https://play.google.com/store/apps/details?id=com.bfburdenmodel.app&hl=en&gl=IN';
+  var NEWS = 'New: a daily quiz with remarks from the admin, and TPM now reads your own machine data (Excel, PDF, photo) and gives its failures and fixes.';
+  var pw = {}, pn = 0, prevDone = window.__bfLinkDone;
+  window.__bfLinkDone = function (id, ok, data) {
+    var w = pw[id]; if (!w) return prevDone && prevDone.apply(this, arguments);
+    delete pw[id]; if (!ok) return w('');
+    try { w(atob(data)); } catch (e) { w(''); }
+  };
+  function versionIn(html) {      // the page carries it as [[["6.5.0"]]]
+    var m = String(html || '').match(/\[\[\["(\d{1,2}(?:\.\d{1,3}){1,3})"\]\]/); if (!m) return '';
+    return Math.abs((+m[1].split('.')[0]) - (+String(mine).split('.')[0])) <= 3 ? m[1] : '';
+  }
+  function playCheck(force) {
+    var s = get(), adm = window.IMCloud && IMCloud.admin && IMCloud.admin(), gap = (adm ? 2 : 12) * HOUR;
+    if (!A || !A.fetchUrl || navigator.onLine === false) return;
+    if (!force && s.playAt && Date.now() - s.playAt < gap) { publish(s.play); return; }
+    s.playAt = Date.now(); put(s);
+    var id = 'P' + (++pn);
+    pw[id] = function (html) {
+      var v = versionIn(html), t = get(); if (!v) return; t.play = v;
+      if (newer(v, mine) && newer(v, t.version || '0')) { t.version = v; t.note = ''; t.url = ''; t.remindAt = 0; }
+      put(t); show(); publish(v);
+    };
+    try { A.fetchUrl(PLAY, id); } catch (e) { delete pw[id]; }
+  }
+  function publish(v) {           // admin's phone only: tell every older phone, once per version
+    var s = get(); if (!v || !window.IMCloud || !IMCloud.admin || !IMCloud.admin()) return;
+    if (s.pub === v || s.hold === v || !s.checked || !newer(v, s.srv || '0')) return;
+    s.pub = v; put(s);
+    IMCloud.adminCall('adminSetAppUpdate', { version: v, note: v === BUILT ? NEWS : '' }).then(function () {
+      var t = get(); t.srv = v; put(t); if (window.IMOut && IMOut.toast) IMOut.toast('Version ' + v + ' is live on Google Play. The update notice is sent to all older phones.', null, null, 9000);
+    }, function () { var t = get(); t.pub = ''; put(t); });
+  }
+
   /* ---------- check the server */
   var busy = false;
   function check(forceNet) {
@@ -77,9 +114,11 @@
     busy = true;
     IMCloud.call('appUpdate', {}).then(function (r) {
       var u = (r && r.update) || {}, t = get();
-      if (u.version !== t.version) t.remindAt = 0;            // a new notice: show at once
-      t.version = u.version || ''; t.note = u.note || ''; t.url = u.url || ''; t.checked = Date.now(); put(t);
-      show();
+      var v = u.version || ''; t.srv = v; t.checked = Date.now();
+      if (t.play && newer(t.play, v || '0') && newer(t.play, mine)) { u = { version: t.play, note: '', url: '' }; }   // Play is ahead of the notice
+      if ((u.version || '') !== t.version) t.remindAt = 0;            // a new notice: show at once
+      t.version = u.version || ''; t.note = u.note || ''; t.url = u.url || ''; put(t);
+      show(); publish(t.play);
     }, function () { show(); }).then(function () { busy = false; });
   }
   function start() {
@@ -88,10 +127,12 @@
     armBackground();
     show();
     setTimeout(function () { check(false); askPermissionOnce(); }, 2500);
+    setTimeout(function () { playCheck(false); }, 6000);
+    setInterval(function () { playCheck(false); }, 60 * 60000);
     setInterval(function () { show(); }, 60000);                // hourly reminder while the app stays open
     setInterval(function () { check(true); }, 30 * 60000);      // re-ask the server every 30 min
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(false); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.IMUpdate = { check: function () { check(true); }, state: get };
+  window.IMUpdate = { check: function () { check(true); }, state: get, play: function () { playCheck(true); }, hold: function (v) { var s = get(); s.hold = v || s.play || s.srv || ''; put(s); } };
 })();

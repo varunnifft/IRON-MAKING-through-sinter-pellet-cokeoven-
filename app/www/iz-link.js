@@ -1,6 +1,6 @@
 /* Hearth & Cohesive Zone Prediction: inputs that the other BF Model pages already hold are taken from there
    (each input is entered once in the BF module). Sources: Burden calculator (bfbm-calculator-v1), Batch chemistry
-   (sspl_bf_burden_v1, through engine.js) and Furnace 3D view (bf-inside-v1, values typed there).
+   (im_bf_burden_v1, through engine.js) and Furnace 3D view (bf-inside-v1, values typed there).
    Only pages the user has actually used are linked. */
 (function (root) {
   'use strict';
@@ -9,7 +9,7 @@
   function revive(txt) { return JSON.parse(txt, function (k, v) { if (v && typeof v === 'object' && typeof v.__d === 'string') { var p = v.__d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); } return v; }); }
   function chem() {
     var E = root.BurdenEngine; if (!E) return null;
-    var t = null; try { t = localStorage.getItem('sspl_bf_burden_v1'); } catch (e) { }
+    var t = null; try { t = localStorage.getItem('im_bf_burden_v1'); } catch (e) { }
     if (!t) return null;
     try {
       var st = revive(t); if (!st || st.version !== 1) return null;

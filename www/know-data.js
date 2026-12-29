@@ -179,7 +179,7 @@ window.KNOW = {
     { title: 'Lab analysis workbook (Batch chemistry → Import)',
       intro: 'Any .xlsx, .xls, .xlsm, .csv or .ods file. One header row with at least three analysis columns, then one row per sample. Pick several files at once; the app shows what it found before anything changes.',
       sheet: { name: 'Sinter', cols: ['Date', 'Material', 'Moisture', 'Fe(T)', 'SiO2', 'Al2O3', 'CaO', 'MgO', 'MnO', 'P', 'S', 'TiO2'],
-        rows: [['29-10-2026', 'Sinter', '1.2', '53.74', '6.24', '2.97', '11.58', '2.17', '', '0.01', '0.008', ''],
+        rows: [['15-01-2026', 'Sinter', '1', '55', '5.6', '2.6', '10.5', '2.2', '', '0.05', '0.01', ''],
                ['', 'Average', '', '', '', '', '', '', '', '', '', '']] },
       notes: [
         'Columns the app reads: Moisture (or Moist, MOI), Fe(T)/FeT, FeO, SiO2, Al2O3, R2O3, CaO, MgO, MnO, Fe2O3, P, S, Na2O, K2O, TiO2, LOI, Ash, VM, FC.',

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<title>Make a quiz · Iron Making admin</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="im.css">
+<link rel="stylesheet" href="legal.css">
+<link rel="stylesheet" href="quiz.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Iron Making"><script src="pwa.js" defer></script></head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="quiz.html" aria-label="Back to the daily quiz">‹</a><div><small>Admin only</small><h1>Make a quiz</h1></div></div>
+  <p class="say" id="note" role="status"></p>
+  <div id="no" class="box" hidden><h2>Admin only</h2><p>Log out and log in with the admin login ID to make a quiz.</p></div>
+  <div id="main" hidden>
+    <section class="box" id="formBox">
+      <h2 id="fT">New quiz</h2>
+      <form id="f" novalidate autocomplete="off">
+        <p class="meta warn" id="lock" hidden></p>
+        <label class="f">Quiz name<input type="text" name="title" maxlength="80"></label>
+        <div class="two" id="times">
+          <label class="f">Quiz day<input type="date" name="day"></label>
+          <label class="f">Answers next day at<input type="time" name="time"></label>
+        </div>
+        <p class="meta" id="plan" style="margin-top:10px!important"></p>
+        <fieldset id="src"><legend>Where are your questions?</legend>
+          <div class="seg" role="radiogroup"><label><input type="radio" name="src" value="write" checked><span>Write here</span></label><label><input type="radio" name="src" value="drive"><span>Google Drive</span></label><label><input type="radio" name="src" value="file"><span>File on this device</span></label><label><input type="radio" name="src" value="link"><span>Link</span></label><label><input type="radio" name="src" value="bank"><span>App questions</span></label></div>
+          <div data-src="drive" hidden><p class="meta">Files in your Drive folder "Iron Making Cloud › Quiz ready to post". Tap one to take its questions.</p><div id="dl"></div><div class="row"><button type="button" class="b2" id="dRef">Refresh</button><button type="button" class="b2" id="dOpen" hidden>Open this folder</button></div></div>
+          <div data-src="file" hidden><p class="meta">Excel or CSV with these columns: Question, Option A, Option B, Option C, Option D, Right answer (A to D), Remark.</p><input type="file" id="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-no-cloud hidden><div class="row"><button type="button" class="b2" id="pick">Choose file</button><button type="button" class="b2" id="tpl">Get a blank sheet</button></div></div>
+          <div data-src="link" hidden><label class="f">Paste the link<input type="url" id="url" placeholder="https://" inputmode="url" autocapitalize="off"></label><p class="meta" style="margin-top:8px!important">A Google Sheet, Excel or CSV link: the questions come into this form. A Google Form or web page: users open it from the app.</p><div class="row"><button type="button" class="b2" id="uGo">Get the quiz</button></div></div>
+          <div data-src="bank" hidden><label class="f">Subject<select id="subj"><option value="">All subjects</option></select></label><div class="row"><button type="button" class="b2" id="fill">Fill 5 questions</button></div></div>
+          <p class="say" id="sMsg" role="status"></p>
+          <div id="choose" hidden></div>
+        </fieldset>
+        <div id="web" hidden><div class="wait"><b>This quiz opens on a web page</b><br><span id="webU"></span></div><p class="meta">Users open it with one tap. Their answers and marks stay on that page, not in your answer sheet.</p><label class="f">Your remark (shows next day)<textarea name="note" rows="3" maxlength="3000" placeholder="Right answers and why"></textarea></label><div class="row"><button type="button" class="b2" id="webX">Use questions instead</button></div></div>
+        <div id="qs"></div>
+        <label class="ck" id="markL"><input type="checkbox" name="mark" checked><span>Show users "right" or "wrong" as soon as they submit. The right option and your remark still come at the answer time.</span></label>
+        <button type="submit" class="b1 wide" id="pub">Publish quiz</button>
+        <p class="say" id="fMsg" role="status"></p>
+        <div class="row"><button type="button" class="b2" id="clear">Clear the form</button></div>
+      </form>
+    </section>
+    <section class="box" id="tkBox" hidden><h2>Feedback from users <span id="tkN"></span></h2><div id="tkL"></div></section>
+    <section class="box"><h2>Your quizzes</h2><div id="ql"><p class="meta">Loading…</p></div><p class="meta" style="margin-top:10px!important"><a href="#" id="sheet" hidden>Open the "Quiz answer sheets" folder in Google Drive</a></p></section>
+  </div>
+</div>
+<script src="auth-config.js"></script>
+<script src="auth-api.js"></script>
+<script src="quiz-core.js"></script>
+<script src="quiz-file.js"></script>
+<script src="training/data_safety.js"></script>
+<script src="training/data_coke.js"></script>
+<script src="training/data_sinter.js"></script>
+<script src="training/data_pellet.js"></script>
+<script src="training/data_bf.js"></script>
+<script src="quiz-admin.js"></script>
+</body>
+</html>

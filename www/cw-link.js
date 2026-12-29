@@ -9,7 +9,7 @@
     nT: 'tuyeres', bore: 'tuyere bore', nTH: 'tapholes', prod: 'hot metal t/d', BV: 'blast volume', BT: 'hot blast temp', BP: 'hot blast pressure', PCI: 'PCI rate' };
   function sources() {
     var V = {}, FV = 'Furnace 3D view', BC = 'Batch chemistry', CS = 'Critical situation plan';
-    var ST = rd('bf-inside-v1'), TV = (ST && ST.v) || {}, CH = rd('sspl_bf_burden_v1'), P = (CH && CH.params) || {}, CSS = rd('cs.state.v1'), CI = (CSS && CSS.inp) || {};
+    var ST = rd('bf-inside-v1'), TV = (ST && ST.v) || {}, CH = rd('im_bf_burden_v1'), P = (CH && CH.params) || {}, CSS = rd('cs.state.v1'), CI = (CSS && CSS.inp) || {};
     function put(k, v, from, d) { v = +v; if (v > 0 && isFinite(v) && !V[k]) V[k] = { v: d == null ? v : +v.toFixed(d), from: from }; }
     put('Vw', CI.C6, CS);
     put('dH', TV.hearthD, FV, 2); put('dB', TV.bellyD, FV, 2); put('dT', TV.throatD, FV, 2);

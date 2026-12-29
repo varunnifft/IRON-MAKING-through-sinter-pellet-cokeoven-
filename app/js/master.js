@@ -94,23 +94,23 @@
   // ---------- Defaults table (typical, generally accepted values; please verify) ----------
   /* Machine: a medium strand (90–220 m², 3 m wide) on Indian/Asian ore, typical operating band in brackets.
      Chemistry: dry basis, moisture as received; typical Indian sinter-plant raw materials. */
-  /* Neutral machine defaults: the Engine's reference plant (Sinter_Prediction_Module_v2 DPR average and plant normals).
+  /* Neutral machine defaults: the Engine's reference plant (invented sample data and common normals).
      The Engine reacts to the difference from this plant, so a default here does not shift the prediction. */
   var DEF_MACHINE = {
-    speed: { v: 1.23, band: '1.2–3.0', note: 'Engine reference plant (18.76 Hz × 0.0656 m/min per Hz)' },
-    ign: { v: 1171, band: '1050–1250', note: 'Engine reference plant' },
-    windP: { v: 12.66, band: '10–17', note: 'Engine reference plant (about 1290 mmWC)' },
-    windT: { v: 181, band: '110–200', note: 'Engine reference plant' },
-    idFan: { v: 1269, band: '750–1500', note: 'Engine reference plant' },
-    btp: { v: 373, band: '320–450', note: 'Engine reference plant' },
-    bfg: { v: 7644, band: '3000–9000', note: 'Engine reference plant' },
-    bed: { v: 600, band: '500–700', note: 'Engine reference plant normal' },
-    moist: { v: 7.5, band: '6.0–8.5', note: 'Engine reference plant normal' },
-    coke3: { v: 80, band: '75–85', note: 'Engine reference plant normal' },
-    alk: { v: 0.09, band: '0.05–0.20', note: 'Engine reference plant normal' },
-    area: { v: 120, band: '60–500', note: 'Engine reference plant (machine specific: use your strand area)' },
-    width: { v: 3.0, band: '2.5–5.0', note: 'Engine reference plant (machine specific)' },
-    cacl2: { v: 'No', band: 'Yes/No', note: 'Engine reference plant' },
+    speed: { v: 1.23, band: '1.2–3.0', note: 'Engine sample plant (20 Hz × 0.0615 m/min per Hz)' },
+    ign: { v: 1150, band: '1050–1250', note: 'Engine sample plant' },
+    windP: { v: 13, band: '10–17', note: 'Engine sample plant (about 1325 mmWC)' },
+    windT: { v: 160, band: '110–200', note: 'Engine sample plant' },
+    idFan: { v: 1000, band: '750–1500', note: 'Engine sample plant' },
+    btp: { v: 380, band: '320–450', note: 'Engine sample plant' },
+    bfg: { v: 7000, band: '3000–9000', note: 'Engine sample plant' },
+    bed: { v: 600, band: '500–700', note: 'Engine sample plant normal' },
+    moist: { v: 7.5, band: '6.0–8.5', note: 'Engine sample plant normal' },
+    coke3: { v: 80, band: '75–85', note: 'Engine sample plant normal' },
+    alk: { v: 0.09, band: '0.05–0.20', note: 'Engine sample plant normal' },
+    area: { v: 120, band: '60–500', note: 'Engine sample plant (machine specific: use your strand area)' },
+    width: { v: 3.0, band: '2.5–5.0', note: 'Engine sample plant (machine specific)' },
+    cacl2: { v: 'No', band: 'Yes/No', note: 'Engine sample plant' },
     basis: { v: 'Charge', band: 'Charge/Machine', note: 'Charge = mass balance of the blend' }
   };
 

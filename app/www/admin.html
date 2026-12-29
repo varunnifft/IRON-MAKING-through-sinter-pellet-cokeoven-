@@ -59,7 +59,7 @@ fieldset.ver legend { padding: 0 6px; font: 700 15px var(--f-display); letter-sp
 <body>
 <div class="wrap">
   <div class="ah"><h1>Online storage</h1><a class="back" href="index.html">‹ Home</a></div>
-  <p class="lead">Admin only. Everything the app saves online is in your Google Drive folder <b>Iron Making Cloud</b>: the user register, files users upload, their saved inputs and suggestions.</p>
+  <p class="lead">Admin only. Everything the app saves online is in your Google Drive folder <b>Iron Making Cloud</b>: the user register, suggestions, and the saved inputs of users who switched on online backup.</p>
   <p class="msg" id="msg" role="alert"></p>
 
   <div id="notAdmin" class="box no" hidden>
@@ -80,6 +80,12 @@ fieldset.ver legend { padding: 0 6px; font: 700 15px var(--f-display); letter-sp
       <div class="stats" id="stats"></div>
     </section>
 
+    <section class="box" id="quizBox">
+      <h2>Daily quiz</h2>
+      <p class="lead" style="margin-top:0">Write 4 or 5 questions, mark the right answers and add your remarks. Users see the answers the next day.</p>
+      <a class="btn main" href="quiz-admin.html">Make a quiz or see results</a>
+    </section>
+
     <section class="box" id="gBox">
       <h2>Sign in with Google</h2>
       <p class="url" style="margin:0 0 10px"><b>Phone app (6.3.9):</b> "Continue with Google" opens Google's own sign-in sheet (Android 14+; older phones get the account list). It needs the <b>Web OAuth Client ID</b> below, plus an Android OAuth client in the same Google Cloud project (package com.bfburdenmodel.ironmaking + Play app-signing SHA-1). The Android client ID box is optional extra safety. <b>Computer / browser:</b> Paste your <b>OAuth Client ID</b> (Google Cloud → APIs &amp; Services → Credentials → Web application) and the link of <b>google-login.html</b> on your GitHub Pages. Leave both empty to switch it off. "Continue with email" (6-digit code to any address) works without this.</p>
@@ -95,13 +101,14 @@ fieldset.ver legend { padding: 0 6px; font: 700 15px var(--f-display); letter-sp
     <section class="box" id="fbBox">
       <h2>&#9993; User queries &amp; feedback <span id="fbN" style="font:700 13px var(--f-mono);color:#ff8a7a"></span></h2>
       <p class="url" style="margin:0 0 10px">From the app's <b>Query / feedback</b> page. Each one is also saved in the <b>Feedback</b> sheet of your register and emailed to varunnifft@gmail.com (tap Reply in Gmail to answer by email).</p>
+      <p class="url" style="margin:0 0 10px"><b>Delete requests</b> start with the word DELETE. Within 30 days: delete the user's rows in the register (Users and QuizAnswers), and the user's sub-folder in User uploads, Saved inputs (backups) and Reports. If the message does not say "login already removed", delete the login in the registration sheet too. Then tap Mark replied.</p>
       <div id="fbList" class="url" style="margin:0">Loading…</div>
       <a class="url" id="fbSheet" data-ext hidden style="margin:8px 0 0;display:inline-block">Open the Feedback sheet ›</a>
     </section>
 
     <section class="box" id="repBox">
-      <h2>&#128193; Reports folder (Google Drive)</h2>
-      <p class="mut" style="margin:4px 0 10px">Every report a user makes in the app (PDF, report file, Excel, CSV, shared text, downloads) is saved here automatically, in a sub-folder per user. Users do not see this folder. Paste the link of a folder in this admin Google account's Drive, then Confirm.</p>
+      <h2>&#128193; Old report copies (Google Drive)</h2>
+      <p class="mut" style="margin:4px 0 10px">From version 6.5.1 the app no longer copies users' reports or picked files. This folder holds copies made by older versions. Delete a user's sub-folder when the user asks. A report is saved here only if an old phone screen cannot save files and the user agrees.</p>
       <div style="display:grid;gap:8px">
         <input id="repLink" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off" style="font:16px var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(4,12,23,.75);color:var(--ink)">
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn main" type="button" id="repSet">Confirm folder</button><button class="btn" type="button" id="repReset">Use default folder</button></div>
@@ -110,9 +117,9 @@ fieldset.ver legend { padding: 0 6px; font: 700 15px var(--f-display); letter-sp
     </section>
     <section class="box" id="updBox">
       <h2>&#128276; Phone app update notice</h2>
-      <p class="url" style="margin:0 0 10px">After the new version is <b>live on Google Play</b>, type its number here and tap Publish. Every phone with an older version gets an <b>Update available</b> box at once and every hour until it updates, plus an Android notification about every hour (works from app 6.3.6 onwards, if the user allows notifications). Clear it to stop the reminders.</p>
+      <p class="url" style="margin:0 0 10px">From 6.5.0 this is <b>automatic</b>: when you open the app on your phone as admin and Google Play shows a newer version, the notice is sent by itself. You can also type the number here and tap Publish. Every phone with an older version gets an <b>Update available</b> box at once and every hour until it updates, plus an Android notification about every hour (works from app 6.3.6 onwards, if the user allows notifications). Clear it to stop the reminders.</p>
       <div style="display:grid;gap:8px">
-        <input id="updVer" placeholder="New version, e.g. 6.3.7" inputmode="decimal" autocomplete="off" style="font:16px var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(4,12,23,.75);color:var(--ink)">
+        <input id="updVer" placeholder="New version, e.g. 6.5.2" inputmode="decimal" autocomplete="off" style="font:16px var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(4,12,23,.75);color:var(--ink)">
         <input id="updNote" placeholder="Message (optional), e.g. New blow-in planner and fixes" maxlength="200" autocomplete="off" style="font:16px var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(4,12,23,.75);color:var(--ink)">
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn main" type="button" id="updPub">Publish update notice</button><button class="btn" type="button" id="updClr">Clear notice</button></div>
         <div class="url" id="updNow" style="margin:0">Loading…</div>
@@ -239,7 +246,7 @@ fieldset.ver legend { padding: 0 6px; font: 700 15px var(--f-display); letter-sp
 
   function render(r) {
     data = r; var L = r.links || {}, S = r.storage || {}, N = r.counts || {};
-    $('links').innerHTML = [['Main folder (all data)', L.folder], ['User register (sheet)', L.book], ['User uploads', L.uploads], ['Saved inputs (backups)', L.backups], ['Admin uploads', L.admin]]
+    $('links').innerHTML = [['Main folder (all data)', L.folder], ['User register (sheet)', L.book], ['User uploads (older versions)', L.uploads], ['Saved inputs (backups)', L.backups], ['Admin uploads', L.admin]]
       .filter(function (x) { return x[1]; }).map(function (x) { return '<a href="' + esc(x[1]) + '" data-ext>' + esc(x[0]) + ' ›</a>'; }).join('');
     $('urls').innerHTML = 'Drive folder link: ' + esc(L.folder || '') + (L.folder ? '<button type="button" data-copy="' + esc(L.folder) + '">Copy</button>' : '') +
       '<br>Register sheet link: ' + esc(L.book || '') + (L.book ? '<button type="button" data-copy="' + esc(L.book) + '">Copy</button>' : '');
@@ -364,6 +371,7 @@ fieldset.ver legend { padding: 0 6px; font: 700 15px var(--f-display); letter-sp
     if (!clear && !/^\d+(\.\d+){0,3}$/.test(v)) { say('Type the version like 6.3.7'); return; }
     if (clear && !confirm('Stop the update reminders on all phones?')) return;
     var b = clear ? $('updClr') : $('updPub'); b.disabled = true;
+    if (clear) try { IMUpdate.hold(); } catch (e) { }
     IMCloud.adminCall('adminSetAppUpdate', { version: v, note: clear ? '' : $('updNote').value.trim() })
       .then(function () { if (clear) $('updVer').value = ''; return load().then(function () { say(clear ? 'Update notice cleared. Reminders stop at the next check.' : 'Published. Phones older than ' + v + ' will be reminded now and every hour.', true); }); },
             function (er) { say(er.message); b.disabled = false; });

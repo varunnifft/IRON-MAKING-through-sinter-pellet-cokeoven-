@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delete your account · Iron Making</title><link rel="icon" href="www/icons/favicon-32.png">
+<style>html{background:#040c17}body{margin:0;font:16px/1.65 system-ui,Segoe UI,Roboto,sans-serif;color:#dbe6f1;background:linear-gradient(#0b1a2b,#040c17) fixed}
+main{max-width:760px;margin:0 auto;padding:36px 20px 60px}h1{font-size:30px;margin:.2em 0;color:#fff}h3{font-size:19px;margin:1.6em 0 .4em;color:#ffb35c}
+a{color:#8fd3ff}.k{font-size:14px;color:#9fe6e3}ul{padding-left:1.2em}li{margin:.3em 0}b{color:#fff}
+label{display:block;margin:16px 0 0;font-weight:600}input[type=text],input[type=email],select{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:16px system-ui,sans-serif;padding:12px;border-radius:10px;border:1px solid #2a4a70;background:#071426;color:#eef3f8}
+label.ck{display:flex;gap:10px;font-weight:400}label.ck input{flex:none;width:22px;height:22px;margin:0}
+button{margin-top:18px;min-height:48px;padding:10px 20px;border-radius:12px;border:0;background:#ffb547;color:#2a1200;font:700 16px system-ui,sans-serif;cursor:pointer}button:disabled{opacity:.5}
+#say{margin-top:14px}:focus-visible{outline:3px solid #3cc6c4;outline-offset:2px}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid #1d3553;font-size:14px;color:#93a6ba}</style></head><body><main>
+<div class="k">Iron Making · com.bfburdenmodel.app</div>
+<h1>Delete your Iron Making account</h1>
+<p>For the <b>Iron Making</b> app by Niteen Kumar (com.bfburdenmodel.app and com.bfburdenmodel.ironmaking).</p>
+<h3>In the app</h3>
+<p>Open the first page, tap <b>Privacy and your data</b>, then <b>Delete my account</b>.</p>
+<h3>Without the app</h3>
+<form id="f"><label>Login ID<input type="text" name="id" maxlength="60" autocapitalize="off"></label>
+<label>Email on the account<input type="email" name="email" maxlength="120" required></label>
+<label>What should we delete?<select name="what"><option value="ACCOUNT">My account and everything kept online for it</option><option value="COPIES">Only my online copies (backup, files and reports); keep my login</option></select></label>
+<label class="ck"><input type="checkbox" name="ok" required><span>This is my account and I understand this cannot be undone.</span></label>
+<button type="submit" id="b">Send request</button><div id="say" role="status"></div></form>
+<p>You can also email <a href="mailto:varunnifft@gmail.com">varunnifft@gmail.com</a> from the address on your account, with the subject "Delete my account".</p>
+<h3>What is deleted</h3>
+<ul><li>Your login, name, email, mobile number and company.</li><li>Your quiz answers, scores and quiz feedback.</li><li>Your online backup, and files and reports copied by versions older than 6.5.1.</li><li>Your queries and feedback.</li></ul>
+<h3>What is kept, and for how long</h3>
+<p>We delete within 30 days. If you bought something, we keep the order record for as long as tax law requires. What is saved on your own phone stays there until you erase it or uninstall the app.</p>
+<footer><a href="index.html">Iron Making home page</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a> · <a href="delete-account.html">Delete account</a> · <a href="www/install.html">Install the app</a><br>Designed and developed by Niteen Kumar · <a href="mailto:varunnifft@gmail.com">varunnifft@gmail.com</a></footer></main><script>
+(function(){var f=document.getElementById('f'),b=document.getElementById('b'),s=document.getElementById('say');
+function mail(m){location.href='mailto:varunnifft@gmail.com?subject='+encodeURIComponent('Delete my account')+'&body='+encodeURIComponent(m);}
+f.addEventListener('submit',function(e){e.preventDefault();var id=f.id.value.trim(),em=f.email.value.trim(),w=f.what.value;
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)||!f.ok.checked){s.textContent='Enter the email on the account and tick the box.';return;}
+var m='DELETE '+w+' (request from the website)\nLogin ID: '+(id||'not given')+'\nEmail: '+em;b.disabled=true;s.textContent='Sending…';
+fetch('cloud-url.txt',{cache:'no-store'}).then(function(r){return r.text();}).then(function(u){u=u.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u))throw 0;
+return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'feedback',name:id||em,company:'',topic:'Account / login',message:m,phone:'',email:em,app:'Website'})});})
+.then(function(r){return r.json();}).then(function(r){if(!r.ok)throw 0;s.textContent='Request sent'+(r.ref?' (reference '+r.ref+')':'')+'. We may write to this email to check that the account is yours. We delete within 30 days.';},
+function(){b.disabled=false;s.textContent='The request could not be sent from here. Your email app opens now: please send the message from the address on your account.';mail(m);});});})();
+</script></body></html>
